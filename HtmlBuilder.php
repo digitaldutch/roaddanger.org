@@ -541,7 +541,7 @@ HTML;
   public static function getFormCrash(): string {
     $crashDetails = translate('Crash');
     return <<<HTML
-<div id="formCrash" class="popupOuter" style="background-color: #ffffff">
+<div id="formCrash" class="popupOuter">
 
   <div class="formFixedBack" onclick="event.stopPropagation();">    
     <div onclick="closeCrashDetails()" class="popupBackHeader">

@@ -96,7 +96,8 @@ function initChildVictims(url) {
 
 function initCrashList(pageType, crashID, articleID) {
   if (pageType === PageType.crash) {
-    // Single crash details page. Maybe this should be a popup over the recent crashes feed
+    // Single crash details page. It shows the crash in the crash window, with the same top bar as the lists
+    setFilterCountry(user.countryid);
     loadCrashes(crashID, articleID);
   } else if (pageIsCrashList()) {
     initObserver(loadCrashes);
@@ -686,14 +687,12 @@ async function loadCrashes(crashId=null, articleId=null){
       html = `<div style="text-align: center;">${text}</div>`;
     } else if (pageType === PageType.mosaic) html = getMosaicHTML(newCrashes);
     else {
-      if (pageType === PageType.crash) {
-        html = getCrashDetailsHTML(newCrashes[0].id);
-      }
-      else for (let crash of newCrashes) html += getCrashListHTML(crash.id);
+      // A single crash page shows the crash in the same window as on the crash list
+      if (pageType !== PageType.crash) for (let crash of newCrashes) html += getCrashListHTML(crash.id);
     }
 
     document.getElementById('cards').innerHTML += html;
-    if (pageType === PageType.crash) showMapCrash(newCrashes[0]);
+    if ((pageType === PageType.crash) && (newCrashes.length > 0)) showCrashDetails(newCrashes[0].id, false);
     tippy('[data-tippy-content]');
   }
 
@@ -3074,27 +3073,38 @@ function crashDetailsVisible(){
 }
 
 function showCrashDetails(crashId, addToHistory=true){
-  event.stopPropagation();
+  if (event) event.stopPropagation();
 
   const crash = crashByID(crashId);
   const crashArticles = getCrashArticles(crash.id, articles);
 
   // Show crash overlay
   const divCrash = document.getElementById('formCrash');
+  // Start below the top bar, so the menu button stays visible
+  divCrash.style.top = document.getElementById('topBar').offsetHeight + 'px';
   divCrash.style.display = 'flex';
   divCrash.scrollTop = 0;
 
   document.getElementById('crashDetails').innerHTML = getCrashDetailsHTML(crashId);
 
   document.body.style.overflow = 'hidden';
+  const wasDocked = document.body.classList.contains('crashDocked');
+  document.body.classList.add('crashDocked');
+  // Next to the list the page gets narrower: let the maps adjust
+  window.dispatchEvent(new Event('resize'));
 
+  if (mapCrash) { mapCrash.remove(); mapCrash = null; }
   showMapCrash(crash);
   tippy('#crashDetails [data-tippy-content]');
 
   // Change browser url
   const title = crashArticles.length > 0? crashArticles[0].title : '';
   const url = createCrashURL(crash.id, title);
-  if (addToHistory) window.history.pushState({lastCrashId: crash.id}, title, url);
+  if (addToHistory) {
+    // Switching from one crash to the next one does not add a step to close
+    if (wasDocked) window.history.replaceState({lastCrashId: crash.id}, title, url);
+    else           window.history.pushState({lastCrashId: crash.id}, title, url);
+  }
 
   // Firefox bug workaround: Firefox selects all text in the popup which is what we do not want.
   window.getSelection().removeAllRanges();
@@ -3105,10 +3115,20 @@ function closeCrashDetails(popHistory=true) {
 
   const formCrashDetails = document.getElementById('formCrash');
 
+  if (pageType === PageType.crash) {
+    // No list behind the crash: go back to where we came from, or else to the home page
+    const cameFromSite = document.referrer.startsWith(location.origin);
+    if (cameFromSite && window.history.length > 1) window.history.back();
+    else window.location.href = '/';
+    return;
+  }
+
   if (formCrashDetails.style.display === 'flex') {
     document.body.style.overflow = 'auto';
+    document.body.classList.remove('crashDocked');
     document.getElementById('crashDetails').innerHTML = '';
     formCrashDetails.style.display = 'none';
+    window.dispatchEvent(new Event('resize'));
     if (popHistory) window.history.back();
   }
 }

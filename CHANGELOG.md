@@ -1,5 +1,14 @@
 # Changelog
 
+4 november 2026 v839:
+- New design for the crash window:
+  - It is dark like the rest of the site and starts under the top bar, so the menu button, the country list and the other menus stay visible.
+  - A white header with a back arrow, as wide as the crash card. The page scrolls at the side of the screen.
+  - A crash page that is loaded directly (a shared link or a reload) shows the same window, with the country list in the top bar. The back arrow goes back to the previous page, or to the home page.
+  - Switching from one crash to another does not add a step to the browser history.
+- The menus (navigation, country, profile and language) have dark colors.
+- The white cards and the yellow research notice have rounded corners.
+
 4 november 2026 v838:
 - The bookmark (/quickadd/) has a bookmark sign 🔖 in front of its name, so it stands out in the bookmarks bar (a bookmark cannot have its own icon). The sign is in the button text, so the icon in the button is gone. Run install/add_translation_bookmarklet.sql again (the new name in de, en, es, fr and nl). A bookmark that was already installed keeps its old name: rename it or drag the button again.
 

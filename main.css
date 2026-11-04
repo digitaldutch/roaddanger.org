@@ -2585,3 +2585,54 @@ table.tableDragging td div {
 .exportOption { position: relative; display: inline-block; padding-left: 30px; min-height: 22px; line-height: 22px; text-align: left; cursor: pointer; user-select: none; }
 .exportOption .checkbox { top: 1px; width: 22px; height: 22px; background-size: 22px; filter: invert(1); }
 .exportOption.optionChecked .checkbox { background-image: url("/images/checkbox_checked.svg"); }
+
+/* Crash details: dark like the rest of the site. It covers the page below the top bar, so the menu button stays visible. */
+#navigation { background-color: #151515; color: #fff; }
+.navItem, .navItem a { color: #e6e6e6 !important; }
+.navItem:hover, .navItem:hover a { color: var(--color-hover) !important; }
+
+#formCrash {
+  z-index: 150;
+  background-color: #000;
+  background-image: radial-gradient(farthest-corner at 0 0, #f23825 0%, black 60%);
+  color: #fff;
+}
+
+#formCrash .formFixedBack {
+  position: static;
+  width: 100%;
+  max-width: 700px;
+  max-height: none;
+  padding: 0 10px 10px 10px;
+  background-color: transparent;
+}
+
+/* White header, as wide as the crash card below it */
+#formCrash .popupBackHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 10px;
+  margin: 10px 0;
+  color: #000;
+  background-color: #ffffff;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+#formCrash .buttonBack { margin-right: 8px; margin-left: -4px; }
+
+/* Rounded corners on the white cards (list and crash), like the crash header */
+.cardCrash { border-radius: 4px; }
+.notice { border-radius: 4px; }
+
+/* The menus of the top bar (country, profile, language) stay above the crash window */
+#topBar { position: relative; z-index: 160; }
+
+/* Menus in the top bar (country, profile, language): same colors as the navigation menu */
+.buttonPopupMenu { background-color: #151515; color: #e6e6e6; border: 1px solid rgba(255, 255, 255, 0.15); }
+
+/* The scrollbar of the crash window is at the side of the screen, not next to the crash */
+#formCrash .formFixedBack { align-self: flex-start; }
+#formCrash .formFixedBack > div:last-child { overflow: visible !important; }
