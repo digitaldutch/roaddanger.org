@@ -1,5 +1,9 @@
 # Changelog
 
+5 november 2026 v840:
+- Crash window: the whole white header is the back button (hand cursor and a light hover color).
+- In the list, a click on the photo of an article opens the crash instead of the external article. The media name still links to the article. In the crash window the photo still links to the article.
+
 4 november 2026 v839:
 - New design for the crash window:
   - It is dark like the rest of the site and starts under the top bar, so the menu button, the country list and the other menus stay visible.

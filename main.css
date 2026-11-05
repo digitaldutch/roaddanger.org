@@ -2636,3 +2636,8 @@ table.tableDragging td div {
 /* The scrollbar of the crash window is at the side of the screen, not next to the crash */
 #formCrash .formFixedBack { align-self: flex-start; }
 #formCrash .formFixedBack > div:last-child { overflow: visible !important; }
+
+/* The whole header of the crash window is the back button */
+#formCrash .popupBackHeader { cursor: pointer; }
+#formCrash .popupBackHeader:hover { background-color: #f0f0f0; }
+#formCrash .popupBackHeader:hover .buttonBack { opacity: 1; }

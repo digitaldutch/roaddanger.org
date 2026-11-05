@@ -1176,6 +1176,8 @@ ${translate('Approval_required')}
        </div>`;
   }
 
+  // In the list the photo opens the crash (the site name links to the article). In the crash itself the photo links to the article.
+  const linkImage = article.url && detailsPage;
   const elementArticleTextId = detailsPage? 'articleTextdetails' + article.id : 'articleText' + article.id;
   return `
 <div class="cardArticle" id="article${article.id}">
@@ -1189,9 +1191,9 @@ ${translate('Approval_required')}
     </div>  
   </div>
   
-  ${article.url? `<a href="${safeUrl(article.url)}" target="article" rel="noopener noreferrer" onclick="event.stopPropagation();">` : '<div>'}
+  ${linkImage? `<a href="${safeUrl(article.url)}" target="article" rel="noopener noreferrer" onclick="event.stopPropagation();">` : '<div>'}
     <div class="articleImageWrapper"><img class="articleImage" src="${safeUrl(article.urlimage)}" onerror="this.style.display='none';"></div>
-  ${article.url? '</a>' : '</div>'}
+  ${linkImage? '</a>' : '</div>'}
   
   <div class="articleBody">
     <span class="postButtonArea" onclick="event.stopPropagation();">
