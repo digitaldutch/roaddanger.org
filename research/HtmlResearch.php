@@ -546,10 +546,6 @@ HTML;
     <div id="spinnerLoadAddModels" style="margin: 5px 0;justify-content: center;"><img alt="Spinner" src="/images/spinner.svg"></div>
           
     <div class="popupFooter">
-      <div id="addAiModelInfo" class="infoBlock" style="display: none; margin: 5px 0 10px 0;"></div>
-    </div>
-    
-    <div class="popupFooter">
       <button class="button" style="margin-left: 0;" onclick="addAiModel();">Add</button>
       <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
     </div>

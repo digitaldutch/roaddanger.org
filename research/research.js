@@ -860,7 +860,6 @@ async function showAddAiModelForm() {
   const tableBodyModels = document.getElementById('addAiModelsBody');
 
   tableBodyModels.innerHTML = '';
-  document.getElementById('addAiModelInfo').style.display = 'none';
   document.getElementById('formAddAiModel').style.display = 'flex';
   document.getElementById('filterAiModels').value = '';
 
@@ -926,13 +925,27 @@ function doFilterAiModels() {
 }
 
 function clickAiModelRow() {
+  // Click in the description row: keep the selection as it is
+  if (event.target.closest('tr')?.id === 'addAiModelInfoRow') {
+    event.stopPropagation();
+    return;
+  }
+
   tableDataClick(event);
 
   const model = selectedTableData[0];
+  if (! model) return;
 
-  const div = document.getElementById('addAiModelInfo');
-  div.innerHTML = `<b>${escapeHtml(model.name)}</b><br>${escapeHtml(model.description)}`;
-  div.style.display = 'block';
+  // Show the description directly below the selected model, so it is always in view
+  document.getElementById('addAiModelInfoRow')?.remove();
+  const tr = document.getElementById(`tr0_${model.id}`);
+  if (! tr) return;
+
+  const infoRow = document.createElement('tr');
+  infoRow.id = 'addAiModelInfoRow';
+  infoRow.innerHTML = `<td colspan="5" style="background-color: #f0f8ff; color: #000; white-space: pre-wrap; cursor: default; user-select: text;">${escapeHtml(model.description || '')}<br><a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" style="color: #0645ad; background-color: transparent;">Full description on openrouter.ai</a></td>`;
+  tr.after(infoRow);
+  infoRow.scrollIntoView({block: 'nearest'});
 }
 
 async function addAiModel() {

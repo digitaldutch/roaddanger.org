@@ -1,5 +1,8 @@
 # Changelog
 
+5 november 2026 v841:
+- Add AI model window: the description of the selected model is shown directly below it, over the full width of the table, so it is always in view. It has a link to the model page on openrouter.ai, because OpenRouter itself shortens the descriptions.
+
 5 november 2026 v840:
 - Crash window: the whole white header is the back button (hand cursor and a light hover color).
 - In the list, a click on the photo of an article opens the crash instead of the external article. The media name still links to the article. In the crash window the photo still links to the article.
