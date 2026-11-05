@@ -1357,6 +1357,8 @@ print(len(data['crashes']), 'crashes')</pre>
         unilateral, pet, trafficjam and persons (with transportationmode, health, child, underinfluence, hitrun, groupid). The names and numbers of the data specification above can be used.
         Without it the AI reads the article. That is limited per day for each token.</td></tr>
         <tr><td>crashid</td><td>Optional. Add the article to this crash, without any check.</td></tr>
+        <tr><td>hint</td><td>Optional. What you think the crash is (date, latitude, longitude), as a check on the AI. When the AI finds a date more than a day
+        away, or a place more than 3 km away, the answer is status review.</td></tr>
         <tr><td>uncertain</td><td>Optional. Set to <i>create</i> to make a new crash when a crash that may be the same is found. Without it the answer is status review.</td></tr>
       </tbody>
     </table>

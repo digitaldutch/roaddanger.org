@@ -66,7 +66,7 @@ class ImportService {
   }
 
   /**
-   * @param array $input source, externalid, title, alltext, date, sitename, url, urlimage, crash (optional), crashid (optional: add the article to this crash), uncertain (optional: 'create')
+   * @param array $input source, externalid, title, alltext, date, sitename, url, urlimage, crash (optional), hint (optional: date, latitude, longitude to check the AI), crashid (optional: add the article to this crash), uncertain (optional: 'create')
    * @return array status (created, attached, duplicate, review or error), message, crashId, articleId, matches
    */
   public function importArticle(array $input, bool $dryRun = false): array {
@@ -98,6 +98,12 @@ class ImportService {
         $usedAi = true;
       }
       $crash = $this->cleanCrash($crash, $article);
+
+      // The caller has an idea of the crash: if the AI disagrees, a person has to look
+      $disagreement = $usedAi && isset($input['hint']) && is_array($input['hint']) ? $this->hintDisagreement($input['hint'], $crash) : null;
+      if ($disagreement) {
+        return $this->finish($article, $input, ['status' => 'review', 'message' => $disagreement, 'usedAi' => $usedAi, 'crash' => $crash], $dryRun);
+      }
 
       $matches = SimilarCrashes::find($this->database, [
         'date' => $crash['date'], 'countryId' => $crash['countryid'], 'latitude' => $crash['latitude'],
@@ -319,6 +325,28 @@ class ImportService {
       'trafficjam' => (int)(bool)($crash['trafficjam'] ?? false),
       'persons' => $persons,
     ];
+  }
+
+  /**
+   * Why the crash that the AI found does not fit the hint of the caller (date, latitude, longitude), or null.
+   */
+  private function hintDisagreement(array $hint, array $crash): ?string {
+    if (! empty($hint['date']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string)$hint['date'])) {
+      $days = abs((strtotime($crash['date']) - strtotime(substr($hint['date'], 0, 10))) / 86400);
+      if ($days > 1) return "The AI found crash date {$crash['date']}, the hint says " . substr($hint['date'], 0, 10);
+    }
+
+    if (isset($hint['latitude'], $hint['longitude']) && is_numeric($hint['latitude']) && is_numeric($hint['longitude'])) {
+      if ($crash['latitude'] === null) return 'The AI found no place, the hint has one';
+
+      $lat1 = deg2rad((float)$hint['latitude']);
+      $lat2 = deg2rad($crash['latitude']);
+      $a = sin(($lat2 - $lat1) / 2) ** 2 + cos($lat1) * cos($lat2) * sin(deg2rad($crash['longitude'] - (float)$hint['longitude']) / 2) ** 2;
+      $km = 12742 * asin(sqrt($a));
+      if ($km > 3) return 'The AI found a place ' . round($km, 1) . ' km from the hint';
+    }
+
+    return null;
   }
 
   /**

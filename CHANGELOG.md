@@ -1,5 +1,11 @@
 # Changelog
 
+5 november 2026 v842:
+- Lexis Nexis import: only the article is taken from the csv (title, text, outlet, publication date). The AI of the site reads the crash, and the students' crash date and place are a hint: if the AI finds a date more than a day away or a place more than 3 km away, the status is review and nothing is saved.
+  - install/lexisnexis_csv_to_jsonl.py joins events with near-identical articles, and gives events that look wrong (articles far apart, other number of dead) or that may be the same as another event an eventflag. Articles of such events are not grouped: each is checked on its own.
+  - install/import_lexisnexis_csv.php has --max-ai=N.
+- Import API: the new optional field hint (date, latitude, longitude) to check the AI. It is described on the export page.
+
 5 november 2026 v841:
 - Add AI model window: the description of the selected model is shown directly below it, over the full width of the table, so it is always in view. It has a link to the model page on openrouter.ai, because OpenRouter itself shortens the descriptions.
 

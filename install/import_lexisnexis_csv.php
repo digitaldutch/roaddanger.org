@@ -10,8 +10,12 @@
  * --autoapprove   publish without moderation (default: crashes and articles wait for moderation)
  * --uncertain=create   make a new crash if a crash that may be the same is found (default: do nothing, status review)
  * --skip=N, --limit=N  start after N articles, import N articles
+ * --max-ai=N       stop reading with the AI after N articles in 24 hours (default: no limit)
  *
- * Articles of the same crash event (field event) are added to the crash of the first article of the event.
+ * The AI reads the crash from every article that starts an event (it costs money), and the result is compared with the hint
+ * of the students (crash date and place). Articles of the same event are added to the crash of the first article of the event.
+ * Events with an eventflag (they look wrong or may be the same as another event) are not grouped: every article is read by
+ * the AI and checked on its own. A status review means that nothing is saved: look at it in the table import_articles.
  * Run it again after a stop: articles that were imported are skipped.
  */
 
@@ -25,16 +29,16 @@ require_once '../general/ImportService.php';
 date_default_timezone_set('Europe/Amsterdam');
 mb_internal_encoding('UTF-8');
 
-$options = getopt('', ['user:', 'dry-run', 'autoapprove', 'uncertain:', 'skip:', 'limit:'], $restIndex);
+$options = getopt('', ['user:', 'dry-run', 'autoapprove', 'uncertain:', 'skip:', 'limit:', 'max-ai:'], $restIndex);
 $file = $argv[$restIndex] ?? null;
-if (! $file || empty($options['user']) || ! is_readable($file)) die("Usage: php import_lexisnexis_csv.php --user=ID [--dry-run] [--autoapprove] [--uncertain=create] [--skip=N] [--limit=N] articles.jsonl\n");
+if (! $file || empty($options['user']) || ! is_readable($file)) die("Usage: php import_lexisnexis_csv.php --user=ID [--dry-run] [--autoapprove] [--uncertain=create] [--skip=N] [--limit=N] [--max-ai=N] articles.jsonl\n");
 
 $database = new Database();
 $database->open();
 $database->loadCountries();
 
 $dryRun = isset($options['dry-run']);
-$service = new ImportService($database, ['id' => null, 'userid' => (int)$options['user'], 'autoapprove' => isset($options['autoapprove']), 'maxaiperday' => 0]);
+$service = new ImportService($database, ['id' => null, 'userid' => (int)$options['user'], 'autoapprove' => isset($options['autoapprove']), 'maxaiperday' => (int)($options['max-ai'] ?? 100000)]);
 
 $skip = (int)($options['skip'] ?? 0);
 $limit = (int)($options['limit'] ?? PHP_INT_MAX);
@@ -51,13 +55,15 @@ foreach (new SplFileObject($file) as $json) {
 
   $article = json_decode($json, true);
   $event = $article['event'] ?? null;
-  unset($article['event']);
+  // An event to doubt is not grouped: every article is checked on its own
+  if (! empty($article['eventflag'])) $event = null;
+  unset($article['event'], $article['eventflag']);
 
   if ($event !== null && isset($crashOfEvent[$event])) $article['crashid'] = $crashOfEvent[$event];
   if (isset($options['uncertain'])) $article['uncertain'] = $options['uncertain'];
 
   $result = $service->importArticle($article, $dryRun);
-  if ($event !== null && $result['crashId'] && in_array($result['status'], ['created', 'attached', 'duplicate'], true)) $crashOfEvent[$event] = $result['crashId'];
+  if ($event !== null && ($result['crashId'] ?? null) && in_array($result['status'], ['created', 'attached', 'duplicate'], true)) $crashOfEvent[$event] = $result['crashId'];
 
   $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
   if ($result['status'] === 'error') echo "Article {$article['externalid']}: {$result['message']}\n";
