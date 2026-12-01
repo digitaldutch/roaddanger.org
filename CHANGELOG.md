@@ -1,5 +1,8 @@
 # Changelog
 
+1 december 2026 v843:
+- Answer with AI: the model inception/mercury-2 is no longer available on OpenRouter. The prompt questionnaire_answerer now uses google/gemini-3-flash-preview, and Mercury 2 is removed from the model list (install/init_data.sql). On existing websites, change the model in the AI prompts window or run an UPDATE on ai_prompts.
+
 5 november 2026 v842:
 - Lexis Nexis import: only the article is taken from the csv (title, text, outlet, publication date). The AI of the site reads the crash, and the students' crash date and place are a hint: if the AI finds a date more than a day away or a place more than 3 km away, the status is review and nothing is saved.
   - install/lexisnexis_csv_to_jsonl.py joins events with near-identical articles, and gives events that look wrong (articles far apart, other number of dead) or that may be the same as another event an eventflag. Articles of such events are not grouped: each is checked on its own.
