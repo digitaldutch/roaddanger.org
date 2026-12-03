@@ -1,5 +1,8 @@
 # Changelog
 
+3 december 2026 v844:
+- Import API: the message of a review status now lists the candidate crashes with their score and the crash found by the AI (date and place), so a moderator can judge it without searching.
+
 1 december 2026 v843:
 - Answer with AI: the model inception/mercury-2 is no longer available on OpenRouter. The prompt questionnaire_answerer now uses google/gemini-3-flash-preview, and Mercury 2 is removed from the model list (install/init_data.sql). On existing websites, change the model in the AI prompts window or run an UPDATE on ai_prompts.
 

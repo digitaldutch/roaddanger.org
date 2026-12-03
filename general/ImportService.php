@@ -102,6 +102,7 @@ class ImportService {
       // The caller has an idea of the crash: if the AI disagrees, a person has to look
       $disagreement = $usedAi && isset($input['hint']) && is_array($input['hint']) ? $this->hintDisagreement($input['hint'], $crash) : null;
       if ($disagreement) {
+        $disagreement .= ". AI: {$crash['date']} at {$crash['latitude']},{$crash['longitude']} ({$crash['locationdescription']})";
         return $this->finish($article, $input, ['status' => 'review', 'message' => $disagreement, 'usedAi' => $usedAi, 'crash' => $crash], $dryRun);
       }
 
@@ -115,7 +116,9 @@ class ImportService {
       if ($best && $best['score'] >= self::ATTACH_SCORE) {
         $result = ['status' => 'attached', 'crashId' => $best['id'], 'matches' => $matches];
       } else if ($best && ($input['uncertain'] ?? '') !== 'create') {
-        $result = ['status' => 'review', 'message' => 'A crash that may be the same exists, but it is not sure', 'matches' => $matches];
+        // The candidates are in the message, so that the article can be judged later without searching again
+        $candidates = implode(', ', array_map(fn($match) => "{$match['id']} (score {$match['score']})", array_slice($matches, 0, 5)));
+        $result = ['status' => 'review', 'message' => "A crash that may be the same exists, but it is not sure. Candidates: $candidates", 'matches' => $matches];
       } else {
         $result = ['status' => 'created', 'matches' => $matches];
       }
