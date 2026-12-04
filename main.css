@@ -1,10 +1,10 @@
 :root {
-  --popup-bgcolor: #241917;
-  --popup-color: #f1ece9;
+  --popup-bgcolor: #1b1b1b;
+  --popup-color: #f0f0f0;
   --popup-border: rgba(255, 255, 255, 0.16);
   --popup-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
   --popup-card-bgcolor: rgba(0, 0, 0, 0.4);
-  --popup-muted-color: #b9aaa4;
+  --popup-muted-color: #a8a8a8;
   --bg-level2: #3c3c3c;
 
   --color-hover: #ffffff;

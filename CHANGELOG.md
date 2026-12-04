@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v891:
+- Popups: the background is neutral dark grey (#1b1b1b) instead of brown. The text and the faint text are neutral too.
+
 4 december 2026 v890:
 - All popups have one new look: dark and rounded, with a yellow main button and dark grey other buttons. The colours are the variables --popup-* in main.css. This covers the windows of the crash, article, people, login, questionnaires and AI tasks, and the AI prompt builder. The confirm window stays yellow (a warning), with black buttons. The icons in the window to choose humans have a light tile.
 - New standard parts in main.css: formNarrow and formFullScreen (full screen with the red gradient and a back arrow), popupTools, popupSearch, chipToggle and the cards of choiceList (choiceCard).
