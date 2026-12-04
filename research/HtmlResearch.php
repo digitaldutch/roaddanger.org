@@ -430,21 +430,22 @@ HTML;
       <aside class="pbPanel pbLibrary">
         <div class="pbRow pbSearchRow">
           <input type="search" id="aiPromptSearch" class="inputForm" placeholder="Search prompts" oninput="renderAiPromptList();">
-          <button class="pbBtn" onclick="aiNewPrompt();">New</button>
+          <button class="pbBtn" onclick="aiNewPromptAsk();">New</button>
         </div>
         <div id="aiPromptList" class="pbList">Loading...</div>
       </aside>
 
       <div class="pbMain">
 
-        <section class="pbPanel pbEditor">
+        <section class="pbPanel pbEditor" oninput="aiUpdateDirty();">
           <input type="hidden" id="aiPromptId" value="">
           <input type="hidden" id="aiArticleId" value="">
 
           <div class="pbPanelHeader">
             <input type="text" id="aiTitle" class="pbTitleInput" maxlength="80" placeholder="Name of this prompt">
+            <span id="aiDirty" class="pbDirty" title="Unsaved changes" style="display: none;"></span>
             <span class="pbButtons">
-              <button class="pbBtn pbBtnPrimary" onclick="aiSavePrompt();">Save</button>
+              <button class="pbBtn pbBtnPrimary" id="aiSaveButton" onclick="aiSavePrompt();" title="Ctrl+S">Save</button>
               <button class="pbBtn" onclick="aiSaveCopyPrompt();">Save copy</button>
               <button class="pbBtn pbBtnDanger" onclick="deleteAiPrompt();">Delete</button>
             </span>

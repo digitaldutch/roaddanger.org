@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v861:
+- AI prompt builder: a yellow dot at the title shows that the prompt has changes that are not saved. Choosing another prompt, New or closing the page asks first. Ctrl+S saves.
+- The page opens faster: the Openrouter credits are loaded after the page is shown (aiInit does not return credits any more). The prompt that was open last time opens again.
+- The Save button of a prompt that the website uses says Save to live. The model list no longer shows the date and SO. On a narrow screen the list is shorter and the editor scrolls into view.
+
 4 december 2026 v860:
 - AI prompt builder: the id of a prompt is no longer shown in the list. It is still in the line above the editor.
 

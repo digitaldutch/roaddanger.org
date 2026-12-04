@@ -854,7 +854,7 @@ function renderAiPromptList() {
     const model = aiModels.find(m => m.id === prompt.model_id);
     const selected = Number(prompt.id) === selectedId? ' selected' : '';
     const liveClass = prompt.function? ' live' : '';
-    return `<div class="pbListItem${liveClass}${selected}" onclick="loadAiPrompt(${Number(prompt.id)});">` +
+    return `<div class="pbListItem${liveClass}${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
       `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
       `<div class="pbListMeta">${escapeHtml(model? model.name : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
@@ -1018,6 +1018,8 @@ function showAiPromptInfo() {
   const info = document.getElementById('promptInfo');
   const title = document.getElementById('aiTitle');
   const status = document.getElementById('aiLiveStatus');
+  document.getElementById('aiSaveButton').innerText = aiPrompt && aiPrompt.function? 'Save to live' : 'Save';
+  aiUpdateDirty();
 
   if (! id || ! aiPrompt) {
     info.innerText = 'New prompt, not saved yet';
@@ -1063,7 +1065,72 @@ function loadAiPrompt(id) {
   aiModelChange();
   aiCheckResponseFormat();
   renderAiPromptList();
+
+  try {localStorage.setItem('aiLastPromptId', String(aiPrompt.id));} catch (e) {}
+  // On a narrow screen the editor is below the list
+  if (window.innerWidth <= 900) document.querySelector('.pbEditor').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
+
+function aiRememberedPromptId() {
+  try {return Number(localStorage.getItem('aiLastPromptId')) || 0;} catch (e) {return 0;}
+}
+
+async function loadAiCredits() {
+  const response = await fetchFromServer('/research/ajaxResearch.php?function=aiGetCredits');
+  if (! response.error) updateCreditsLeft(response.credits);
+}
+
+function aiNormalize(text) {
+  return (text ?? '').replace(/\r\n/g, '\n');
+}
+
+// True when the editor differs from the saved prompt (or, for a new prompt, when something is typed)
+function aiHasUnsavedChanges() {
+  const value = id => aiNormalize(document.getElementById(id).value);
+  const model = selectedAiModel();
+  const format = model?.structured_outputs? value('aiResponseFormat') : '';
+
+  if (! aiPrompt) return [value('aiTitle'), value('aiSystemPrompt'), value('aiPrompt'), format].some(v => v.trim() !== '');
+
+  return (model && value('aiModel') !== aiPrompt.model_id) ||
+    value('aiTitle') !== aiNormalize(aiPrompt.title) ||
+    value('aiSystemPrompt') !== aiNormalize(aiPrompt.system_prompt) ||
+    value('aiPrompt') !== aiNormalize(aiPrompt.user_prompt) ||
+    (model?.structured_outputs && value('aiResponseFormat') !== aiNormalize(aiPrompt.response_format));
+}
+
+function aiUpdateDirty() {
+  document.getElementById('aiDirty').style.display = aiHasUnsavedChanges()? '' : 'none';
+}
+
+// Ask before unsaved changes are thrown away
+function aiConfirmDiscard(action) {
+  if (! aiHasUnsavedChanges()) {
+    action();
+    return;
+  }
+  confirmWarning('This prompt has changes that are not saved. Discard them?', action, 'Discard changes');
+}
+
+function aiSelectPrompt(id) {
+  if (aiPrompt && Number(aiPrompt.id) === Number(id)) return;
+  aiConfirmDiscard(() => loadAiPrompt(id));
+}
+
+function aiNewPromptAsk() {
+  aiConfirmDiscard(aiNewPrompt);
+}
+
+window.addEventListener('beforeunload', event => {
+  if (document.getElementById('aiForm') && aiHasUnsavedChanges()) event.preventDefault();
+});
+
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && document.getElementById('aiForm')) {
+    event.preventDefault();
+    aiSavePrompt();
+  }
+});
 
 function showStructuredOutputSection(show) {
   document.getElementById('section_structured_outputs').style.display = show? 'block' : 'none';
@@ -1143,11 +1210,9 @@ async function initAIPromptBuilder() {
 
       const cost_input = (model.cost_input * 1e6).toFixed(2);
       const cost_output = (model.cost_output * 1e6).toFixed(2);
-      const structured_outputs = model.structured_outputs? ' | SO' : '';
-      htmlSelectModels += `<option value="${model.id}">${escapeHtml(model.name)} | ${model.created.toLocaleDateString()} | $${cost_input}/$${cost_output} ${structured_outputs}</option>`;
+      htmlSelectModels += `<option value="${model.id}">${escapeHtml(model.name)} | $${cost_input}/$${cost_output}</option>`;
     });
 
-    updateCreditsLeft(response.credits);
     document.getElementById('aiModel').innerHTML = htmlSelectModels;
     // The style of the page (a grid) applies again
     document.getElementById('aiForm').style.display = '';
@@ -1156,7 +1221,12 @@ async function initAIPromptBuilder() {
     await loadAiPromptList();
     showAiPromptInfo();
 
-    if (response.error) showError(response.error);
+    // Open the prompt that was open last time
+    const lastId = aiRememberedPromptId();
+    if (lastId && aiPromptList.some(p => Number(p.id) === lastId)) loadAiPrompt(lastId);
+
+    // The credits come from OpenRouter, which is slow: they do not hold up the page
+    loadAiCredits();
   } finally {
     spinnerLoad.style.display = 'none';
   }
@@ -2049,12 +2119,7 @@ function showUseOnLiveForm() {
 
   // Only the saved prompt can go live
   const saved = aiPrompt;
-  const model = selectedAiModel();
-  const unsaved = document.getElementById('aiModel').value !== saved.model_id ||
-    document.getElementById('aiSystemPrompt').value !== (saved.system_prompt ?? '') ||
-    document.getElementById('aiPrompt').value !== (saved.user_prompt ?? '') ||
-    (model?.structured_outputs && document.getElementById('aiResponseFormat').value !== (saved.response_format ?? ''));
-  if (unsaved) {
+  if (aiHasUnsavedChanges()) {
     showError('This prompt has changes that are not saved. Only the saved prompt can go live. Save it first.');
     return;
   }

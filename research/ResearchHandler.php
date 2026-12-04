@@ -1045,17 +1045,13 @@ SQL;
    * @throws Exception
    */
   private function aiInit(): array {
-    require_once '../general/OpenRouterAIClient.php';
-
-    $openrouter = new OpenRouterAIClient();
+    // The credits come from OpenRouter and are slow: the page asks for them separately (aiGetCredits)
     $models = $this->getAIModels();
-    $credits = $openrouter->getCredits();
 
     require_once '../general/AiPromptFunctions.php';
 
     return [
       'models' => $models,
-      'credits' => $credits,
       'functions' => AiPromptFunctions::all(),
     ];
   }

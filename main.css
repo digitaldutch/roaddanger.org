@@ -2555,6 +2555,8 @@ table.tableDragging td div {
 .pbTab { background: transparent; color: #cdbdb7; border: 0; border-bottom: 2px solid transparent; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
 .pbTab:hover { color: #fff; }
 .pbTab.selected { color: #fff; border-bottom-color: #f2b705; }
+.pbDirty { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f2b705; }
+@media (max-width: 900px) { .pbList { max-height: 240px; } }
 .pbDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 3px; background: transparent; }
 .pbDotOk, .pbDotLive { background: #6fcf6f; }
 .pbDotError { background: #ff8a80; }
