@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v871:
+- AI prompt builder: About this model has the same small text as the line with the prices above it, and takes less space.
+
 4 december 2026 v870:
 - AI prompt builder: the instruction of the test is above the options.
 
