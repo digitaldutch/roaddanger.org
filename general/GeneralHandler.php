@@ -1423,6 +1423,38 @@ SQL;
     $sql = "SELECT COUNT(*) FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhereInjured";
     $stats['injured'] = $this->database->fetchSingleValue($sql, $params);
 
+    $SQLWhereChildDead = $SQLWhereDead;
+    addSQLWhere($SQLWhereChildDead, 'cp.child=1');
+    $sql = "SELECT COUNT(*) FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhereChildDead";
+    $stats['childDead'] = $this->database->fetchSingleValue($sql, $params);
+
+    // Per month, the front end makes years of it. Crashes without a valid date are left out.
+    $SQLWhereDate = $SQLWhere;
+    addSQLWhere($SQLWhereDate, "c.date >= '1900-01-01'");
+    $sql = "SELECT DATE_FORMAT(c.date, '%Y-%m') AS month, COUNT(*) AS crashes FROM crashes c $SQLWhereDate GROUP BY month";
+    $crashesPerMonth = $this->database->fetchAll($sql, $params);
+
+    $SQLWhereDeadDate = $SQLWhereDead;
+    addSQLWhere($SQLWhereDeadDate, "c.date >= '1900-01-01'");
+    $sql = "SELECT DATE_FORMAT(c.date, '%Y-%m') AS month, COUNT(*) AS dead FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhereDeadDate GROUP BY month";
+    $deadPerMonth = $this->database->fetchAll($sql, $params);
+
+    $timeline = [];
+    foreach ($crashesPerMonth as $row) $timeline[$row['month']] = ['month' => $row['month'], 'crashes' => (int)$row['crashes'], 'dead' => 0];
+    foreach ($deadPerMonth as $row) {
+      if (isset($timeline[$row['month']])) $timeline[$row['month']]['dead'] = (int)$row['dead'];
+    }
+    ksort($timeline);
+    $stats['timeline'] = array_values($timeline);
+
+    $sql = <<<SQL
+SELECT cp.transportationmode, SUM(cp.health=3) AS dead, SUM(cp.health=2) AS injured
+FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhere
+GROUP BY cp.transportationmode
+HAVING dead > 0 OR injured > 0
+SQL;
+    $stats['transportation'] = $this->database->fetchAll($sql, $params);
+
     return $stats;
   }
 

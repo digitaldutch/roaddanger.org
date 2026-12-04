@@ -751,7 +751,7 @@ HTML;
   }
 
   public static function pageStatsGeneral(): string {
-    $texts = translateArray(['Statistics', 'General']);
+    $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'Stats_month', 'Transportation_modes']);
 
     $htmlFilterStatusBar = self::getHtmlFilterStatusBar();
     $htmlFilters = HtmlBuilder::getFilterSidebar();
@@ -759,16 +759,33 @@ HTML;
     return <<<HTML
 $htmlFilters
 <div id="pageMain">
-  <div class="pageInner pageInnerScroll">    
+  <div class="pageInner pageInnerScroll">
     <div class="pageSubTitle">{$texts['Statistics']} - {$texts['General']}</div>
     
     $htmlFilterStatusBar
     
     <div class="panelTableOverflow">
-       <table id="tableStatistics" class="dataTable"></table>
+      <div id="statsCards" class="statsCards"></div>
+
+      <div class="statsSection">
+        <div class="statsSectionHeader">
+          <h2>{$texts['Crashes']}</h2>
+          <div class="statsToggle">
+            <span id="statsTimelineYear" class="statsToggleButton statsToggleSelected" onclick="setStatsTimelineUnit('year')">{$texts['Stats_year']}</span>
+            <span id="statsTimelineMonth" class="statsToggleButton" onclick="setStatsTimelineUnit('month')">{$texts['Stats_month']}</span>
+          </div>
+        </div>
+        <div id="statsTimeline"></div>
+      </div>
+
+      <div class="statsSection">
+        <div class="statsSectionHeader"><h2>{$texts['Transportation_modes']}</h2></div>
+        <div id="statsTransportation"></div>
+      </div>
+
       <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
     </div>
-    
+
   </div>
 </div>
 HTML;

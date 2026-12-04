@@ -1,5 +1,9 @@
 # Changelog
 
+4 december 2026 v845:
+- Statistics - General: a new page. Cards (crashes, articles, dead, injured, children dead, articles per crash), a graph of crashes and dead per year or month, and dead and injured per transportation mode. The graphs are plain SVG and follow the filters.
+  - install/add_translation_statistics_general.sql adds the new texts. On existing websites run it once.
+
 3 december 2026 v844:
 - Import API: the message of a review status now lists the candidate crashes with their score and the crash found by the AI (date and place), so a moderator can judge it without searching.
 

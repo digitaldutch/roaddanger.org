@@ -471,6 +471,136 @@ function searchStatistics() {
   loadStatistics();
 }
 
+let statsGeneralData = null;
+let statsTimelineUnit = 'year';
+
+function setStatsTimelineUnit(unit) {
+  statsTimelineUnit = unit;
+  document.getElementById('statsTimelineYear').classList.toggle('statsToggleSelected', unit === 'year');
+  document.getElementById('statsTimelineMonth').classList.toggle('statsToggleSelected', unit === 'month');
+  showStatsTimeline();
+}
+
+// Round up to a number that gives clean axis steps: 1, 2, 5 times a power of ten.
+function statsNiceMax(value) {
+  if (value <= 0) return 1;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(value)));
+  for (const factor of [1, 2, 5, 10]) {
+    if (value <= factor * magnitude) return factor * magnitude;
+  }
+  return 10 * magnitude;
+}
+
+function statsLegend(items) {
+  return '<div class="statsLegend">' + items.map(([color, text]) =>
+    `<span><i style="background:${color}"></i>${text}</span>`).join('') + '</div>';
+}
+
+const STATS_COLOR_DEAD = '#ffc20e';
+const STATS_COLOR_OTHER = 'rgba(255, 255, 255, 0.6)';
+
+// Crashes and dead people per year or per month, as grouped bars in SVG.
+function showStatsTimeline() {
+  const container = document.getElementById('statsTimeline');
+  const rows = statsGeneralData?.timeline ?? [];
+  if (rows.length === 0) {container.innerHTML = ''; return;}
+
+  let items = []; // {label, crashes, dead}
+  if (statsTimelineUnit === 'year') {
+    const years = new Map();
+    for (const row of rows) {
+      const year = row.month.substring(0, 4);
+      const item = years.get(year) ?? {label: year, crashes: 0, dead: 0};
+      item.crashes += row.crashes;
+      item.dead += row.dead;
+      years.set(year, item);
+    }
+    items = [...years.values()];
+  } else {
+    const byMonth = new Map(rows.map(row => [row.month, row]));
+    let [year, month] = rows[0].month.split('-').map(Number);
+    const [lastYear, lastMonth] = rows[rows.length - 1].month.split('-').map(Number);
+    while (year < lastYear || (year === lastYear && month <= lastMonth)) {
+      const key = `${year}-${String(month).padStart(2, '0')}`;
+      const row = byMonth.get(key);
+      items.push({label: key, crashes: row?.crashes ?? 0, dead: row?.dead ?? 0});
+      month++;
+      if (month > 12) {month = 1; year++;}
+    }
+  }
+
+  const width = 700, height = 260;
+  const left = 50, right = 10, top = 10, bottom = 30;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const maxValue = statsNiceMax(Math.max(...items.map(item => Math.max(item.crashes, item.dead))));
+  const slot = plotWidth / items.length;
+  const barWidth = Math.min(slot * 0.4, 30);
+  const yOf = value => top + plotHeight - (value / maxValue) * plotHeight;
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" class="statsSvg" role="img">`;
+
+  for (let i = 0; i <= 4; i++) {
+    const value = maxValue * i / 4;
+    const y = yOf(value);
+    svg += `<line x1="${left}" x2="${width - right}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,0.2)"/>`;
+    svg += `<text x="${left - 6}" y="${y + 4}" text-anchor="end" class="statsAxisText">${value.toLocaleString()}</text>`;
+  }
+
+  const labelEvery = Math.ceil(items.length / (statsTimelineUnit === 'year'? 12 : 8));
+  items.forEach((item, i) => {
+    const center = left + slot * (i + 0.5);
+    const tip = `${item.label}: ${item.crashes.toLocaleString()} ${translate('Crashes')}, ${item.dead.toLocaleString()} ${translate('dead_(adjective)')}`;
+    svg += `<g><title>${tip}</title>`;
+    svg += `<rect x="${left + slot * i}" y="${top}" width="${slot}" height="${plotHeight}" fill="transparent"/>`;
+    svg += `<rect x="${center - barWidth}" y="${yOf(item.crashes)}" width="${barWidth}" height="${top + plotHeight - yOf(item.crashes)}" fill="${STATS_COLOR_OTHER}"/>`;
+    svg += `<rect x="${center}" y="${yOf(item.dead)}" width="${barWidth}" height="${top + plotHeight - yOf(item.dead)}" fill="${STATS_COLOR_DEAD}"/>`;
+    svg += `</g>`;
+    if (i % labelEvery === 0) {
+      svg += `<text x="${center}" y="${height - 10}" text-anchor="middle" class="statsAxisText">${item.label}</text>`;
+    }
+  });
+
+  svg += '</svg>';
+
+  container.innerHTML = statsLegend([
+    [STATS_COLOR_OTHER, translate('Crashes')],
+    [STATS_COLOR_DEAD, translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
+  ]) + svg;
+}
+
+// Dead and injured per transportation mode, as horizontal bars in SVG, largest first.
+function showStatsTransportation() {
+  const container = document.getElementById('statsTransportation');
+  const rows = (statsGeneralData?.transportation ?? [])
+    .map(row => ({mode: Number(row.transportationmode), dead: Number(row.dead), injured: Number(row.injured)}))
+    .sort((a, b) => (b.dead + b.injured) - (a.dead + a.injured));
+  if (rows.length === 0) {container.innerHTML = ''; return;}
+
+  const maxTotal = Math.max(...rows.map(row => row.dead + row.injured));
+
+  let html = statsLegend([
+    [STATS_COLOR_DEAD, translate('dead_(adjective)')],
+    [STATS_COLOR_OTHER, translate('injured')],
+  ]);
+
+  for (const row of rows) {
+    const deadWidth = row.dead / maxTotal * 100;
+    const injuredWidth = row.injured / maxTotal * 100;
+    const tip = `${transportationModeText(row.mode)}: ${row.dead.toLocaleString()} ${translate('dead_(adjective)')}, ${row.injured.toLocaleString()} ${translate('injured')}`;
+    html += `<div class="statsBarRow">
+  <div class="statsBarLabel"><div class="iconMedium ${transportationModeImageClassName(row.mode, true)}"></div><span class="hideOnMobile">${transportationModeText(row.mode)}</span></div>
+  <svg class="statsBarSvg" height="18"><title>${tip}</title>
+    <rect x="0" y="0" width="${deadWidth}%" height="18" fill="${STATS_COLOR_DEAD}"/>
+    <rect x="${deadWidth}%" y="0" width="${injuredWidth}%" height="18" fill="${STATS_COLOR_OTHER}"/>
+  </svg>
+  <div class="statsBarValue">${row.dead.toLocaleString()} / ${row.injured.toLocaleString()}</div>
+</div>`;
+  }
+
+  container.innerHTML = html;
+}
+
 async function loadStatistics() {
 
   function showStatisticsTransportation(dbStats) {
@@ -495,25 +625,26 @@ async function loadStatistics() {
   }
 
   function showStatisticsGeneral(dbStats) {
-    let html = `     
-      <tr>
-        <td>${translate('Crashes')}</td>
-        <td style="text-align: right;">${dbStats.crashes.toLocaleString()}</td>
-      </tr>
-      <tr>
-        <td>${translate('Articles')}</td>
-        <td style="text-align: right;">${dbStats.articles.toLocaleString()}</td>
-      </tr>
-      <tr>
-        <td>${translate('Humans')} (${translate('dead_(adjective)')})</td>
-        <td style="text-align: right;">${dbStats.dead.toLocaleString()}</td>
-      </tr>
-      <tr>
-        <td>${translate('Humans')} (${translate('injured')})</td>
-        <td style="text-align: right;">${dbStats.injured.toLocaleString()}</td>
-      </tr>`;
+    statsGeneralData = dbStats;
 
-    document.getElementById('tableStatistics').innerHTML = html;
+    const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
+    const cards = [
+      [dbStats.crashes.toLocaleString(), translate('Crashes')],
+      [dbStats.articles.toLocaleString(), translate('Articles')],
+      [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
+      [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')'],
+      [dbStats.childDead.toLocaleString(), translate('stats_children_dead')],
+      [perCrash, translate('stats_articles_per_crash')],
+    ];
+
+    let html = '';
+    for (const [value, label] of cards) {
+      html += `<div class="statsCard"><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`;
+    }
+    document.getElementById('statsCards').innerHTML = html;
+
+    showStatsTimeline();
+    showStatsTransportation();
   }
 
   try {

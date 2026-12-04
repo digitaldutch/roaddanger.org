@@ -2641,3 +2641,28 @@ table.tableDragging td div {
 #formCrash .popupBackHeader { cursor: pointer; }
 #formCrash .popupBackHeader:hover { background-color: #f0f0f0; }
 #formCrash .popupBackHeader:hover .buttonBack { opacity: 1; }
+
+/* Statistics - General */
+.statsCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; max-width: 1000px; margin: 10px auto 20px auto; }
+.statsCard { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px 10px; text-align: center; }
+.statsCardValue { font-size: 30px; font-weight: bold; }
+.statsCardLabel { font-size: 14px; opacity: 0.85; margin-top: 2px; }
+.statsSection { max-width: 1000px; margin: 0 auto 30px auto; }
+.statsSectionHeader { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.5); margin-bottom: 8px; }
+.statsSectionHeader h2 { margin: 0 0 4px 0; }
+.statsToggle { display: flex; gap: 5px; }
+.statsLegend { display: flex; gap: 15px; font-size: 14px; margin: 5px 0; }
+.statsLegend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+.statsSvg { width: 100%; height: auto; display: block; }
+.statsAxisText { fill: #fff; font-size: 11px; }
+.statsBarRow { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.statsBarLabel { display: flex; align-items: center; gap: 5px; width: 190px; flex-shrink: 0; }
+.statsBarSvg { flex-grow: 1; min-width: 0; }
+.statsBarValue { width: 110px; flex-shrink: 0; text-align: right; font-size: 14px; }
+@media (max-width: 600px) {
+  .statsBarLabel { width: 40px; }
+  .statsBarValue { width: 80px; }
+}
+.statsToggleButton { cursor: pointer; padding: 3px 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); white-space: nowrap; }
+.statsToggleButton:hover { background: rgba(255, 255, 255, 0.3); }
+.statsToggleSelected, .statsToggleSelected:hover { background: #ffc20e; color: #000; }
