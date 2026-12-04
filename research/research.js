@@ -2118,19 +2118,19 @@ function renderAiLiveBox() {
   const box = document.getElementById('aiLiveBox');
 
   if (! document.getElementById('aiPromptId').value || ! aiPrompt) {
-    box.innerHTML = `<div class="pbLiveTitle">Live website</div><div class="smallFont">Save the prompt first. Then you can use it on the live website.</div>`;
+    box.innerHTML = `<div class="pbLiveTitle">Live website</div><div class="pbLiveText">Save the prompt first. Then you can use it on the live website.</div>`;
     return;
   }
 
   if (aiPrompt.function) {
     const description = aiFunctions[aiPrompt.function]?.description ?? '';
-    box.innerHTML = `<div class="pbLiveTitle"><span class="pbBadge">Live</span> ${escapeHtml(aiFunctionName(aiPrompt.function))}</div>` +
-      `<div class="smallFont">${escapeHtml(description)} What you save here is used by the website immediately.</div>`;
+    box.innerHTML = `<div class="pbLiveTitle">${escapeHtml(aiFunctionName(aiPrompt.function))}</div>` +
+      `<div class="pbLiveText">${escapeHtml(description)}</div>`;
     return;
   }
 
   box.innerHTML = `<div class="pbLiveTitle">Live website</div>` +
-    `<div class="smallFont">The website does not use this prompt. It is only used in tests.</div>` +
+    `<div class="pbLiveText">The website does not use this prompt. It is only used in tests.</div>` +
     `<button class="pbBtn" onclick="showUseOnLiveForm();">Use on live website...</button>`;
 }
 

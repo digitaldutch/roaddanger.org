@@ -2597,7 +2597,8 @@ a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #f
 
 .pbLive { margin: 8px 0; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; }
 .pbLive .pbBtn { margin: 6px 0 0 0; }
-.pbLiveTitle { font-size: 13px; margin-bottom: 2px; }
+.pbLiveTitle { font-size: 16px; margin-bottom: 4px; }
+.pbLiveText { font-size: 14px; line-height: 1.4; }
 .pbPlace { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 3px 0; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; }
 .pbPlace:hover { background: #f0f0f0; }
 .pbPlace input { margin-top: 3px; }
