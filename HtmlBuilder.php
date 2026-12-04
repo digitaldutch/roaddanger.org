@@ -666,7 +666,7 @@ HTML;
 
     <div class="formSubHeader">{$texts['Add_human']}</div>
 
-    <div style="border: solid 1px #000; border-radius: 5px; padding: 5px 5px 8px 5px;">
+    <div style="border: solid 1px var(--popup-border); border-radius: 5px; padding: 5px 5px 8px 5px;">
       <div>
         <div>{$texts['Transportation_mode']}</div> 
         <div id="personTransportationButtons" style="display: flex;"></div>

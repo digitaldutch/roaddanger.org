@@ -19,7 +19,7 @@ else if (str_starts_with($uri, '/research/ai_tasks')) $pageType = PageType::ai_t
 else die('Internal error: Unknown page type');
 
 $htmlEnd = '';
-$head = "<script src='/js/main.js?v=$VERSION'></script><script src='/research/research.js?v=$VERSION'></script>";
+$head = "<script src='/js/main.js?v=$VERSION'></script><script src='/research/research.js?v=$VERSION'></script>\n<link href='/research/research.css?v=$VERSION' rel='stylesheet' type='text/css'>";
 
 if ($pageType === PageType::questionnaireSetup) {
   $mainHTML = HtmlResearch::questionnaireSettings();

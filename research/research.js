@@ -845,23 +845,22 @@ function renderAiPromptList() {
   function itemHtml(prompt) {
     const model = aiModels.find(m => m.id === prompt.model_id);
     const selected = Number(prompt.id) === selectedId? ' selected' : '';
-    const liveClass = prompt.function? ' live' : '';
-    return `<div class="pbListItem${liveClass}${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
-      `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
-      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${escapeHtml(model? model.name.replace(/^[^:]+:\s*/, '') : prompt.model_id)}` +
+    return `<div class="choiceCard${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
+      `<div class="choiceTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
+      `<div class="choiceMeta">${prompt.function? '<span class="choiceTag choiceTagLive">LIVE</span>' : ''}${escapeHtml(model? model.name.replace(/^[^:]+:\s*/, '') : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
   }
 
   let html = '';
-  if (live.length) html += `<div class="pbGroup">Live on the website</div>` + live.map(itemHtml).join('');
-  if (other.length) html += `<div class="pbGroup">Other prompts</div>` + other.map(itemHtml).join('');
+  if (live.length) html += `<div class="choiceGroup">Live on the website</div>` + live.map(itemHtml).join('');
+  if (other.length) html += `<div class="choiceGroup">Other prompts</div>` + other.map(itemHtml).join('');
   box.innerHTML = html || '<div class="smallFont">No prompts found</div>';
 }
 
 // The name of the company in front of the model name is shown subtle (Add model window): "Google: Gemini 3.5 Flash Lite"
 function aiModelNameHtml(name) {
   const match = name.match(/^([^:]+:)\s*(.+)$/);
-  return match? `<span class="pbProvider">${escapeHtml(match[1])}</span> ${escapeHtml(match[2])}` : escapeHtml(name);
+  return match? `<span class="choiceFaint">${escapeHtml(match[1])}</span> ${escapeHtml(match[2])}` : escapeHtml(name);
 }
 
 // The name of a prompt: its own title, else the name of its place on the website
@@ -890,7 +889,7 @@ function showAiModelInfo() {
   document.getElementById('aiModelInfoTitle').innerText = model.name;
   const costInput = (model.cost_input * 1e6).toFixed(2);
   const costOutput = (model.cost_output * 1e6).toFixed(2);
-  const row = (label, value) => `<tr><td class="pbDialogLabel">${label}</td><td>${escapeHtml(value)}</td></tr>`;
+  const row = (label, value) => `<tr><td class="popupMuted" style="padding-right: 16px;">${label}</td><td>${escapeHtml(value)}</td></tr>`;
 
   document.getElementById('aiModelInfoBody').innerHTML =
     `<table>` +
@@ -1007,13 +1006,13 @@ function renderAiAddModels() {
     parts.push(`Created ${new Date(model.created).toLocaleDateString()}`);
 
     const details = selected?
-      `<div class="pbModelDetails">${escapeHtml(model.description || '')}<br>` +
+      `<div class="choiceDetails">${escapeHtml(model.description || '')}<br>` +
       `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" onclick="event.stopPropagation();">Full description on openrouter.ai</a></div>` : '';
 
-    return `<div class="pbModelCard${selected? ' selected' : ''}${added? ' added' : ''}" data-id="${escapeHtml(model.id)}" onclick="selectAiAddModel(this.dataset.id);">` +
-      `<div class="pbModelTop"><div class="pbModelName">${aiModelNameHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
-      `<div class="pbModelPrice" title="Price per million tokens: input / output">${priceText}</div></div>` +
-      `<div class="pbModelMeta">${escapeHtml(parts.join(' \u00b7 '))}</div>${details}</div>`;
+    return `<div class="choiceCard${selected? ' selected' : ''}${added? ' disabled' : ''}" data-id="${escapeHtml(model.id)}" onclick="selectAiAddModel(this.dataset.id);">` +
+      `<div class="choiceTop"><div class="choiceTitle">${aiModelNameHtml(model.name)}${added? ' <span class="choiceTag choiceTagOk">Added</span>' : ''}</div>` +
+      `<div class="choicePrice" title="Price per million tokens: input / output">${priceText}</div></div>` +
+      `<div class="choiceMeta">${escapeHtml(parts.join(' \u00b7 '))}</div>${details}</div>`;
   }).join('') || '<div class="smallFont" style="padding: 10px;">No models found</div>';
 }
 
@@ -1024,7 +1023,7 @@ function selectAiAddModel(id, force = false) {
   aiAddModelId = (aiAddModelId === id && ! force)? null : id;
   renderAiAddModels();
   updateAddAiModelButton();
-  document.querySelector('#addAiModelsBody .pbModelCard.selected')?.scrollIntoView({block: 'nearest'});
+  document.querySelector('#addAiModelsBody .choiceCard.selected')?.scrollIntoView({block: 'nearest'});
 }
 
 // Keys in the Add model window: Escape closes, the arrow keys choose a model, Enter adds the chosen model
@@ -2201,7 +2200,7 @@ function showUseOnLiveForm() {
     const currentModel = current? aiModels.find(m => m.id === current.model_id) : null;
     const now = current? `Now: prompt #${Number(current.id)}, ${escapeHtml(currentModel? currentModel.name : current.model_id)}` : 'Now: no prompt';
     const planned = place.planned? ' (planned)' : '';
-    return `<label class="pbPlace"><input type="radio" name="useOnLivePlace" value="${escapeHtml(key)}" onchange="aiUseOnLiveSelected();">` +
+    return `<label class="choiceCard choiceRadio"><input type="radio" name="useOnLivePlace" value="${escapeHtml(key)}" onchange="aiUseOnLiveSelected();">` +
       `<span><b>${escapeHtml(place.name)}</b>${planned}<br><span class="smallFont">${escapeHtml(place.description)}<br>${now}</span></span></label>`;
   }).join('');
 

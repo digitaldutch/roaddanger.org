@@ -1,0 +1,85 @@
+/* AI prompt builder page. Its windows use the standard popup classes of main.css. */
+
+/* Layout: prompt list, editor and test */
+.pbPage { width: 1600px; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 5px 10px; }
+.pbTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pbGrid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; align-items: start; }
+.pbMain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 900px) { .pbGrid { grid-template-columns: 1fr; } #aiPromptList { max-height: 240px; } }
+@media (min-width: 1500px) { .pbMain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.pbPanel { min-width: 0; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; background: rgba(0, 0, 0, 0.35); }
+.pbPanelHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 15px; }
+.pbButtons { display: flex; gap: 4px; }
+.pbRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.pbRow .inputForm { flex: 1; min-width: 120px; }
+.pbRow .inputForm, .pbRow .inputSmall { height: 30px; }
+.pbRow .inputSmall { box-sizing: border-box; padding: 0 4px; font-size: 12px; }
+.pbRow.pbSearchRow { flex-wrap: nowrap; align-items: stretch; margin-top: 0; }
+.pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
+.pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
+.pbToolbarActions { display: flex; align-items: center; gap: 6px; }
+.pbPage .buttonTiny { border-radius: 3px; }
+
+/* Title of the prompt and its status */
+.pbTitleInput { flex: 1; min-width: 0; padding: 2px 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #fff; font-size: 18px; }
+.pbTitleInput:hover, .pbTitleInput:focus { border-color: rgba(255, 255, 255, 0.35); outline: none; }
+.pbTitleInput::placeholder { color: rgba(255, 255, 255, 0.55); }
+.pbDirty { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f2b705; }
+.pbStatus { margin: 6px 0; padding: 5px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #d9ccc7; font-size: 12px; }
+.pbStatusLive { background: #1f3a22; color: #bfe6bf; }
+.pbDot { display: inline-block; width: 8px; height: 8px; margin-left: 3px; border-radius: 50%; background: transparent; }
+.pbDotOk { background: #6fcf6f; }
+.pbDotError { background: #ff8a80; }
+
+/* Buttons: solid like the buttons of the main window. Yellow is the main action. */
+.pbBtn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30px; padding: 2px 14px 3px; border: none; border-radius: 3px; background: #4d4d4d; color: #fff; font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
+.pbBtn:hover { background: #6b6b6b; }
+.pbBtnPrimary, .pbBtnAccent { background: #f2b705; color: #1c1210; font-weight: bold; }
+.pbBtnPrimary:hover, .pbBtnAccent:hover { background: #ffd23f; }
+.pbBtnDanger { background: #ffbcbc; color: #4a1010; }
+.pbBtnDanger:hover { background: #ffd6d6; }
+.pbBtnIcon { width: 36px; padding: 0; }
+.pbBtnIcon svg { flex: none; width: 20px; height: 20px; }
+.pbBtnSmall { height: 24px; padding: 0 10px; font-size: 12px; }
+.pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; cursor: not-allowed; }
+.pbBtnDanger:disabled, .pbBtnDanger:disabled:hover { background: #4d4d4d; color: #fff; }
+
+/* Tabs and text fields */
+.pbTabs { display: flex; gap: 2px; margin: 10px 0 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+.pbTab { padding: 6px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #cdbdb7; font: inherit; font-size: 13px; cursor: pointer; }
+.pbTab:hover { color: #fff; }
+.pbTab.selected { color: #fff; border-bottom-color: #f2b705; }
+.pbTextarea { height: 150px; resize: vertical; padding: 6px; border: 1px solid #6a5750; border-radius: 6px; background: #f4f1ee; color: #1c1210; font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+.pbTextareaTall { height: 380px; }
+#aiFormatStatus.ok { color: #9be39b; }
+#aiFormatStatus.error { color: #ffb4ab; }
+
+/* The prompt list (cards of main.css) */
+#aiPromptList { max-height: 80vh; }
+#aiPromptList .choiceTitle { font-size: 14px; }
+#aiPromptList .choiceMeta { font-size: 11px; }
+
+/* Tab Live use */
+.pbLive { margin: 8px 0; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; }
+.pbLive .pbBtn { margin: 6px 0 0 0; }
+.pbLiveTitle { margin-bottom: 4px; font-size: 16px; }
+.pbLiveText { font-size: 14px; line-height: 1.4; }
+
+/* Test results: light cards */
+.pbResults { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.pbEmpty { padding: 6px 0; opacity: 0.8; }
+.pbCard { padding: 8px 10px; border-radius: 6px; background: #f3f3f1; color: #111; }
+.pbCard a { color: #b3140a; }
+.pbCardTitle { margin-bottom: 4px; font-weight: bold; }
+.pbCardMeta { font-size: 11px; font-weight: normal; color: #555; }
+.pbChips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.pbChip { padding: 0 7px; border-radius: 8px; background: #ddd; color: #222; font-size: 11px; }
+.pbChipOk { background: #cfe9c9; color: #123a0f; }
+.pbChipError { background: #f5c2bd; color: #6b0f08; }
+.pbParsed { font-size: 12px; line-height: 1.5; }
+.pbLabel { display: inline-block; min-width: 62px; color: #666; }
+.pbCard pre { max-height: 300px; margin: 4px 0 0; padding: 5px; overflow: auto; border-radius: 4px; background: #e6e6e3; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+.pbCard details { margin-top: 4px; font-size: 11px; }
+.pbCard summary { cursor: pointer; color: #555; }
+.pbArticle { max-height: 260px; margin-top: 4px; padding: 5px; overflow: auto; border-radius: 4px; background: #e6e6e3; font-size: 12px; white-space: pre-wrap; }

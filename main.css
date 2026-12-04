@@ -1,4 +1,10 @@
 :root {
+  --popup-bgcolor: #241917;
+  --popup-color: #f1ece9;
+  --popup-border: rgba(255, 255, 255, 0.16);
+  --popup-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --popup-card-bgcolor: rgba(0, 0, 0, 0.4);
+  --popup-muted-color: #b9aaa4;
   --bg-level2: #3c3c3c;
 
   --color-hover: #ffffff;
@@ -1068,10 +1074,12 @@ h3, .pageSubTitleFont {
   min-width:        400px;
   max-width:        Calc(100% - 10px);
   min-height:       80px;
-  padding:          15px;
-  border-radius:    3px;
-  box-shadow:       0 2px 4px rgba(0,0,0,0.2);
-  background-color: #ffffff;
+  padding:          18px 20px;
+  border:           1px solid var(--popup-border);
+  border-radius:    12px;
+  box-shadow:       var(--popup-shadow);
+  background-color: var(--popup-bgcolor);
+  color:            var(--popup-color);
   box-sizing:       border-box;
 }
 
@@ -1148,13 +1156,74 @@ h3, .pageSubTitleFont {
   min-height: 100px;
   width: 700px;
   max-width: Calc(100% - 10px);
-  margin: 5px;
-  padding: 5px 15px 10px 15px;
-  border-radius: 3px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  background-color: #ffffff;
+  margin: 15px 5px;
+  padding: 18px 20px;
+  border: 1px solid var(--popup-border);
+  border-radius: 12px;
+  box-shadow: var(--popup-shadow);
+  background-color: var(--popup-bgcolor);
+  color: var(--popup-color);
   box-sizing: border-box;
 }
+
+/* Buttons, links and fields in a popup: the main action is yellow, the others are dark grey */
+.popupOuter .button { background-color: #f2b705; color: #1c1210; }
+.popupOuter .button:hover { background-color: #ffd23f; color: #1c1210; }
+.popupOuter .buttonGray, .popupOuter .buttonGray:hover { background-color: #4d4d4d !important; color: #fff; }
+.popupOuter .buttonGray:hover { background-color: #6b6b6b !important; }
+.popupOuter a:not(.button) { color: #ff9a92; }
+/* The confirm window is yellow (a warning): its buttons are black */
+#formConfirmOuter .button { background-color: #000; color: #fff; }
+#formConfirmOuter .button:hover { background-color: #333; color: #fff; }
+.popupOuter .menuButton { background-color: #e6e0dc; }
+.popupOuter .menuButton:hover { background-color: #ffffff; }
+.popupOuter .infoBlock { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: inherit; }
+
+/* Popups: more parts of the standard (see also the variables --popup-* at the top) */
+
+/* Full screen popup: the red gradient of the pages, no margin, border or rounded corners */
+.formFixed.formFullScreen { margin: 0; padding: 16px 24px 18px; border: none; border-radius: 0; background-color: #000; background-image: radial-gradient(farthest-corner at 0 0, #f23825 0%, black 60%); }
+.formFullScreen .popupBackHeader { flex: none; margin-bottom: 12px; border-bottom: none; cursor: pointer; }
+.formFullScreen .buttonBack { filter: invert(1); margin: 0 10px 0 -6px; opacity: 0.9; }
+.formFullScreen .buttonBack:hover, .formFullScreen .popupBackHeader:hover .buttonBack { opacity: 1; background-color: rgba(0, 0, 0, 0.25); border-radius: 50%; }
+
+.formFullPage.formNarrow { width: 560px; }
+.popupMuted { color: var(--popup-muted-color); }
+.popupFooter .popupFooterNote { margin-right: auto; align-self: center; }
+
+/* Search box, switches and a sort list above a list in a popup */
+.popupTools { display: flex; flex: none; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.popupSearch { flex: 1 1 220px; width: auto; height: 40px; box-sizing: border-box; padding: 0 14px; font-size: 15px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; background: rgba(255, 255, 255, 0.08); }
+.popupSearch::placeholder { color: var(--popup-muted-color); }
+.popupSearch:focus { outline: none; border-color: #f2b705; background: rgba(255, 255, 255, 0.12); }
+.popupSelect { box-sizing: border-box; height: 40px; padding: 0 10px; border: none; border-radius: 3px; background: var(--popup-card-bgcolor); color: #fff; font-size: 13px; }
+.chipToggle { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 40px; padding: 0 12px; border-radius: 3px; background: var(--popup-card-bgcolor); font-size: 13px; cursor: pointer; user-select: none; }
+.chipToggle input { margin: 0; accent-color: #1c1210; }
+.chipToggle:has(input:checked) { background: #f2b705; color: #1c1210; }
+
+/* A list of cards to choose from (also used outside popups, on a dark panel) */
+.choiceList { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; }
+.choiceGrid { flex: 1 1 0; min-height: 80px; }
+@media (min-width: 1000px) { .choiceGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; } }
+@media (min-width: 1600px) { .choiceGrid { grid-template-columns: 1fr 1fr 1fr; } }
+.choiceGroup { margin: 12px 0 0; font-size: 11px; color: var(--popup-muted-color); text-transform: uppercase; letter-spacing: 0.05em; }
+.choiceCard { display: block; padding: 9px 12px; border-radius: 3px; cursor: pointer; background: var(--popup-card-bgcolor); color: inherit; overflow-wrap: anywhere; transition: background-color .15s; }
+.choiceCard:hover { background: rgba(255, 255, 255, 0.12); }
+.choiceCard.selected, .choiceCard.selected:hover, .choiceCard:has(input:checked) { background: #f2b705; color: #1c1210; }
+.choiceCard.disabled, .choiceCard.disabled:hover { cursor: default; opacity: 0.5; background: rgba(0, 0, 0, 0.25); }
+.choiceCard.selected a, .popupOuter .choiceCard.selected a { color: #8a1409; }
+.choiceRadio { display: flex; gap: 10px; align-items: flex-start; }
+.choiceRadio input { margin-top: 3px; }
+.choiceTop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.choiceTitle { font-size: 15px; line-height: 1.25; }
+.choicePrice { white-space: nowrap; font-size: 13px; opacity: 0.85; }
+.choiceMeta { margin-top: 2px; font-size: 12px; color: var(--popup-muted-color); }
+.choiceCard.selected .choiceMeta, .choiceCard:has(input:checked) .choiceMeta { color: rgba(28, 18, 16, 0.75); }
+.choiceDetails { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(28, 18, 16, 0.3); font-size: 13px; line-height: 1.45; white-space: pre-wrap; cursor: default; }
+.choiceFaint { opacity: 0.55; }
+.choiceTag { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: bold; letter-spacing: 0.06em; background: #cfe9c9; color: #123a0f; }
+.choiceTagLive { margin-right: 6px; background: #d92e1f; color: #fff; }
+.choiceTagOk { margin-left: 6px; }
 
 .formScrolling {
   overflow-y: auto;
@@ -1170,10 +1239,12 @@ h3, .pageSubTitleFont {
   right: 0;
   z-index: 20;
   margin: 5px;
-  padding: 10px;
-  background-color: #fff;
+  padding: 18px 20px;
+  border: 1px solid var(--popup-border);
+  border-radius: 12px;
+  background-color: var(--popup-bgcolor);
+  color: var(--popup-color);
   opacity: 1;
-  border-radius: 3px;
 }
 
 .formFixedBack {
@@ -1196,21 +1267,21 @@ h3, .pageSubTitleFont {
 
 .popupHeader {
   font-size: 20px;
-  text-align: center;
-  margin-bottom: 10px;
-  padding: 0 15px;
+  margin-bottom: 12px;
+  padding: 0 30px 0 0;
 }
 
 .popupCloseCross {
   position: absolute;
-  right: 5px;
-  top: 5px;
+  right: 15px;
+  top: 15px;
   background: url("/images/close.svg") no-repeat center;
   background-size: 25px;
   height: 20px;
   width: 20px;
   opacity: 0.8;
   cursor: pointer;
+  filter: invert(1);
 }
 
 .popupCloseCross:hover {
@@ -2519,151 +2590,6 @@ table.tableDragging td div {
     display: block;
   }
 }
-
-/* AI prompt builder: library, editor and test next to each other */
-.pbPage { width: 1600px; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 5px 10px; }
-.pbTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.pbGrid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; align-items: start; }
-@media (max-width: 900px) { .pbGrid { grid-template-columns: 1fr; } }
-.pbMain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-@media (min-width: 1500px) { .pbMain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.pbPanel { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 10px 12px; min-width: 0; }
-.pbPanelHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 15px; }
-.pbTitleInput { flex: 1; min-width: 0; font-size: 18px; color: #fff; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; }
-.pbTitleInput:hover, .pbTitleInput:focus { border-color: rgba(255, 255, 255, 0.35); outline: none; }
-.pbTitleInput::placeholder { color: rgba(255, 255, 255, 0.55); }
-.pbStatus { margin: 6px 0; padding: 5px 10px; border-radius: 6px; font-size: 12px; background: rgba(255, 255, 255, 0.08); color: #d9ccc7; }
-.pbStatusLive { background: #1f3a22; color: #bfe6bf; }
-.pbButtons { display: flex; gap: 4px; }
-.pbBtn { font: inherit; font-size: 13px; line-height: 1.2; padding: 5px 14px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; cursor: pointer; }
-.pbRow.pbSearchRow { flex-wrap: nowrap; align-items: stretch; margin-top: 0; }
-.pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
-.pbSearchRow .pbBtn { padding: 0 14px; }
-.pbRow .inputSmall { height: 24px; box-sizing: border-box; padding: 0 4px; font-size: 12px; }
-.pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
-.pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
-.pbToolbarActions { display: flex; align-items: center; gap: 6px; }
-.pbPage .buttonTiny { border-radius: 3px; }
-.pbBtnIcon { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 28px; height: 24px; }
-.pbBtnSmall { padding: 3px 10px; font-size: 12px; }
-a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #fff; }
-.pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; cursor: not-allowed; background: transparent; border-color: rgba(255, 255, 255, 0.4); }
-.pbBtnPrimary { background: #fff; color: #1c1210; border-color: #fff; }
-.pbBtnPrimary:hover { background: #ffe08a; border-color: #ffe08a; }
-.pbBtnAccent { background: #f2b705; color: #2a1c18; border-color: #f2b705; }
-.pbBtnAccent:hover { background: #ffd23f; border-color: #ffd23f; }
-.pbBtnDanger { color: #ff9a92; border-color: rgba(255, 138, 128, 0.5); }
-.pbBtnDanger:hover { background: rgba(255, 138, 128, 0.18); border-color: #ff9a92; }
-.pbTabs { display: flex; gap: 2px; margin: 10px 0 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
-.pbTab { background: transparent; color: #cdbdb7; border: 0; border-bottom: 2px solid transparent; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
-.pbTab:hover { color: #fff; }
-.pbTab.selected { color: #fff; border-bottom-color: #f2b705; }
-.pbDirty { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f2b705; }
-@media (max-width: 900px) { .pbList { max-height: 240px; } }
-.pbDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 3px; background: transparent; }
-.pbDotOk, .pbDotLive { background: #6fcf6f; }
-.pbDotError { background: #ff8a80; }
-.pbDotLive { margin: 0 6px 1px 0; flex: none; }
-.pbRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
-.pbRow .inputForm { flex: 1; min-width: 120px; }
-.pbTextarea { height: 150px; resize: vertical; padding: 6px; font-size: 12px; font-family: Consolas, "Courier New", monospace; background: #f4f1ee; color: #1c1210; border: 1px solid #6a5750; border-radius: 6px; }
-.pbTextareaTall { height: 380px; }
-.pbList { display: flex; flex-direction: column; gap: 8px; max-height: 80vh; overflow: auto; padding: 2px; }
-.pbGroup { font-size: 11px; color: #b9aaa4; margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
-.pbListItem { padding: 9px 12px; border-radius: 3px; cursor: pointer; background: rgba(0, 0, 0, 0.4); color: #fff; overflow-wrap: anywhere; transition: background-color .15s; }
-.pbListItem:hover { background: rgba(255, 255, 255, 0.12); }
-.pbListItem.selected, .pbListItem.selected:hover { background: #f2b705; color: #1c1210; }
-.pbListItem.selected .pbListMeta { color: rgba(28, 18, 16, 0.75); }
-.pbListTitle { font-size: 14px; line-height: 1.25; }
-.pbListMeta { font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 3px; }
-.pbProvider { opacity: 0.55; }
-.pbLiveTag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: bold; letter-spacing: 0.06em; background: #d92e1f; color: #fff; }
-.pbBadge { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10px; background: #cfe9c9; color: #123a0f; margin-left: 4px; }
-.pbResults { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.pbCard { background: #f3f3f1; color: #111; border-radius: 6px; padding: 8px 10px; }
-.pbCard a { color: #b3140a; }
-.pbCardTitle { font-weight: bold; margin-bottom: 4px; }
-.pbCardMeta { font-weight: normal; font-size: 11px; color: #555; }
-.pbChips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-.pbChip { padding: 0 7px; border-radius: 8px; font-size: 11px; background: #ddd; color: #222; }
-.pbChipOk { background: #cfe9c9; color: #123a0f; }
-.pbChipError { background: #f5c2bd; color: #6b0f08; }
-.pbParsed { font-size: 12px; line-height: 1.5; }
-.pbLabel { color: #666; display: inline-block; min-width: 62px; }
-.pbCard pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; background: #e6e6e3; padding: 5px; border-radius: 4px; margin: 4px 0 0; max-height: 300px; overflow: auto; }
-.pbCard details { margin-top: 4px; font-size: 11px; }
-.pbCard summary { cursor: pointer; color: #555; }
-.pbArticle { white-space: pre-wrap; max-height: 260px; overflow: auto; font-size: 12px; background: #e6e6e3; padding: 5px; border-radius: 4px; margin-top: 4px; }
-.pbEmpty { opacity: 0.8; padding: 6px 0; }
-#aiFormatStatus.ok { color: #9be39b; }
-#aiFormatStatus.error { color: #ffb4ab; }
-
-.pbLive { margin: 8px 0; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; }
-.pbLive .pbBtn { margin: 6px 0 0 0; }
-.pbLiveTitle { font-size: 16px; margin-bottom: 4px; }
-.pbLiveText { font-size: 14px; line-height: 1.4; }
-.pbPlace { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; margin: 0; border-radius: 3px; background: rgba(0, 0, 0, 0.4); cursor: pointer; transition: background-color .15s; }
-.pbPlace:hover { background: rgba(255, 255, 255, 0.12); }
-.pbPlace:has(input:checked) { background: #f2b705; color: #1c1210; }
-.pbPlace input { margin-top: 3px; }
-
-/* AI prompt builder: dark dialog. Used by the windows of the prompt builder (a candidate for the standard popup) */
-.popupOuter.pbOverlay { align-items: center; }
-.pbDialog { display: flex; flex-direction: column; box-sizing: border-box; width: 760px; max-width: calc(100% - 20px); max-height: calc(100vh - 30px); margin: 15px 10px; padding: 18px 20px; background: #241917; color: #f1ece9; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
-.pbDialog.pbDialogNarrow { width: 560px; }
-.pbDialog > * { flex-shrink: 0; }
-.pbDialog > .pbModelList { flex-shrink: 1; min-height: 80px; }
-.pbDialog a { color: #ff9a92; }
-.pbDialogHeader { position: relative; margin-bottom: 12px; padding-right: 30px; }
-.pbDialogTitle { font-size: 20px; }
-.pbDialog .popupCloseCross { top: 2px; right: 0; filter: invert(1); }
-.pbDialogFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.pbDialogLabel { color: #b9aaa4; padding-right: 16px; }
-.pbDialog input.pbSearch { width: 100%; height: 40px !important; box-sizing: border-box; padding: 0 14px !important; font-size: 15px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; background: rgba(255, 255, 255, 0.08); }
-.pbDialog input.pbSearch::placeholder { color: #b9aaa4; }
-.pbDialog input.pbSearch:focus { outline: none; border-color: #f2b705; background: rgba(255, 255, 255, 0.12); }
-.pbDialog .infoBlock { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: inherit; border-radius: 6px; padding: 8px 10px; max-height: none; }
-.pbModelList { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; }
-.pbModelCard { padding: 9px 12px; border-radius: 3px; cursor: pointer; background: rgba(0, 0, 0, 0.4); transition: background-color .15s; }
-.pbModelCard:hover { background: rgba(255, 255, 255, 0.12); }
-.pbModelCard.selected, .pbModelCard.selected:hover { background: #f2b705; color: #1c1210; }
-.pbModelCard.selected .pbModelMeta { color: rgba(28, 18, 16, 0.75); }
-.pbModelCard.selected a { color: #8a1409; }
-.pbModelCard.added, .pbModelCard.added:hover { cursor: default; opacity: 0.5; background: rgba(0, 0, 0, 0.25); }
-.pbDialog.pbDialogWide { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px 24px 18px; border: none; border-radius: 0; box-shadow: none; background-color: #000; background-image: radial-gradient(farthest-corner at 0 0, #f23825 0%, black 60%); }
-.pbDialog > .pbModelList { flex: 0 1 auto; }
-.pbBackHeader { display: flex; align-items: center; padding-right: 0; cursor: pointer; }
-.pbBackHeader .buttonBack { flex: none; filter: invert(1); margin: 0 10px 0 -6px; opacity: 0.9; }
-.pbBackHeader .buttonBack:hover, .pbBackHeader:hover .buttonBack { opacity: 1; background-color: rgba(0, 0, 0, 0.25); border-radius: 50%; }
-.pbDialogWide > .pbModelList { flex: 1 1 0; }
-@media (min-width: 1000px) { .pbDialogWide > .pbModelList { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; } }
-@media (min-width: 1600px) { .pbDialogWide > .pbModelList { grid-template-columns: 1fr 1fr 1fr; } }
-.pbAddTools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.pbDialog .pbAddTools input.pbSearch { width: auto; flex: 1 1 220px; }
-.pbToggle { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 40px; padding: 0 12px; border-radius: 3px; background: rgba(0, 0, 0, 0.4); font-size: 13px; cursor: pointer; user-select: none; }
-.pbToggle input { margin: 0; accent-color: #1c1210; }
-.pbToggle:has(input:checked) { background: #f2b705; color: #1c1210; }
-.pbDialog select.pbSelect { box-sizing: border-box; height: 40px; padding: 0 10px; border: none; border-radius: 3px; background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 13px; }
-.pbModelTop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.pbModelPrice { white-space: nowrap; font-size: 13px; opacity: 0.85; }
-.pbModelName { font-size: 15px; }
-.pbModelMeta { font-size: 12px; color: #b9aaa4; margin-top: 2px; }
-.pbModelAdded { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 8px; font-size: 11px; background: #cfe9c9; color: #123a0f; }
-.pbModelDetails { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(28, 18, 16, 0.3); font-size: 13px; line-height: 1.45; white-space: pre-wrap; cursor: default; }
-
-/* AI prompt builder: solid buttons like the main window */
-.pbBtn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30px; padding: 2px 14px 3px; border: none; border-radius: 3px; background: #4d4d4d; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color .2s; }
-.pbBtn:hover { background: #6b6b6b; border-color: transparent; }
-.pbBtnPrimary, .pbBtnAccent { background: #f2b705; color: #1c1210; font-weight: bold; }
-.pbBtnPrimary:hover, .pbBtnAccent:hover { background: #ffd23f; border-color: transparent; }
-.pbBtnDanger { background: #ffbcbc; color: #4a1010; }
-.pbBtnDanger:hover { background: #ffd6d6; }
-.pbBtnIcon { width: 36px; height: 30px; padding: 0; }
-.pbBtnIcon svg { flex: none; width: 20px; height: 20px; }
-.pbBtnSmall { height: 24px; padding: 0 10px; font-size: 12px; }
-.pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; }
-.pbBtnDanger:disabled, .pbBtnDanger:disabled:hover { background: #4d4d4d; color: #fff; }
-.pbRow .inputForm, .pbRow .inputSmall { height: 30px; }
 
 .codeBlockWrap { position: relative; margin: 5px 0 20px 0; }
 .codeBlock { font-family: Consolas, "Courier New", monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(0, 0, 0, 0.35); padding: 10px 12px; border-radius: 5px; margin: 0; padding-right: 70px; }

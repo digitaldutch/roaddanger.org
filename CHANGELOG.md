@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v890:
+- All popups have one new look: dark and rounded, with a yellow main button and dark grey other buttons. The colours are the variables --popup-* in main.css. This covers the windows of the crash, article, people, login, questionnaires and AI tasks, and the AI prompt builder. The confirm window stays yellow (a warning), with black buttons. The icons in the window to choose humans have a light tile.
+- New standard parts in main.css: formNarrow and formFullScreen (full screen with the red gradient and a back arrow), popupTools, popupSearch, chipToggle and the cards of choiceList (choiceCard).
+- The styles of the AI prompt builder page are in their own file research/research.css (they were in main.css). Rules that were overridden or not used are removed.
+
 4 december 2026 v889:
 - AI prompt builder, window Add an AI model: a back arrow at the top left (like the crash window) instead of the cross. Click the arrow or the title, or press Escape, to go back.
 

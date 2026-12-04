@@ -533,59 +533,51 @@ HTML;
   </div>
 </div>
 
-<div id="formAiModelInfo" class="popupOuter pbOverlay" onclick="closePopupForm();">
-  <div class="pbDialog pbDialogNarrow" onclick="event.stopPropagation();">
+<div id="formAiModelInfo" class="popupOuter" onclick="closePopupForm();">
+  <div class="formFullPage formNarrow" onclick="event.stopPropagation();">
 
-    <div class="pbDialogHeader">
-      <div id="aiModelInfoTitle" class="pbDialogTitle"></div>
-      <div class="popupCloseCross" onclick="closePopupForm();"></div>
-    </div>
+    <div id="aiModelInfoTitle" class="popupHeader"></div>
+    <div class="popupCloseCross" onclick="closePopupForm();"></div>
 
-    <div id="aiModelInfoBody" class="pbModelList"></div>
+    <div id="aiModelInfoBody"></div>
 
-    <div class="pbDialogFooter">
-      <span></span>
-      <button class="pbBtn" onclick="closePopupForm();">Close</button>
+    <div class="popupFooter">
+      <button class="button buttonGray" onclick="closePopupForm();">Close</button>
     </div>
 
   </div>
 </div>
 
-<div id="formUseOnLive" class="popupOuter pbOverlay" onclick="closePopupForm();">
-  <div class="pbDialog pbDialogNarrow" onclick="event.stopPropagation();">
+<div id="formUseOnLive" class="popupOuter" onclick="closePopupForm();">
+  <div class="formFullPage formNarrow" onclick="event.stopPropagation();">
 
-    <div class="pbDialogHeader">
-      <div class="pbDialogTitle">Where should the website use this prompt?</div>
-      <div class="popupCloseCross" onclick="closePopupForm();"></div>
-    </div>
+    <div class="popupHeader">Where should the website use this prompt?</div>
+    <div class="popupCloseCross" onclick="closePopupForm();"></div>
 
-    <div id="useOnLivePlaces" class="pbModelList"></div>
+    <div id="useOnLivePlaces" class="choiceList"></div>
     <div id="useOnLiveInfo" class="infoBlock" style="display: none; margin: 10px 0 0 0;"></div>
 
-    <div class="pbDialogFooter">
-      <span></span>
-      <span class="pbButtons">
-        <button class="pbBtn" onclick="closePopupForm();">Cancel</button>
-        <button class="pbBtn pbBtnPrimary" onclick="aiUseOnLive();">Use on live website</button>
-      </span>
+    <div class="popupFooter">
+      <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
+      <button class="button" onclick="aiUseOnLive();">Use on live website</button>
     </div>
 
   </div>
 </div>
 
-<div id="formAddAiModel" class="popupOuter pbOverlay" onclick="closePopupForm();">
-  <div class="pbDialog pbDialogWide" onclick="event.stopPropagation();" onkeydown="aiAddModelKey(event);">
+<div id="formAddAiModel" class="popupOuter" onclick="closePopupForm();">
+  <div class="formFixed formFullScreen" onclick="event.stopPropagation();" onkeydown="aiAddModelKey(event);">
 
-    <div class="pbDialogHeader pbBackHeader" onclick="closePopupForm();" title="Back (Escape)">
+    <div class="popupBackHeader" onclick="closePopupForm();" title="Back (Escape)">
       <div class="buttonBack"></div>
-      <div class="pbDialogTitle">Add an AI model</div>
+      <div>Add an AI model</div>
     </div>
 
-    <div class="pbAddTools">
-      <input id="filterAiModels" class="pbSearch" type="search" placeholder="Search models" autocomplete="off" oninput="renderAiAddModels();">
-      <label class="pbToggle" title="Only models that can answer in a fixed JSON format"><input type="checkbox" id="filterAiStructured" checked onchange="renderAiAddModels();"> Structured outputs</label>
-      <label class="pbToggle"><input type="checkbox" id="filterAiFree" onchange="renderAiAddModels();"> Free</label>
-      <select id="sortAiModels" class="pbSelect" onchange="renderAiAddModels();" title="Sort">
+    <div class="popupTools">
+      <input id="filterAiModels" class="popupSearch" type="search" placeholder="Search models" autocomplete="off" oninput="renderAiAddModels();">
+      <label class="chipToggle" title="Only models that can answer in a fixed JSON format"><input type="checkbox" id="filterAiStructured" checked onchange="renderAiAddModels();"> Structured outputs</label>
+      <label class="chipToggle"><input type="checkbox" id="filterAiFree" onchange="renderAiAddModels();"> Free</label>
+      <select id="sortAiModels" class="popupSelect" onchange="renderAiAddModels();" title="Sort">
         <option value="new">Newest first</option>
         <option value="price">Cheapest first</option>
         <option value="name">Name</option>
@@ -593,15 +585,13 @@ HTML;
     </div>
     <div class="smallFont" style="margin: 0 0 10px 0;"><span id="addAiModelCount"></span> &middot; For help choosing, see the <a href="https://openrouter.ai/rankings" target="openrouter">most popular AI models</a> on openrouter.ai. Arrow keys choose, Enter adds.</div>
 
-    <div id="addAiModelsBody" class="pbModelList"></div>
+    <div id="addAiModelsBody" class="choiceList choiceGrid"></div>
     <div id="spinnerLoadAddModels" style="margin: 5px 0; justify-content: center;"><img alt="Spinner" src="/images/spinner.svg"></div>
 
-    <div class="pbDialogFooter">
-      <span id="addAiModelSelected" class="smallFont"></span>
-      <span class="pbButtons">
-        <button class="pbBtn" onclick="closePopupForm();">Cancel</button>
-        <button class="pbBtn pbBtnPrimary" id="addAiModelButton" onclick="addAiModel();">Add model</button>
-      </span>
+    <div class="popupFooter">
+      <span id="addAiModelSelected" class="smallFont popupFooterNote"></span>
+      <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
+      <button class="button" id="addAiModelButton" onclick="addAiModel();">Add model</button>
     </div>
 
   </div>

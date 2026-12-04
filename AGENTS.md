@@ -36,6 +36,14 @@ In pull requests from others, do not change `$VERSION` or `CHANGELOG.md`. Descri
 * Credentials and tokens are only read from the JSON request body, never from the url.
 * Ajax functions that cost money (AI, fetching web pages) are limited with `RateLimit`. Moderators are exempt.
 
+## Popups
+* All popups look the same: dark, rounded, yellow main button. Build a new popup from the standard classes in `main.css`:
+  `popupOuter` (the dark layer) with `formFullPage` (a window; add `formNarrow` for a small one) or `formFixed` (almost full screen;
+  add `formFullScreen` for the red gradient without margin, with a `popupBackHeader`), `popupHeader`, `popupCloseCross` and `popupFooter`.
+  The colours are the variables `--popup-*` at the top of `main.css`. A list to choose from is `choiceList` with `choiceCard`s.
+* In a popup `button` is yellow and `button buttonGray` is dark grey. Do not set colours on a popup in a page stylesheet.
+* Styles that only one page needs go in a stylesheet of that page (for example `research/research.css`), not in `main.css`.
+
 ## Database and installation
 * [install/](install/) holds the scripts to set up a website. This folder is **not uploaded to servers**.
   Do not put code in it that the running website needs.
