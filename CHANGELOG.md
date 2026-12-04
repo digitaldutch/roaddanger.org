@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v888:
+- AI prompt builder, window Add an AI model: it is full screen, without margin, border and rounded corners, and has the red gradient of the pages. Three columns from 1600px wide.
+
 4 december 2026 v887:
 - AI prompt builder, window Add an AI model: it is almost full screen, with two columns on a wide screen. Above the list are a search box, the switches Structured outputs (on at the start) and Free, and a choice to sort (newest, cheapest, name). The number of models is shown.
   - A model is one compact block: name and price on one line, and below it the date and structured outputs. Models without a fixed price (routers) say Variable. Models that are added already are at the end.
