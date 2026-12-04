@@ -565,38 +565,28 @@ HTML;
   </div>
 </div>
 
-<div id="formAddAiModel" class="popupOuter">
-  <div class="formFullPage" onclick="event.stopPropagation();" style="width: 100%;">
+<div id="formAddAiModel" class="popupOuter pbOverlay" onclick="closePopupForm();">
+  <div class="pbDialog" onclick="event.stopPropagation();">
 
-    <div id="headerQuestion" class="popupHeader">Add openrouter.ai AI model to selection</div>
-    <div class="popupCloseCross" onclick="closePopupForm();"></div>
-    
-    <label>Search
-    <input id="filterAiModels" class="inputForm" type="search" oninput="doFilterAiModels();"></label>
-    <div class="smallFont">To help you choose, read the <a href="https://openrouter.ai/rankings" target="openrouter">list of most popular AI models</a>.</div>
-   
-    <div class="formScrolling">
-      <table class="dataTable tableWhiteHeader">
-        <thead>
-          <tr>
-            <th style="text-align: left;">Model</th>
-            <th style="text-align: left;">Selected</th>
-            <th style="text-align: left;">Cost/M</th>
-            <th style="text-align: left;">Structured outputs</th>
-            <th style="text-align: left;">Created</th>
-          </tr>
-        </thead>
-        <tbody id="addAiModelsBody" onclick="clickAiModelRow()"></tbody>
-      </table>      
+    <div class="pbDialogHeader">
+      <div class="pbDialogTitle">Add an AI model</div>
+      <div class="popupCloseCross" onclick="closePopupForm();"></div>
     </div>
 
-    <div id="spinnerLoadAddModels" style="margin: 5px 0;justify-content: center;"><img alt="Spinner" src="/images/spinner.svg"></div>
-          
-    <div class="popupFooter">
-      <button class="button" style="margin-left: 0;" onclick="addAiModel();">Add</button>
-      <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
+    <input id="filterAiModels" class="pbSearch" type="search" placeholder="Search models" autocomplete="off" oninput="renderAiAddModels();">
+    <div class="smallFont" style="margin: 6px 0 10px 0;">To help you choose, see the <a href="https://openrouter.ai/rankings" target="openrouter">most popular AI models</a> on openrouter.ai.</div>
+
+    <div id="addAiModelsBody" class="pbModelList"></div>
+    <div id="spinnerLoadAddModels" style="margin: 5px 0; justify-content: center;"><img alt="Spinner" src="/images/spinner.svg"></div>
+
+    <div class="pbDialogFooter">
+      <span id="addAiModelSelected" class="smallFont"></span>
+      <span class="pbButtons">
+        <button class="pbBtn" onclick="closePopupForm();">Cancel</button>
+        <button class="pbBtn pbBtnPrimary" id="addAiModelButton" onclick="addAiModel();">Add model</button>
+      </span>
     </div>
-    
+
   </div>
 </div>
 HTML;

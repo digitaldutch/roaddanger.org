@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v877:
+- AI prompt builder: the window to add a model is a new dialog. The models are cards (price, structured outputs, date) that you can search. The card you choose opens its description. Models that are added already are grey and say Added. The Add model button works when you have chosen a model.
+
 4 december 2026 v876:
 - AI prompt builder, tab Live use: the text has the normal size, without the Live badge and without the sentence that the status bar above already says.
 

@@ -906,25 +906,32 @@ function aiShowTab(name) {
   }
 }
 
+// The models of openrouter.ai in the Add model window, and the one that is selected
+let aiAddModels = [];
+let aiAddModelId = null;
+
 async function showAddAiModelForm() {
   const spinner = document.getElementById('spinnerLoadAddModels');
-  const tableBodyModels = document.getElementById('addAiModelsBody');
+  const filter = document.getElementById('filterAiModels');
 
-  tableBodyModels.innerHTML = '';
+  document.getElementById('addAiModelsBody').innerHTML = '';
+  aiAddModelId = null;
+  updateAddAiModelButton();
   document.getElementById('formAddAiModel').style.display = 'flex';
-  document.getElementById('filterAiModels').value = '';
+  filter.value = '';
+  filter.focus();
 
   try {
     spinner.style.display = 'flex';
 
-    const url = '/research/ajaxResearch.php?function=aiGetAvailableModels';
-    const response = await fetchFromServer(url);
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=aiGetAvailableModels');
+    if (response.error) {
+      showError(response.error);
+      return;
+    }
 
-    tableData = [response.models];
-    selectedTableData = [];
-
-    tableBodyModels.innerHTML = getHtmlTableBodyAiModels();
-
+    aiAddModels = response.models;
+    renderAiAddModels();
   } finally {
     spinner.style.display = 'none';
   }
@@ -952,73 +959,59 @@ async function updateAiModelsInfo() {
   }
 }
 
-function getHtmlTableBodyAiModels() {
-  const filter = document.getElementById('filterAiModels').value.toLowerCase();
-  
-  let htmlModels = '';
-  for (const model of tableData[0]) {
-    if (! filter || model.name.toLowerCase().includes(filter)) {
-      const modelExisting = aiModels.find(m => m.id === model.id);
-      const selected = modelExisting? 'Yes' : '';
-      const structured_outputs = model.structured_outputs? 'Yes' : '';
+function renderAiAddModels() {
+  const filter = document.getElementById('filterAiModels').value.trim().toLowerCase();
+  const models = aiAddModels.filter(m => ! filter || m.name.toLowerCase().includes(filter) || m.id.toLowerCase().includes(filter));
 
-      const created = new Date(model.created);
-      const cost = '$' + (model.cost_input * 1e6).toFixed(2) + ' → $' + (model.cost_output * 1e6).toFixed(2);
-      htmlModels += `<tr id="tr0_${model.id}"><td>${escapeHtml(model.name)}</td><td>${selected}</td><td>${cost}</td><td>${structured_outputs}</td><td>${created.toLocaleDateString()}</td></tr>`;
-    }
-  }
+  document.getElementById('addAiModelsBody').innerHTML = models.map(model => {
+    const added = aiModels.some(m => m.id === model.id);
+    const selected = model.id === aiAddModelId;
 
-  return htmlModels;
+    const parts = [`$${(model.cost_input * 1e6).toFixed(2)} in · $${(model.cost_output * 1e6).toFixed(2)} out per million tokens`];
+    if (model.structured_outputs) parts.push('Structured outputs');
+    parts.push(`Created ${new Date(model.created).toLocaleDateString()}`);
+
+    const details = selected?
+      `<div class="pbModelDetails">${escapeHtml(model.description || '')}<br>` +
+      `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" onclick="event.stopPropagation();">Full description on openrouter.ai</a></div>` : '';
+
+    return `<div class="pbModelCard${selected? ' selected' : ''}${added? ' added' : ''}" data-id="${escapeHtml(model.id)}" onclick="selectAiAddModel(this.dataset.id);">` +
+      `<div class="pbModelName">${escapeHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
+      `<div class="pbModelMeta">${escapeHtml(parts.join(' · '))}</div>${details}</div>`;
+  }).join('') || '<div class="smallFont" style="padding: 10px;">No models found</div>';
 }
 
-function doFilterAiModels() {
-  document.getElementById('addAiModelsBody').innerHTML = getHtmlTableBodyAiModels();
+function selectAiAddModel(id) {
+  // A model that is added already cannot be added again
+  if (aiModels.some(m => m.id === id)) return;
+
+  aiAddModelId = aiAddModelId === id? null : id;
+  renderAiAddModels();
+  updateAddAiModelButton();
+  document.querySelector('#addAiModelsBody .pbModelCard.selected')?.scrollIntoView({block: 'nearest'});
 }
 
-function clickAiModelRow() {
-  // Click in the description row: keep the selection as it is
-  if (event.target.closest('tr')?.id === 'addAiModelInfoRow') {
-    event.stopPropagation();
-    return;
-  }
-
-  tableDataClick(event);
-
-  const model = selectedTableData[0];
-  if (! model) return;
-
-  // Show the description directly below the selected model, so it is always in view
-  document.getElementById('addAiModelInfoRow')?.remove();
-  const tr = document.getElementById(`tr0_${model.id}`);
-  if (! tr) return;
-
-  const infoRow = document.createElement('tr');
-  infoRow.id = 'addAiModelInfoRow';
-  infoRow.innerHTML = `<td colspan="5" style="background-color: #f0f8ff; color: #000; white-space: pre-wrap; cursor: default; user-select: text;">${escapeHtml(model.description || '')}<br><a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" style="color: #0645ad; background-color: transparent;">Full description on openrouter.ai</a></td>`;
-  tr.after(infoRow);
-  infoRow.scrollIntoView({block: 'nearest'});
+function updateAddAiModelButton() {
+  const model = aiAddModels.find(m => m.id === aiAddModelId);
+  document.getElementById('addAiModelButton').disabled = ! model;
+  document.getElementById('addAiModelSelected').innerText = model? model.name : '';
 }
 
 async function addAiModel() {
-  const model = selectedTableData[0];
+  const model = aiAddModels.find(m => m.id === aiAddModelId);
 
   if (! model) {
     showError('No AI model selected');
     return;
   }
 
-  const modelExisting = aiModels.find(m => m.id === model.id);
-  if (modelExisting) {
+  if (aiModels.some(m => m.id === model.id)) {
     showError('AI model is already added');
     return;
   }
 
-  const serverData = {
-    model_id: model.id,
-  };
-
   const url = '/research/ajaxResearch.php?function=selectAiModel';
-  const response = await fetchFromServer(url, serverData);
+  const response = await fetchFromServer(url, {model_id: model.id});
 
   if (response.error) showError(response.error);
   else if (response.ok) {
