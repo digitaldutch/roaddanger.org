@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v867:
+- AI prompt builder: the number of test articles is called Count (was Number).
+
 4 december 2026 v866:
 - AI prompt builder, tab Output format: Instructions is a button like Compact.
 
