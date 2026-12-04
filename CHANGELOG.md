@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v851:
+- The town of a crash (crashes.city) is now saved with the crash: when a crash is added, when its place is changed, by the import API and by install/backfill_locations.php. A crash without a new place keeps its town. Without a town (a failed request) the crash is saved anyway, and install/backfill_cities.php fills it later.
+  - lookupCity() in general/utils.php: PDOK in the Netherlands (only a place within 2 km, PDOK always answers with the nearest place), HERE for the rest. The geocoder for the coordinates of the AI (geocodeAiLocation) is unchanged.
+  - Needs the column crashes.city: run install/add_column_crashes_city.sql before uploading.
+
 4 december 2026 v850:
 - install/backfill_cities.php: crashes in the Netherlands are looked up with PDOK (free, no key), the others and the places PDOK does not know with HERE. This saves about 17,000 of the 30,000 free HERE requests per month. PDOK's 's-Gravenhage is saved as Den Haag.
 

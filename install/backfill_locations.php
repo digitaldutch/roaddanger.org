@@ -240,6 +240,12 @@ function processCrash(PDO $pdo, OpenRouterAIClient $client, array $prompt, array
 /**
  * Adds the place to the crash, and logs the crash. A place that was added since is not overwritten.
  */
+/** Whether crashes.city exists (install/add_column_crashes_city.sql). The script also works before it is added. */
+function hasCityColumn(PDO $pdo): bool {
+  static $exists = null;
+  return $exists ??= $pdo->query("SHOW COLUMNS FROM crashes LIKE 'city'")->fetch() !== false;
+}
+
 function saveRow(PDO $pdo, array $row, bool $hasAccuracyColumn): void {
   $applied = false;
   $countrySet = null;
@@ -265,6 +271,13 @@ function saveRow(PDO $pdo, array $row, bool $hasAccuracyColumn): void {
       if ($country->rowCount() > 0) $countrySet = $row['countryCode'];
     }
     $pdo->commit();
+
+    // The town of the new place, for the statistics (crashes.city), when that column exists. A failed request leaves it empty:
+    // install/backfill_cities.php fills it later.
+    if ($applied && hasCityColumn($pdo)) {
+      $city = lookupCity((float)$pin['latitude'], (float)$pin['longitude'], $row['countryId'] ?: $countrySet, 3, 20);
+      if ($city !== false) $pdo->prepare('UPDATE crashes SET city = :city WHERE id = :id AND city IS NULL')->execute([':city' => $city, ':id' => $row['crashId']]);
+    }
   }
 
   $log = $pdo->prepare("INSERT INTO crashes_location_backfill (crashid, article_id, status, source, result_type, accuracy_m, latitude, longitude, description, country_set, geocoder_text)
@@ -288,7 +301,7 @@ function revertPlaces(PDO $pdo, bool $logTableExists, bool $hasAccuracyColumn): 
   $skipped = 0;
   $update = $pdo->prepare("UPDATE crashes SET latitude = NULL, longitude = NULL, location = NULL," . ($hasAccuracyColumn? ' locationaccuracy = NULL,' : '') . "
     locationdescription = IF(locationdescription = :description, NULL, locationdescription),
-    countryid = IF(countryid = :country, NULL, countryid)
+    countryid = IF(countryid = :country, NULL, countryid)" . (hasCityColumn($pdo)? ', city = NULL' : '') . "
     WHERE id = :id AND latitude = :latitude AND longitude = :longitude");
   foreach ($pdo->query("SELECT * FROM crashes_location_backfill WHERE status = 'applied' ORDER BY crashid")->fetchAll() as $log) {
     $update->execute([':description' => $log['description'], ':country' => $log['country_set'] ?? '', ':id' => $log['crashid'], ':latitude' => $log['latitude'], ':longitude' => $log['longitude']]);

@@ -348,6 +348,29 @@ SQL;
   }
 
   /**
+   * The town of the place of a crash (crashes.city): null without a place or when it could not be found. A crash
+   * that is edited without a new place keeps its town, without a new request.
+   * @throws Exception
+   */
+  private function findCrashCity(array $crash, bool $isNewCrash): ?string {
+    if (empty($crash['latitude']) || empty($crash['longitude'])) return null;
+
+    $latitude = (float)$crash['latitude'];
+    $longitude = (float)$crash['longitude'];
+
+    if (! $isNewCrash) {
+      $old = $this->database->fetchAll('SELECT latitude, longitude, city FROM crashes WHERE id=:id', [':id' => $crash['id']])[0] ?? null;
+      if ($old && $old['city'] !== null && abs((float)$old['latitude'] - $latitude) < 0.000001 && abs((float)$old['longitude'] - $longitude) < 0.000001) {
+        return $old['city'];
+      }
+    }
+
+    $city = lookupCity($latitude, $longitude, $crash['countryid'] ?? null);
+
+    return $city === false? null : $city;
+  }
+
+  /**
    * @throws Throwable
    */
   private function saveArticleCrash(): array {
@@ -374,6 +397,9 @@ SQL;
 
       // Only add the article to an existing crash: the data of the crash stays as it is
       $articleOnly = (! $isNewCrash) && ! empty($this->input['articleOnly']) && $article && empty($article['id']);
+
+      // The town of the place, for the statistics. Found before the transaction: it is a request to another server.
+      $city = $articleOnly? null : $this->findCrashCity($crash, $isNewCrash);
 
       $this->database->beginTransaction();
 
@@ -405,10 +431,11 @@ SQL;
     location            = POINT(:longitude2, :latitude2), 
     locationdescription = :locationdescription,
     locationaccuracy    = :locationaccuracy,
+    city                = :city,
     unilateral          = :unilateral,
     pet                 = :pet,
     trafficjam          = :trafficjam
-  WHERE id=:id 
+  WHERE id=:id
   $sqlANDOwnOnly
 SQL;
         $params = [
@@ -422,6 +449,7 @@ SQL;
           ':longitude2' => empty($crash['longitude'])? null : $crash['longitude'],
           ':locationdescription' => $crash['locationdescription'],
           ':locationaccuracy' => $locationAccuracy,
+          ':city' => $city,
           ':unilateral' => intval($crash['unilateral']),
           ':pet' => intval($crash['pet']),
           ':trafficjam' => intval($crash['trafficjam']),
@@ -435,8 +463,8 @@ SQL;
       } else {
         // New crash
         $sql = <<<SQL
-  INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, unilateral, pet, trafficjam)
-  VALUES (:userid, :awaitingmoderation, :title, :date, :countryId, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :unilateral, :pet, :trafficjam);
+  INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, city, unilateral, pet, trafficjam)
+  VALUES (:userid, :awaitingmoderation, :title, :date, :countryId, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :city, :unilateral, :pet, :trafficjam);
 SQL;
 
         $params = [
@@ -451,6 +479,7 @@ SQL;
           ':longitude2' => $crash['longitude'],
           ':locationdescription' => $crash['locationdescription'],
           ':locationaccuracy' => $locationAccuracy,
+          ':city' => $city,
           ':unilateral' => intval($crash['unilateral']),
           ':pet' => intval($crash['pet']),
           ':trafficjam' => intval($crash['trafficjam']),

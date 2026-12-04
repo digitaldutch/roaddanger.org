@@ -849,6 +849,87 @@ function hereAccuracyMeters(array $item): int {
 }
 
 /**
+ * The town of a coordinate, for crashes.city. In the Netherlands PDOK is asked first (free, no key); when PDOK finds no
+ * place, and in all other countries, HERE. Returns the name, an empty text when no town is found, or false when a
+ * request fails (or there is no HERE key). A failed PDOK request is not repeated at HERE: an outage of PDOK must not
+ * use up the HERE requests.
+ * The website keeps $attempts at 1 and the timeout short: saving a crash must not wait long, and a crash without a
+ * town can be filled later with install/backfill_cities.php.
+ */
+function lookupCity(float $latitude, float $longitude, ?string $countryCode, int $attempts = 1, int $timeout = 5): string | false {
+  if ($countryCode === 'NL') {
+    $city = pdokReverseCity($latitude, $longitude, $attempts, $timeout);
+    if ($city !== '') return $city;
+  }
+
+  return hereReverseCity($latitude, $longitude, $attempts, $timeout);
+}
+
+/**
+ * The place (woonplaats) of a coordinate in the Netherlands from PDOK, an empty text when PDOK finds none, or false
+ * when the request fails.
+ */
+function pdokReverseCity(float $latitude, float $longitude, int $attempts = 1, int $timeout = 5): string | false {
+  $url = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?type=woonplaats&rows=1&fl=woonplaatsnaam,afstand&lat=' . $latitude . '&lon=' . $longitude;
+
+  $body = fetchGeocoderUrl($url, $attempts, $timeout);
+  if ($body === false) return false;
+
+  // PDOK always gives the nearest place of the Netherlands, also for a coordinate in another country: afstand is the
+  // distance in metres (0 inside the place). A place more than 2 km away is not the place of this coordinate.
+  $document = json_decode($body, true)['response']['docs'][0] ?? [];
+  if ((float)($document['afstand'] ?? 0) > 2000) return '';
+
+  $city = trim((string)($document['woonplaatsnaam'] ?? ''));
+  // PDOK uses the official name. The news and HERE say Den Haag.
+  if ($city === "'s-Gravenhage") $city = 'Den Haag';
+
+  return mb_substr($city, 0, 100);
+}
+
+/**
+ * The town of a coordinate from HERE (any country), an empty text when HERE finds none, or false when the request
+ * fails or there is no HERE key.
+ */
+function hereReverseCity(float $latitude, float $longitude, int $attempts = 1, int $timeout = 5): string | false {
+  if (! defined('HERE_API_KEY')) return false;
+
+  $url = 'https://revgeocode.search.hereapi.com/v1/revgeocode?limit=1&at=' . $latitude . ',' . $longitude . '&apiKey=' . HERE_API_KEY;
+
+  $body = fetchGeocoderUrl($url, $attempts, $timeout);
+  if ($body === false) return false;
+
+  $city = trim((string)(json_decode($body, true)['items'][0]['address']['city'] ?? ''));
+
+  return mb_substr($city, 0, 100);
+}
+
+/**
+ * The body of a geocoder answer with status 200, or false. A client error (key, quota) is not tried again; too many
+ * requests (429) waits longer than a server error.
+ */
+function fetchGeocoderUrl(string $url, int $attempts, int $timeout): string | false {
+  for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+    try {
+      $ch = curl_init($url);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
+      $body = curl_exec($ch);
+      $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+    } catch (Throwable $e) {
+      return false;
+    }
+
+    if ($status === 200 && $body !== false) return $body;
+    if ($status >= 400 && $status < 500 && $status !== 429) return false;
+    if ($attempt < $attempts) sleep($status === 429? 5 : 2);
+  }
+
+  return false;
+}
+
+/**
  * @throws Exception
  */
 function aiAnswerToAnswerId (string $answer): int {

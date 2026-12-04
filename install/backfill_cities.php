@@ -28,6 +28,10 @@ $limit = ($options['limit'] ?? '20') === 'all'? PHP_INT_MAX : max(1, (int)($opti
 $configFile = $options['config'] ?? (__DIR__ . '/../config_secret.php');
 if (! is_file($configFile)) exit("Config file not found: $configFile\n");
 require_once $configFile;
+// The functions of the website: pdokReverseCity and hereReverseCity (general/utils.php). They want the folder general.
+@require_once __DIR__ . '/../config.php';
+chdir(__DIR__ . '/../general');
+require_once __DIR__ . '/../general/utils.php';
 if (! defined('HERE_API_KEY')) echo "Note: HERE_API_KEY is not set in the config file. Only crashes in the Netherlands can be done.\n";
 
 $databaseName = $options['database'] ?? DB_NAME;
@@ -75,7 +79,7 @@ foreach ($crashes as $i => $crash) {
   $isNetherlands = ($crash['countryid'] ?? '') === 'NL';
 
   if ($isNetherlands) {
-    $city = pdokCity((float)$crash['latitude'], (float)$crash['longitude']);
+    $city = pdokReverseCity((float)$crash['latitude'], (float)$crash['longitude'], 3, 20);
     usleep(100000); // PDOK has no known limit: be polite
     if ($city !== false && $city !== '') $source = 'pdok';
   }
@@ -83,7 +87,7 @@ foreach ($crashes as $i => $crash) {
   // HERE: outside the Netherlands, or when PDOK found no place
   if ($city === '') {
     if (! defined('HERE_API_KEY')) {$counts['skipped (no HERE key)']++; continue;}
-    $city = reverseGeocodeCity((float)$crash['latitude'], (float)$crash['longitude']);
+    $city = hereReverseCity((float)$crash['latitude'], (float)$crash['longitude'], 3, 20);
     usleep(220000); // the free plan allows 5 requests per second
     if ($city !== false && $city !== '') $source = 'here';
   }
@@ -105,55 +109,3 @@ foreach ($crashes as $i => $crash) {
 
 printf("\nDone in %.0f seconds.%s\n", microtime(true) - $start, $apply? '' : ' Dry run: nothing was saved.');
 foreach ($counts as $name => $count) printf("  %-24s %d\n", $name, $count);
-
-/**
- * The place (woonplaats) of a coordinate in the Netherlands from PDOK, an empty text when PDOK finds none, or false
- * when the request fails.
- */
-function pdokCity(float $latitude, float $longitude): string | false {
-  $url = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?type=woonplaats&rows=1&fl=woonplaatsnaam&lat=' . $latitude . '&lon=' . $longitude;
-
-  for ($attempt = 0; $attempt < 3; $attempt++) {
-    $curl = curl_init($url);
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]);
-    $body = curl_exec($curl);
-    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    if ($status === 200 && $body !== false) {
-      $data = json_decode($body, true);
-      $city = trim((string)($data['response']['docs'][0]['woonplaatsnaam'] ?? ''));
-      // PDOK uses the official name. The news and HERE say Den Haag.
-      if ($city === "'s-Gravenhage") $city = 'Den Haag';
-      return mb_substr($city, 0, 100);
-    }
-    if ($status >= 400 && $status < 500 && $status !== 429) return false;
-    sleep($status === 429? 5 : 2);
-  }
-  return false;
-}
-
-/**
- * The town of a coordinate, an empty text when HERE finds none, or false when the request fails.
- */
-function reverseGeocodeCity(float $latitude, float $longitude): string | false {
-  $url = 'https://revgeocode.search.hereapi.com/v1/revgeocode?limit=1&at=' . $latitude . ',' . $longitude . '&apiKey=' . HERE_API_KEY;
-
-  for ($attempt = 0; $attempt < 3; $attempt++) {
-    $curl = curl_init($url);
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]);
-    $body = curl_exec($curl);
-    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    if ($status === 200 && $body !== false) {
-      $data = json_decode($body, true);
-      $city = trim((string)($data['items'][0]['address']['city'] ?? ''));
-      return mb_substr($city, 0, 100);
-    }
-    if ($status === 429) sleep(5); // too many requests: wait and try again
-    else if ($status >= 400 && $status < 500) return false; // key or quota problem: no use trying again
-    else sleep(2);
-  }
-  return false;
-}

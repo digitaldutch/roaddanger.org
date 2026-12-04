@@ -356,6 +356,13 @@ class ImportService {
    * Saves the article, and the crash if it is new.
    */
   private function save(array $article, array $crash, array $result): array {
+    // The town of the place of a new crash, for the statistics. Found before the transaction: it is a request to another server.
+    $city = null;
+    if ($result['status'] === 'created' && $crash['latitude'] !== null && $crash['longitude'] !== null) {
+      $found = lookupCity((float)$crash['latitude'], (float)$crash['longitude'], $crash['countryid'] ?? null);
+      $city = $found === false? null : $found;
+    }
+
     $this->database->beginTransaction();
     $this->inTransaction = true;
 
@@ -366,8 +373,8 @@ class ImportService {
 
     if ($result['status'] === 'created') {
       $sql = <<<SQL
-INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, unilateral, pet, trafficjam, origin, originname, streamdatetime)
-VALUES (:userid, :awaitingmoderation, :title, :date, :countryid, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :unilateral, :pet, :trafficjam, :origin, :originname, :streamdatetime);
+INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, city, unilateral, pet, trafficjam, origin, originname, streamdatetime)
+VALUES (:userid, :awaitingmoderation, :title, :date, :countryid, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :city, :unilateral, :pet, :trafficjam, :origin, :originname, :streamdatetime);
 SQL;
       $this->database->execute($sql, [
         ':userid' => $this->userId, ':awaitingmoderation' => $awaitingModeration, ':title' => $article['title'],
@@ -375,7 +382,7 @@ SQL;
         ':date' => $crash['date'], ':countryid' => $crash['countryid'],
         ':latitude' => $crash['latitude'], ':longitude' => $crash['longitude'],
         ':latitude2' => $crash['latitude'], ':longitude2' => $crash['longitude'],
-        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'],
+        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'], ':city' => $city,
         ':unilateral' => $crash['unilateral'], ':pet' => $crash['pet'], ':trafficjam' => $crash['trafficjam'],
         ':origin' => $origin['origin'], ':originname' => $origin['originname'],
       ]);
