@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v850:
+- install/backfill_cities.php: crashes in the Netherlands are looked up with PDOK (free, no key), the others and the places PDOK does not know with HERE. This saves about 17,000 of the 30,000 free HERE requests per month. PDOK's 's-Gravenhage is saved as Den Haag.
+
 4 december 2026 v849:
 - Statistics - General: the top 10 cities uses the new column crashes.city, so it counts all crashes with coordinates and not only those with a place description.
   - install/add_column_crashes_city.sql adds the column. On existing websites run it BEFORE uploading this version, and run install/add_translation_statistics_general.sql again.
