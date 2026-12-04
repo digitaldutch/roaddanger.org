@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v863:
+- AI prompt builder: the button next to the model list is Add model. Remove this model and Update all models are in a small menu behind it.
+
 4 december 2026 v862:
 - AI prompt builder: the Delete button is greyed out for a prompt that the website uses and for a new prompt that is not saved yet. The tooltip says why.
 

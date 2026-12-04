@@ -455,10 +455,10 @@ HTML;
 
           <div class="pbRow">
             <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
+            <button class="pbBtn" onclick="showAddAiModelForm();">Add model</button>
             <details class="pbMenu">
-              <summary>Models</summary>
+              <summary title="More model actions">&#8943;</summary>
               <div class="pbMenuBody">
-                <button class="pbBtn" onclick="showAddAiModelForm();">Add a model</button>
                 <button class="pbBtn" onclick="removeAiModel();">Remove this model</button>
                 <button class="pbBtn" onclick="updateAiModelsInfo();">Update all models</button>
               </div>
