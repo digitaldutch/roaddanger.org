@@ -26,3 +26,27 @@ UPDATE languages SET translations = JSON_SET(translations, '$.stats_articles_per
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_articles_per_crash', 'Artículos por accidente') WHERE id = 'es';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_articles_per_crash', 'Articles par accident')  WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_articles_per_crash', 'Artikelen per ongeval')  WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 Länder')        WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 countries')     WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 países')        WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 pays')          WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 landen')        WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 Städte')           WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 cities')           WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 ciudades')         WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 villes')           WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 steden')           WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 Medien')            WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 media')             WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 medios')            WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 médias')            WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 media')             WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Nur Unfälle mit einer Ortsbeschreibung ({n})')    WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Only crashes with a place description ({n})')    WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Solo accidentes con descripción del lugar ({n})') WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Uniquement les accidents avec une description du lieu ({n})') WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Alleen ongevallen met een plaatsbeschrijving ({n})') WHERE id = 'nl';

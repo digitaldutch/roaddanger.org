@@ -1455,6 +1455,44 @@ HAVING dead > 0 OR injured > 0
 SQL;
     $stats['transportation'] = $this->database->fetchAll($sql, $params);
 
+    $SQLWhereCountry = $SQLWhere;
+    addSQLWhere($SQLWhereCountry, "c.countryid IS NOT NULL AND c.countryid <> 'UN'");
+    $sql = <<<SQL
+SELECT c.countryid AS id, co.name AS name, COUNT(*) AS count
+FROM crashes c LEFT JOIN countries co ON co.id = c.countryid $SQLWhereCountry
+GROUP BY c.countryid, co.name
+ORDER BY count DESC
+LIMIT 10
+SQL;
+    $stats['topCountries'] = $this->database->fetchAll($sql, $params);
+
+    // There is no city column. The place description is mostly "street, city, country": with at least
+    // two commas, the city is the part before the last comma. Crashes without such a description are not counted.
+    $citySql = "TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(c.locationdescription, ',', -2), ',', 1))";
+    $SQLWhereCity = $SQLWhere;
+    addSQLWhere($SQLWhereCity, "c.locationdescription LIKE '%,%,%'");
+    $sql = <<<SQL
+SELECT $citySql AS name, c.countryid AS countryid, COUNT(*) AS count
+FROM crashes c $SQLWhereCity
+GROUP BY name, c.countryid
+ORDER BY count DESC
+LIMIT 10
+SQL;
+    $stats['topCities'] = $this->database->fetchAll($sql, $params);
+    $sql = "SELECT COUNT(*) FROM crashes c $SQLWhereCity";
+    $stats['citiesBasedOn'] = $this->database->fetchSingleValue($sql, $params);
+
+    $SQLWhereMedia = $SQLWhere;
+    addSQLWhere($SQLWhereMedia, "a.sitename <> ''");
+    $sql = <<<SQL
+SELECT a.sitename AS name, COUNT(*) AS count
+FROM articles a JOIN crashes c ON a.crashid = c.id $SQLWhereMedia
+GROUP BY a.sitename
+ORDER BY count DESC
+LIMIT 10
+SQL;
+    $stats['topMedia'] = $this->database->fetchAll($sql, $params);
+
     return $stats;
   }
 

@@ -601,6 +601,26 @@ function showStatsTransportation() {
   container.innerHTML = html;
 }
 
+// A top list as horizontal bars in SVG. A list with one row says nothing: the section is hidden then.
+function showStatsTopList(containerId, rows, unitText, note = '') {
+  const container = document.getElementById(containerId);
+  container.parentElement.style.display = rows.length > 1? '' : 'none';
+  if (rows.length <= 1) return;
+
+  const maxCount = Math.max(...rows.map(row => row.count));
+  let html = note? `<div class="statsNote">${escapeHtml(note)}</div>` : '';
+  for (const row of rows) {
+    const width = row.count / maxCount * 100;
+    const tip = `${row.label}: ${row.count.toLocaleString()} ${unitText}`;
+    html += `<div class="statsBarRow">
+  <div class="statsBarLabel statsBarLabelText" title="${escapeHtml(row.label)}">${escapeHtml(row.label)}</div>
+  <svg class="statsBarSvg" height="18"><title>${escapeHtml(tip)}</title><rect x="0" y="0" width="${width}%" height="18" fill="${STATS_COLOR_OTHER}"/></svg>
+  <div class="statsBarValue">${row.count.toLocaleString()}</div>
+</div>`;
+  }
+  container.innerHTML = html;
+}
+
 async function loadStatistics() {
 
   function showStatisticsTransportation(dbStats) {
@@ -645,6 +665,10 @@ async function loadStatistics() {
 
     showStatsTimeline();
     showStatsTransportation();
+    showStatsTopList('statsTopCountries', dbStats.topCountries.map(row => ({label: row.name ?? row.id, count: Number(row.count)})), translate('Crashes'));
+    showStatsTopList('statsTopCities', dbStats.topCities.map(row => ({label: `${row.name} (${row.countryid ?? '?'})`, count: Number(row.count)})), translate('Crashes'),
+      translate('stats_cities_note').replace('{n}', Number(dbStats.citiesBasedOn).toLocaleString()));
+    showStatsTopList('statsTopMedia', dbStats.topMedia.map(row => ({label: row.name, count: Number(row.count)})), translate('Articles'));
   }
 
   try {

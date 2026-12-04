@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v846:
+- Statistics - General: top 10 countries, cities and media (articles), with the same filters.
+  - There is no city column: the city is taken from the place description ("street, city, country"). Only crashes with such a description are counted (about 30%), the page says how many.
+  - install/add_translation_statistics_general.sql has the new texts. On existing websites run it again.
+
 4 december 2026 v845:
 - Statistics - General: a new page. Cards (crashes, articles, dead, injured, children dead, articles per crash), a graph of crashes and dead per year or month, and dead and injured per transportation mode. The graphs are plain SVG and follow the filters.
   - install/add_translation_statistics_general.sql adds the new texts. On existing websites run it once.

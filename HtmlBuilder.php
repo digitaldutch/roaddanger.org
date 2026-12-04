@@ -751,7 +751,8 @@ HTML;
   }
 
   public static function pageStatsGeneral(): string {
-    $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'Stats_month', 'Transportation_modes']);
+    $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'Stats_month', 'Transportation_modes',
+      'Stats_top_countries', 'Stats_top_cities', 'Stats_top_media']);
 
     $htmlFilterStatusBar = self::getHtmlFilterStatusBar();
     $htmlFilters = HtmlBuilder::getFilterSidebar();
@@ -781,6 +782,19 @@ $htmlFilters
       <div class="statsSection">
         <div class="statsSectionHeader"><h2>{$texts['Transportation_modes']}</h2></div>
         <div id="statsTransportation"></div>
+      </div>
+
+      <div class="statsSection" id="statsTopCountriesSection">
+        <div class="statsSectionHeader"><h2>{$texts['Stats_top_countries']}</h2></div>
+        <div id="statsTopCountries"></div>
+      </div>
+      <div class="statsSection" id="statsTopCitiesSection">
+        <div class="statsSectionHeader"><h2>{$texts['Stats_top_cities']}</h2></div>
+        <div id="statsTopCities"></div>
+      </div>
+      <div class="statsSection" id="statsTopMediaSection">
+        <div class="statsSectionHeader"><h2>{$texts['Stats_top_media']}</h2></div>
+        <div id="statsTopMedia"></div>
       </div>
 
       <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
