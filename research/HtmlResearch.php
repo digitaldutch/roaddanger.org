@@ -465,7 +465,7 @@ HTML;
               </div>
             </span>
           </div>
-          <div class="smallFont"><span id="aiModelSummary"></span> | <a href="#" class="pbInlineLink" onclick="aiToggleModelInfo(); return false;">About this model</a></div>
+          <div class="smallFont"><span id="aiModelSummary"></span> · <a href="#" class="pbInlineLink" onclick="aiToggleModelInfo(); return false;">About this model</a></div>
           <div id="aiModelInfo" class="smallFont pbModelInfo" style="display: none;"></div>
 
           <div class="pbTabs">

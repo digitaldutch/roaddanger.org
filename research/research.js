@@ -811,10 +811,10 @@ function aiModelChange() {
 
   const cost_input = (model.cost_input * 1e6).toFixed(2);
   const cost_output = (model.cost_output * 1e6).toFixed(2);
-  const structured_outputs = model.structured_outputs? ' | structured outputs' : '';
+  const structured_outputs = model.structured_outputs? ' · structured outputs' : '';
 
   document.getElementById('aiModelSummary').innerText =
-    `$${cost_input}/M input tokens | $${cost_output}/M output tokens | ${model.context_length.toLocaleString()} context` + structured_outputs;
+    `$${cost_input}/M input tokens · $${cost_output}/M output tokens · ${model.context_length.toLocaleString()} context` + structured_outputs;
   document.getElementById('aiModelInfo').innerText = `Created ${model.created.toLocaleDateString()}\n\n${model.description}`;
 
   showStructuredOutputSection(model.structured_outputs);
@@ -1037,7 +1037,7 @@ function showAiPromptInfo() {
     return;
   }
 
-  info.innerText = `Prompt #${id} | ${aiPrompt.user}`;
+  info.innerText = `Prompt #${id} · ${aiPrompt.user}`;
   title.placeholder = aiPrompt.function? aiFunctionName(aiPrompt.function) : 'Name of this prompt';
   if (aiPrompt.function) {
     status.className = 'pbStatus pbStatusLive';
@@ -1218,7 +1218,7 @@ async function initAIPromptBuilder() {
 
       const cost_input = (model.cost_input * 1e6).toFixed(2);
       const cost_output = (model.cost_output * 1e6).toFixed(2);
-      htmlSelectModels += `<option value="${model.id}">${escapeHtml(model.name)} | $${cost_input}/$${cost_output}</option>`;
+      htmlSelectModels += `<option value="${model.id}">${escapeHtml(model.name)} · $${cost_input}/$${cost_output}</option>`;
     });
 
     document.getElementById('aiModel').innerHTML = htmlSelectModels;
@@ -1827,9 +1827,9 @@ function aiShowTestSummary(results, total) {
   const cost = done.reduce((sum, r) => sum + (r.cost ?? 0), 0);
   const seconds = aiMedian(done.filter(r => r.latency_ms).map(r => r.latency_ms)) / 1000;
 
-  let text = `${done.length} of ${total} done | ${valid} valid`;
-  if (errors) text += ` | ${errors} failed`;
-  if (done.length) text += ` | ${seconds.toFixed(1)} s median | ${formatCost(cost)} in total | ${formatCost(cost / done.length * 1000)} per 1000`;
+  let text = `${done.length} of ${total} done · ${valid} valid`;
+  if (errors) text += ` · ${errors} failed`;
+  if (done.length) text += ` · ${seconds.toFixed(1)} s median · ${formatCost(cost)} in total · ${formatCost(cost / done.length * 1000)} per 1000`;
   document.getElementById('aiTestSummary').innerText = text;
 }
 
@@ -1877,7 +1877,7 @@ function aiCreateResultCard(article) {
   card.className = 'pbCard';
   card.innerHTML =
     `<div class="pbCardTitle"><span class="link" onclick="viewCrashInTab(${Number(article.crashid)});">${escapeHtml(article.title)}</span> ` +
-    `<span class="pbCardMeta">#${Number(article.id)} | ${escapeHtml(article.date ?? '')}</span></div>` +
+    `<span class="pbCardMeta">#${Number(article.id)} · ${escapeHtml(article.date ?? '')}</span></div>` +
     `<div class="pbBody smallFont">Waiting...</div>` +
     `<details class="pbArticleDetails"><summary>Article text</summary><div class="pbArticle">Loading...</div></details>`;
 

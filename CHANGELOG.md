@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v873:
+- AI prompt builder: the texts use a middle dot (·) instead of | between the parts (model prices, prompt id and owner, model list, test summary).
+
 4 december 2026 v872:
 - AI prompt builder: About this model is a link at the end of the line with the prices. It shows the description of the model under that line.
 
