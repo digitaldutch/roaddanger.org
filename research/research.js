@@ -882,6 +882,11 @@ function aiModelsMenuClick() {
   menu.style.display = isOpen? 'none' : 'block';
 }
 
+function aiToggleModelInfo() {
+  const info = document.getElementById('aiModelInfo');
+  info.style.display = info.style.display === 'none'? 'block' : 'none';
+}
+
 function aiShowTab(name) {
   for (const tab of ['Prompt', 'Format', 'Live']) {
     document.getElementById('aiPane' + tab).style.display = tab === name? '' : 'none';

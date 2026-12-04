@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v872:
+- AI prompt builder: About this model is a link at the end of the line with the prices. It shows the description of the model under that line.
+
 4 december 2026 v871:
 - AI prompt builder: About this model has the same small text as the line with the prices above it, and takes less space.
 
