@@ -848,7 +848,7 @@ function renderAiPromptList() {
     const liveClass = prompt.function? ' live' : '';
     return `<div class="pbListItem${liveClass}${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
       `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
-      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${escapeHtml(model? model.name.replace(/^[^:]+:\s*/, '') : prompt.model_id)}` +
+      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${aiModelNameHtml(model? model.name : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
   }
 
@@ -856,6 +856,12 @@ function renderAiPromptList() {
   if (live.length) html += `<div class="pbGroup">Live on the website</div>` + live.map(itemHtml).join('');
   if (other.length) html += `<div class="pbGroup">Other prompts</div>` + other.map(itemHtml).join('');
   box.innerHTML = html || '<div class="smallFont">No prompts found</div>';
+}
+
+// The name of the company in front of the model name is shown subtle: "Google: Gemini 3.5 Flash Lite"
+function aiModelNameHtml(name) {
+  const match = name.match(/^([^:]+:)\s*(.+)$/);
+  return match? `<span class="pbProvider">${escapeHtml(match[1])}</span> ${escapeHtml(match[2])}` : escapeHtml(name);
 }
 
 // The name of a prompt: its own title, else the name of its place on the website

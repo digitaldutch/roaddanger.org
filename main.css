@@ -2576,6 +2576,7 @@ a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #f
 .pbListItem.selected .pbListMeta { color: rgba(28, 18, 16, 0.75); }
 .pbListTitle { font-size: 14px; line-height: 1.25; }
 .pbListMeta { font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 3px; }
+.pbProvider { opacity: 0.55; }
 .pbLiveTag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: bold; letter-spacing: 0.06em; background: #d92e1f; color: #fff; }
 .pbBadge { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10px; background: #cfe9c9; color: #123a0f; margin-left: 4px; }
 .pbResults { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
