@@ -925,6 +925,9 @@ async function showAddAiModelForm() {
   updateAddAiModelButton();
   document.getElementById('formAddAiModel').style.display = 'flex';
   filter.value = '';
+  document.getElementById('filterAiStructured').checked = true;
+  document.getElementById('filterAiFree').checked = false;
+  document.getElementById('sortAiModels').value = 'new';
   filter.focus();
 
   try {
@@ -965,15 +968,41 @@ async function updateAiModelsInfo() {
   }
 }
 
+// The models that can be chosen in the list now, in the order of the list
+let aiAddVisible = [];
+
 function renderAiAddModels() {
-  const filter = document.getElementById('filterAiModels').value.trim().toLowerCase();
-  const models = aiAddModels.filter(m => ! filter || m.name.toLowerCase().includes(filter) || m.id.toLowerCase().includes(filter));
+  const text = document.getElementById('filterAiModels').value.trim().toLowerCase();
+  const onlyStructured = document.getElementById('filterAiStructured').checked;
+  const onlyFree = document.getElementById('filterAiFree').checked;
+  const sort = document.getElementById('sortAiModels').value;
+
+  const isAdded = model => aiModels.some(m => m.id === model.id);
+  // A router model has no fixed price: OpenRouter sends -1
+  const variablePrice = model => Number(model.cost_input) < 0 || Number(model.cost_output) < 0;
+  const price = model => variablePrice(model)? Infinity : Number(model.cost_input) + Number(model.cost_output);
+
+  const models = aiAddModels.filter(m =>
+    (! text || m.name.toLowerCase().includes(text) || m.id.toLowerCase().includes(text)) &&
+    (! onlyStructured || m.structured_outputs) &&
+    (! onlyFree || price(m) === 0));
+
+  // Models that are added already are at the end
+  models.sort((a, b) => (isAdded(a) - isAdded(b)) ||
+    (sort === 'price'? (price(a) === price(b)? 0 : price(a) < price(b)? -1 : 1) : sort === 'name'? a.name.localeCompare(b.name) : new Date(b.created) - new Date(a.created)));
+
+  aiAddVisible = models.filter(m => ! isAdded(m)).map(m => m.id);
+  document.getElementById('addAiModelCount').innerText = `${models.length} of ${aiAddModels.length} models`;
 
   document.getElementById('addAiModelsBody').innerHTML = models.map(model => {
-    const added = aiModels.some(m => m.id === model.id);
+    const added = isAdded(model);
     const selected = model.id === aiAddModelId;
 
-    const parts = [`$${(model.cost_input * 1e6).toFixed(2)} in · $${(model.cost_output * 1e6).toFixed(2)} out per million tokens`];
+    const costInput = (model.cost_input * 1e6).toFixed(2);
+    const costOutput = (model.cost_output * 1e6).toFixed(2);
+    const priceText = variablePrice(model)? 'Variable' : price(model) === 0? 'Free' : `$${costInput} / $${costOutput}`;
+
+    const parts = [];
     if (model.structured_outputs) parts.push('Structured outputs');
     parts.push(`Created ${new Date(model.created).toLocaleDateString()}`);
 
@@ -982,19 +1011,43 @@ function renderAiAddModels() {
       `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" onclick="event.stopPropagation();">Full description on openrouter.ai</a></div>` : '';
 
     return `<div class="pbModelCard${selected? ' selected' : ''}${added? ' added' : ''}" data-id="${escapeHtml(model.id)}" onclick="selectAiAddModel(this.dataset.id);">` +
-      `<div class="pbModelName">${aiModelNameHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
-      `<div class="pbModelMeta">${escapeHtml(parts.join(' · '))}</div>${details}</div>`;
+      `<div class="pbModelTop"><div class="pbModelName">${aiModelNameHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
+      `<div class="pbModelPrice" title="Price per million tokens: input / output">${priceText}</div></div>` +
+      `<div class="pbModelMeta">${escapeHtml(parts.join(' \u00b7 '))}</div>${details}</div>`;
   }).join('') || '<div class="smallFont" style="padding: 10px;">No models found</div>';
 }
 
-function selectAiAddModel(id) {
+function selectAiAddModel(id, force = false) {
   // A model that is added already cannot be added again
   if (aiModels.some(m => m.id === id)) return;
 
-  aiAddModelId = aiAddModelId === id? null : id;
+  aiAddModelId = (aiAddModelId === id && ! force)? null : id;
   renderAiAddModels();
   updateAddAiModelButton();
   document.querySelector('#addAiModelsBody .pbModelCard.selected')?.scrollIntoView({block: 'nearest'});
+}
+
+// Keys in the Add model window: Escape closes, the arrow keys choose a model, Enter adds the chosen model
+function aiAddModelKey(event) {
+  if (event.key === 'Escape') {
+    closePopupForm();
+    return;
+  }
+
+  // Only while the search box has the focus: in a button or the list Enter and the arrows have their own meaning
+  if (event.target.id !== 'filterAiModels') return;
+
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (! aiAddVisible.length) return;
+    event.preventDefault();
+
+    const index = aiAddVisible.indexOf(aiAddModelId);
+    const next = index === -1? 0 : Math.min(Math.max(index + (event.key === 'ArrowDown'? 1 : -1), 0), aiAddVisible.length - 1);
+    selectAiAddModel(aiAddVisible[next], true);
+  } else if (event.key === 'Enter' && aiAddModelId) {
+    event.preventDefault();
+    addAiModel();
+  }
 }
 
 function updateAddAiModelButton() {

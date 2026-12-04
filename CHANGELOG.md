@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v887:
+- AI prompt builder, window Add an AI model: it is almost full screen, with two columns on a wide screen. Above the list are a search box, the switches Structured outputs (on at the start) and Free, and a choice to sort (newest, cheapest, name). The number of models is shown.
+  - A model is one compact block: name and price on one line, and below it the date and structured outputs. Models without a fixed price (routers) say Variable. Models that are added already are at the end.
+  - Keys: arrow keys choose a model, Enter adds it and Escape closes the window.
+
 4 december 2026 v886:
 - AI prompt builder: the prompt list shows the model name without the name of the company again. In the window Add an AI model the name of the company is shown in a subtle fainter colour.
 

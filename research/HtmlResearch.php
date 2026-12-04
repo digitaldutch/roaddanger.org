@@ -574,15 +574,24 @@ HTML;
 </div>
 
 <div id="formAddAiModel" class="popupOuter pbOverlay" onclick="closePopupForm();">
-  <div class="pbDialog" onclick="event.stopPropagation();">
+  <div class="pbDialog pbDialogWide" onclick="event.stopPropagation();" onkeydown="aiAddModelKey(event);">
 
     <div class="pbDialogHeader">
       <div class="pbDialogTitle">Add an AI model</div>
       <div class="popupCloseCross" onclick="closePopupForm();"></div>
     </div>
 
-    <input id="filterAiModels" class="pbSearch" type="search" placeholder="Search models" autocomplete="off" oninput="renderAiAddModels();">
-    <div class="smallFont" style="margin: 6px 0 10px 0;">To help you choose, see the <a href="https://openrouter.ai/rankings" target="openrouter">most popular AI models</a> on openrouter.ai.</div>
+    <div class="pbAddTools">
+      <input id="filterAiModels" class="pbSearch" type="search" placeholder="Search models" autocomplete="off" oninput="renderAiAddModels();">
+      <label class="pbToggle" title="Only models that can answer in a fixed JSON format"><input type="checkbox" id="filterAiStructured" checked onchange="renderAiAddModels();"> Structured outputs</label>
+      <label class="pbToggle"><input type="checkbox" id="filterAiFree" onchange="renderAiAddModels();"> Free</label>
+      <select id="sortAiModels" class="pbSelect" onchange="renderAiAddModels();" title="Sort">
+        <option value="new">Newest first</option>
+        <option value="price">Cheapest first</option>
+        <option value="name">Name</option>
+      </select>
+    </div>
+    <div class="smallFont" style="margin: 0 0 10px 0;"><span id="addAiModelCount"></span> &middot; For help choosing, see the <a href="https://openrouter.ai/rankings" target="openrouter">most popular AI models</a> on openrouter.ai. Arrow keys choose, Enter adds.</div>
 
     <div id="addAiModelsBody" class="pbModelList"></div>
     <div id="spinnerLoadAddModels" style="margin: 5px 0; justify-content: center;"><img alt="Spinner" src="/images/spinner.svg"></div>

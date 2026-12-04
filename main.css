@@ -2630,6 +2630,18 @@ a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #f
 .pbModelCard.selected .pbModelMeta { color: rgba(28, 18, 16, 0.75); }
 .pbModelCard.selected a { color: #8a1409; }
 .pbModelCard.added, .pbModelCard.added:hover { cursor: default; opacity: 0.5; background: rgba(0, 0, 0, 0.25); }
+.pbDialog.pbDialogWide { width: min(1200px, calc(100vw - 20px)); height: calc(100vh - 30px); }
+.pbDialog > .pbModelList { flex: 0 1 auto; }
+.pbDialogWide > .pbModelList { flex: 1 1 0; }
+@media (min-width: 1000px) { .pbDialogWide > .pbModelList { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; } }
+.pbAddTools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.pbDialog .pbAddTools input.pbSearch { width: auto; flex: 1 1 220px; }
+.pbToggle { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 40px; padding: 0 12px; border-radius: 3px; background: rgba(0, 0, 0, 0.4); font-size: 13px; cursor: pointer; user-select: none; }
+.pbToggle input { margin: 0; accent-color: #1c1210; }
+.pbToggle:has(input:checked) { background: #f2b705; color: #1c1210; }
+.pbDialog select.pbSelect { box-sizing: border-box; height: 40px; padding: 0 10px; border: none; border-radius: 3px; background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 13px; }
+.pbModelTop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pbModelPrice { white-space: nowrap; font-size: 13px; opacity: 0.85; }
 .pbModelName { font-size: 15px; }
 .pbModelMeta { font-size: 12px; color: #b9aaa4; margin-top: 2px; }
 .pbModelAdded { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 8px; font-size: 11px; background: #cfe9c9; color: #123a0f; }
