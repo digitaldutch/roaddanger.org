@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v860:
+- AI prompt builder: the id of a prompt is no longer shown in the list. It is still in the line above the editor.
+
 4 december 2026 v859:
 - AI prompt builder: the New button has the same style and height as the search box next to it.
 
