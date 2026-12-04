@@ -883,6 +883,9 @@ function pdokReverseCity(float $latitude, float $longitude, int $attempts = 1, i
   $city = trim((string)($document['woonplaatsnaam'] ?? ''));
   // PDOK uses the official name. The news and HERE say Den Haag.
   if ($city === "'s-Gravenhage") $city = 'Den Haag';
+  // A name that exists more than once has the province or the municipality behind it ("Beers NB", "Bergen (NH)"). Of the
+  // 2,400 places, 15 have this: a space and 1 to 3 capitals, or something between brackets, at the end.
+  $city = preg_replace('/ (?:[A-Z]{1,3}|\([^)]*\))$/u', '', $city);
 
   return mb_substr($city, 0, 100);
 }

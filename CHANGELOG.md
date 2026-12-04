@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v852:
+- The town of a crash (crashes.city): PDOK adds the province behind a name that exists more than once ("Beers NB", "Bergen (NH)"). That is removed, so the town is "Beers" and "Bergen". It is 15 of the 2,400 places of the Netherlands.
+
 4 december 2026 v851:
 - The town of a crash (crashes.city) is now saved with the crash: when a crash is added, when its place is changed, by the import API and by install/backfill_locations.php. A crash without a new place keeps its town. Without a town (a failed request) the crash is saved anyway, and install/backfill_cities.php fills it later.
   - lookupCity() in general/utils.php: PDOK in the Netherlands (only a place within 2 km, PDOK always answers with the nearest place), HERE for the rest. The geocoder for the coordinates of the AI (geocodeAiLocation) is unchanged.
