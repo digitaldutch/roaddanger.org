@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v894:
+- Popup Add new crash: the tab you point at (Article or Crash) had a light grey background with white text, so the text could not be read. The hover colour is a light transparent white now.
+
 4 december 2026 v893:
 - Popups: a floating popup is flat dark grey again, without the red gradient. A full screen popup (formFullScreen) keeps the red gradient. The variable --popup-bgimage in main.css can switch it on again.
 

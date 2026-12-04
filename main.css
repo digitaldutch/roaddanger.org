@@ -348,7 +348,7 @@ h3, .pageSubTitleFont {
 }
 
 .editTab:hover {
-  background-color: #eeeeee;
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 .editTabSelected {
