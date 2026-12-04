@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v862:
+- AI prompt builder: the Delete button is greyed out for a prompt that the website uses and for a new prompt that is not saved yet. The tooltip says why.
+
 4 december 2026 v861:
 - AI prompt builder: a yellow dot at the title shows that the prompt has changes that are not saved. Choosing another prompt, New or closing the page asks first. Ctrl+S saves.
 - The page opens faster: the Openrouter credits are loaded after the page is shown (aiInit does not return credits any more). The prompt that was open last time opens again.

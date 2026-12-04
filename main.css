@@ -2540,6 +2540,7 @@ table.tableDragging td div {
 .pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
 .pbSearchRow .pbBtn { padding: 0 14px; }
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
+.pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; cursor: not-allowed; background: transparent; border-color: rgba(255, 255, 255, 0.4); }
 .pbBtnPrimary { background: #fff; color: #1c1210; border-color: #fff; }
 .pbBtnPrimary:hover { background: #ffe08a; border-color: #ffe08a; }
 .pbBtnAccent { background: #f2b705; color: #2a1c18; border-color: #f2b705; }

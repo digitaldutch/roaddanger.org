@@ -1019,6 +1019,11 @@ function showAiPromptInfo() {
   const title = document.getElementById('aiTitle');
   const status = document.getElementById('aiLiveStatus');
   document.getElementById('aiSaveButton').innerText = aiPrompt && aiPrompt.function? 'Save to live' : 'Save';
+  // The server does not delete a prompt that the website uses, and there is nothing to delete for a new prompt
+  const deleteButton = document.getElementById('aiDeleteButton');
+  deleteButton.disabled = ! aiPrompt || !! aiPrompt.function;
+  deleteButton.title = ! aiPrompt? 'This prompt is not saved' :
+    (aiPrompt.function? 'The website uses this prompt. Use another prompt for this place first.' : '');
   aiUpdateDirty();
 
   if (! id || ! aiPrompt) {

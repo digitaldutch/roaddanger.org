@@ -447,7 +447,7 @@ HTML;
             <span class="pbButtons">
               <button class="pbBtn pbBtnPrimary" id="aiSaveButton" onclick="aiSavePrompt();" title="Ctrl+S">Save</button>
               <button class="pbBtn" onclick="aiSaveCopyPrompt();">Save copy</button>
-              <button class="pbBtn pbBtnDanger" onclick="deleteAiPrompt();">Delete</button>
+              <button class="pbBtn pbBtnDanger" id="aiDeleteButton" onclick="deleteAiPrompt();">Delete</button>
             </span>
           </div>
           <div id="promptInfo" class="smallFont">New prompt</div>
