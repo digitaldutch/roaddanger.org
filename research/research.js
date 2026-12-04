@@ -815,7 +815,6 @@ function aiModelChange() {
 
   document.getElementById('aiModelSummary').innerText =
     `$${cost_input}/M input tokens · $${cost_output}/M output tokens · ${model.context_length.toLocaleString()} context` + structured_outputs;
-  document.getElementById('aiModelInfo').innerText = `Created ${model.created.toLocaleDateString()}\n\n${model.description}`;
 
   showStructuredOutputSection(model.structured_outputs);
 }
@@ -882,9 +881,19 @@ function aiModelsMenuClick() {
   menu.style.display = isOpen? 'none' : 'block';
 }
 
-function aiToggleModelInfo() {
-  const info = document.getElementById('aiModelInfo');
-  info.style.display = info.style.display === 'none'? 'block' : 'none';
+function showAiModelInfo() {
+  const model = selectedAiModel();
+  if (! model) {
+    showError('No AI model selected');
+    return;
+  }
+
+  document.getElementById('aiModelInfoTitle').innerText = model.name;
+  document.getElementById('aiModelInfoBody').innerHTML =
+    `<div class="smallFont">Created ${escapeHtml(model.created.toLocaleDateString())}</div>` +
+    `<p style="white-space: pre-wrap;">${escapeHtml(model.description || 'No description.')}</p>` +
+    `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter">Full description on openrouter.ai</a>`;
+  document.getElementById('formAiModelInfo').style.display = 'flex';
 }
 
 function aiShowTab(name) {

@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v874:
+- AI prompt builder: the description of the model is behind a button About next to the model list. It opens in a popup, with a link to openrouter.ai.
+
 4 december 2026 v873:
 - AI prompt builder: the texts use a middle dot (·) instead of | between the parts (model prices, prompt id and owner, model list, test summary).
 

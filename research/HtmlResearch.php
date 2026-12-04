@@ -455,6 +455,7 @@ HTML;
 
           <div class="pbRow">
             <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
+            <button class="pbBtn" onclick="showAiModelInfo();" title="Description of this model">About</button>
             <button class="pbBtn" onclick="showAddAiModelForm();">Add model</button>
             <span style="position: relative;">
               <button class="pbBtn" onclick="aiModelsMenuClick();" title="More model actions">&#8943;</button>
@@ -465,8 +466,7 @@ HTML;
               </div>
             </span>
           </div>
-          <div class="smallFont"><span id="aiModelSummary"></span> · <a href="#" class="pbInlineLink" onclick="aiToggleModelInfo(); return false;">About this model</a></div>
-          <div id="aiModelInfo" class="smallFont pbModelInfo" style="display: none;"></div>
+          <div id="aiModelSummary" class="smallFont"></div>
 
           <div class="pbTabs">
             <button class="pbTab selected" id="aiTabPrompt" onclick="aiShowTab('Prompt');">Prompt</button>
@@ -527,6 +527,21 @@ HTML;
       </div>
 
     </div>
+  </div>
+</div>
+
+<div id="formAiModelInfo" class="popupOuter">
+  <div class="formFixed" onclick="event.stopPropagation();">
+
+    <div id="aiModelInfoTitle" class="popupHeader"></div>
+    <div class="popupCloseCross" onclick="closePopupForm();"></div>
+
+    <div id="aiModelInfoBody"></div>
+
+    <div class="popupFooter">
+      <button class="button buttonGray" style="margin-left: 0;" onclick="closePopupForm();">Close</button>
+    </div>
+
   </div>
 </div>
 
