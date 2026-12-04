@@ -490,10 +490,12 @@ HTML;
 
           <div id="aiPaneFormat" style="display: none;">
             <div id="section_structured_outputs" style="display: none;">
-              <div class="labelDiv">Output format (JSON)
+              <div class="pbToolbar">
                 <span id="aiFormatStatus" class="smallFont"></span>
-                <button class="buttonTiny" onclick="aiCompactResponseFormat();">Compact</button>
-                <a class="smallFont" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">instructions</a>
+                <span class="pbToolbarActions">
+                  <button class="pbBtn pbBtnSmall" onclick="aiCompactResponseFormat();" title="Remove the spaces and line breaks">Compact</button>
+                  <a class="pbLink" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">Instructions</a>
+                </span>
               </div>
               <textarea id="aiResponseFormat" class="inputForm pbTextarea pbTextareaTall" oninput="aiCheckResponseFormat();"></textarea>
             </div>

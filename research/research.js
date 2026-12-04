@@ -1766,7 +1766,7 @@ function aiCheckResponseFormat() {
   const dot = document.getElementById('aiFormatDot');
   if (! text) {
     status.className = 'smallFont';
-    status.innerText = '';
+    status.innerText = 'No output format. The model answers in free text.';
     dot.className = 'pbDot';
     return true;
   }
@@ -1777,7 +1777,7 @@ function aiCheckResponseFormat() {
     JSON.parse(text);
     const tooLong = text.length > 5000;
     status.className = tooLong? 'smallFont error' : 'smallFont ok';
-    status.innerText = `valid JSON, ${length}`;
+    status.innerText = `Valid JSON, ${length}`;
     dot.className = tooLong? 'pbDot pbDotError' : 'pbDot pbDotOk';
     return true;
   } catch (e) {

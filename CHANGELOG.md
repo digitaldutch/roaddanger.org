@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v865:
+- AI prompt builder, tab Output format: the heading that repeated the tab name is removed. One row has the status (Valid JSON, number of characters) on the left and the buttons Compact and Instructions on the right.
+
 4 december 2026 v864:
 - AI prompt builder: the menu behind the model list is the same popup menu as the language menu (it closes when you click somewhere else). The own menu of the page is removed.
 
