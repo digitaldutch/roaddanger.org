@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v883:
+- AI prompt builder: the lists in the windows Add an AI model and Where should the website use this prompt have the same look as the prompt list: transparent dark blocks, yellow for the choice.
+
 4 december 2026 v882:
 - AI prompt builder: the blocks of the prompt list are a bit transparent, so they are lighter than black.
 
