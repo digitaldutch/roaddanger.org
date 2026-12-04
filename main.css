@@ -2570,8 +2570,8 @@ a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #f
 .pbTextareaTall { height: 380px; }
 .pbList { display: flex; flex-direction: column; gap: 8px; max-height: 80vh; overflow: auto; padding: 2px; }
 .pbGroup { font-size: 11px; color: #b9aaa4; margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
-.pbListItem { padding: 9px 12px; border-radius: 3px; cursor: pointer; background: #111; color: #fff; overflow-wrap: anywhere; transition: background-color .15s; }
-.pbListItem:hover { background: #2b2b2b; }
+.pbListItem { padding: 9px 12px; border-radius: 3px; cursor: pointer; background: rgba(0, 0, 0, 0.4); color: #fff; overflow-wrap: anywhere; transition: background-color .15s; }
+.pbListItem:hover { background: rgba(255, 255, 255, 0.12); }
 .pbListItem.selected, .pbListItem.selected:hover { background: #f2b705; color: #1c1210; }
 .pbListItem.selected .pbListMeta { color: rgba(28, 18, 16, 0.75); }
 .pbListTitle { font-size: 14px; line-height: 1.25; }

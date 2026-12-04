@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v882:
+- AI prompt builder: the blocks of the prompt list are a bit transparent, so they are lighter than black.
+
 4 december 2026 v881:
 - AI prompt builder: the prompt list has a new look. Black blocks, the chosen prompt is yellow, and the prompts that the website uses have a small red LIVE label.
 
