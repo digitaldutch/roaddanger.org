@@ -494,7 +494,7 @@ HTML;
                 <span id="aiFormatStatus" class="smallFont"></span>
                 <span class="pbToolbarActions">
                   <button class="pbBtn pbBtnSmall" onclick="aiCompactResponseFormat();" title="Remove the spaces and line breaks">Compact</button>
-                  <a class="pbLink" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">Instructions</a>
+                  <a class="pbBtn pbBtnSmall" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">Instructions</a>
                 </span>
               </div>
               <textarea id="aiResponseFormat" class="inputForm pbTextarea pbTextareaTall" oninput="aiCheckResponseFormat();"></textarea>

@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v866:
+- AI prompt builder, tab Output format: Instructions is a button like Compact.
+
 4 december 2026 v865:
 - AI prompt builder, tab Output format: the heading that repeated the tab name is removed. One row has the status (Valid JSON, number of characters) on the left and the buttons Compact and Instructions on the right.
 

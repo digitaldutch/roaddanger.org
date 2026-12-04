@@ -2541,10 +2541,9 @@ table.tableDragging td div {
 .pbSearchRow .pbBtn { padding: 0 14px; }
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
 .pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
-.pbToolbarActions { display: flex; align-items: center; gap: 12px; }
+.pbToolbarActions { display: flex; align-items: center; gap: 6px; }
 .pbBtnSmall { padding: 3px 10px; font-size: 12px; }
-.pbLink { font-size: 12px; color: #cdbdb7; text-decoration: underline; }
-.pbLink:hover { color: #fff; }
+a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #fff; }
 .pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; cursor: not-allowed; background: transparent; border-color: rgba(255, 255, 255, 0.4); }
 .pbBtnPrimary { background: #fff; color: #1c1210; border-color: #fff; }
 .pbBtnPrimary:hover { background: #ffe08a; border-color: #ffe08a; }
