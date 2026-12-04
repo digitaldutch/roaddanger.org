@@ -509,6 +509,7 @@ HTML;
 
         <section class="pbPanel pbTest">
           <div class="pbPanelHeader"><span>Test</span><span id="aiTestSummary" class="smallFont"></span></div>
+          <div class="smallFont">Pick the articles to test the prompt on and click Run test.</div>
           <div class="pbRow">
             <select id="aiTestMode" class="inputForm" style="width: auto;" oninput="aiTestModeChange();">
               <option value="latest">Latest articles</option>
@@ -520,9 +521,7 @@ HTML;
             <button class="pbBtn pbBtnAccent" id="aiRunButton" onclick="aiRunTest();">Run test</button>
             <button class="pbBtn" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
           </div>
-          <div id="aiTestResults" class="pbResults">
-            <div class="smallFont pbEmpty">Pick the articles to test the prompt on and click Run test.</div>
-          </div>
+          <div id="aiTestResults" class="pbResults"></div>
         </section>
 
       </div>

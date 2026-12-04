@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v870:
+- AI prompt builder: the instruction of the test is above the options.
+
 4 december 2026 v869:
 - AI prompt builder: the Amount field of the test has the same height and text size as the list next to it.
 
