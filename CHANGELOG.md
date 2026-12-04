@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v869:
+- AI prompt builder: the Amount field of the test has the same height and text size as the list next to it.
+
 4 december 2026 v868:
 - AI prompt builder: the number of test articles is called Amount (was Count).
 

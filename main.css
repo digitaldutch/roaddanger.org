@@ -2539,6 +2539,7 @@ table.tableDragging td div {
 .pbRow.pbSearchRow { flex-wrap: nowrap; align-items: stretch; margin-top: 0; }
 .pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
 .pbSearchRow .pbBtn { padding: 0 14px; }
+.pbRow .inputSmall { height: 24px; box-sizing: border-box; padding: 0 4px; font-size: 12px; }
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
 .pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
 .pbToolbarActions { display: flex; align-items: center; gap: 6px; }
