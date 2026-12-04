@@ -428,9 +428,9 @@ HTML;
     <div id="aiForm" class="pbGrid" style="display: none;">
 
       <aside class="pbPanel pbLibrary">
-        <div class="pbRow" style="margin-top: 0;">
+        <div class="pbRow pbSearchRow">
           <input type="search" id="aiPromptSearch" class="inputForm" placeholder="Search prompts" oninput="renderAiPromptList();">
-          <button class="buttonTiny" onclick="aiNewPrompt();">New</button>
+          <button class="pbBtn" onclick="aiNewPrompt();">New</button>
         </div>
         <div id="aiPromptList" class="pbList">Loading...</div>
       </aside>

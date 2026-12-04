@@ -2536,6 +2536,9 @@ table.tableDragging td div {
 .pbStatusLive { background: #1f3a22; color: #bfe6bf; }
 .pbButtons { display: flex; gap: 4px; }
 .pbBtn { font: inherit; font-size: 13px; line-height: 1.2; padding: 5px 14px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; cursor: pointer; }
+.pbRow.pbSearchRow { flex-wrap: nowrap; align-items: stretch; margin-top: 0; }
+.pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
+.pbSearchRow .pbBtn { padding: 0 14px; }
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
 .pbBtnPrimary { background: #fff; color: #1c1210; border-color: #fff; }
 .pbBtnPrimary:hover { background: #ffe08a; border-color: #ffe08a; }

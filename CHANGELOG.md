@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v859:
+- AI prompt builder: the New button has the same style and height as the search box next to it.
+
 4 december 2026 v858:
 - AI prompt builder: new buttons. Save is white, Save copy and the others have an outline, Delete is red and Run test is yellow.
 
