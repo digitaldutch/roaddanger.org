@@ -277,7 +277,6 @@ class ImportService {
       'longitude' => $longitude,
       'locationaccuracy' => $accuracy,
       'locationdescription' => $response->location->description ?? null,
-      'city' => $response->location->city ?? null,
       'unilateral' => $response->single_party_incident ?? false,
       'pet' => $response->animals_mentioned ?? false,
       'trafficjam' => $response->traffic_congestion ?? false,
@@ -324,7 +323,6 @@ class ImportService {
       'longitude' => $longitude,
       'locationaccuracy' => $accuracy,
       'locationdescription' => isset($crash['locationdescription']) ? mb_substr((string)$crash['locationdescription'], 0, 2000) : null,
-      'city' => (isset($crash['city']) && trim((string)$crash['city']) !== '') ? mb_substr(trim((string)$crash['city']), 0, 100) : null,
       'unilateral' => (int)(bool)($crash['unilateral'] ?? false),
       'pet' => (int)(bool)($crash['pet'] ?? false),
       'trafficjam' => (int)(bool)($crash['trafficjam'] ?? false),
@@ -368,8 +366,8 @@ class ImportService {
 
     if ($result['status'] === 'created') {
       $sql = <<<SQL
-INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, city, unilateral, pet, trafficjam, origin, originname, streamdatetime)
-VALUES (:userid, :awaitingmoderation, :title, :date, :countryid, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :city, :unilateral, :pet, :trafficjam, :origin, :originname, :streamdatetime);
+INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, unilateral, pet, trafficjam, origin, originname, streamdatetime)
+VALUES (:userid, :awaitingmoderation, :title, :date, :countryid, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :unilateral, :pet, :trafficjam, :origin, :originname, :streamdatetime);
 SQL;
       $this->database->execute($sql, [
         ':userid' => $this->userId, ':awaitingmoderation' => $awaitingModeration, ':title' => $article['title'],
@@ -377,7 +375,7 @@ SQL;
         ':date' => $crash['date'], ':countryid' => $crash['countryid'],
         ':latitude' => $crash['latitude'], ':longitude' => $crash['longitude'],
         ':latitude2' => $crash['latitude'], ':longitude2' => $crash['longitude'],
-        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'], ':city' => $crash['city'],
+        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'],
         ':unilateral' => $crash['unilateral'], ':pet' => $crash['pet'], ':trafficjam' => $crash['trafficjam'],
         ':origin' => $origin['origin'], ':originname' => $origin['originname'],
       ]);

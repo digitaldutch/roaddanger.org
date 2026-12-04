@@ -31,7 +31,6 @@
 
 const PROMPT_FUNCTION = 'article_location';
 const MAX_TEXT_LENGTH = 7000; // Characters of the article that the AI gets
-const CITY_DESCRIPTION = 'The town or village where the crash happened: the place that the street or road belongs to, not a district, a region or the country. Use the spelling of local road signs and maps (for example Den Haag, Wien, Praha). Only the name, no other words. An empty text if the article gives no place.';
 const MIN_TEXT_LENGTH = 300;  // A crash needs an article with at least this many characters
 
 if (PHP_SAPI !== 'cli') exit("This script can only be run from the command line.\n");
@@ -212,7 +211,6 @@ function processCrash(PDO $pdo, OpenRouterAIClient $client, array $prompt, array
   $row['aiText'] = (string)($location->geocoder_prompt ?? '');
   $row['description'] = (string)($location->description ?? '');
   $row['countryCode'] = (string)($location->country_code ?? '');
-  $row['city'] = trim((string)($location->city ?? ''));
 
   $pin = geocodeAiLocation($location);
   if ($pin) {
@@ -237,12 +235,6 @@ function processCrash(PDO $pdo, OpenRouterAIClient $client, array $prompt, array
   }
 
   return $row + ['status' => 'no_pin', 'reason' => 'no coordinates found'];
-}
-
-/** Whether crashes.city exists (install/add_column_crashes_city.sql). The script also works before it is added. */
-function hasCityColumn(PDO $pdo): bool {
-  static $exists = null;
-  return $exists ??= $pdo->query("SHOW COLUMNS FROM crashes LIKE 'city'")->fetch() !== false;
 }
 
 /**
@@ -273,11 +265,6 @@ function saveRow(PDO $pdo, array $row, bool $hasAccuracyColumn): void {
       if ($country->rowCount() > 0) $countrySet = $row['countryCode'];
     }
     $pdo->commit();
-
-    // The town of the AI, for the statistics (crashes.city), when that column exists and the AI gave one
-    if ($applied && ($row['city'] ?? '') !== '' && hasCityColumn($pdo)) {
-      $pdo->prepare('UPDATE crashes SET city = :city WHERE id = :id AND city IS NULL')->execute([':city' => mb_substr($row['city'], 0, 100), ':id' => $row['crashId']]);
-    }
   }
 
   $log = $pdo->prepare("INSERT INTO crashes_location_backfill (crashid, article_id, status, source, result_type, accuracy_m, latitude, longitude, description, country_set, geocoder_text)
@@ -301,7 +288,7 @@ function revertPlaces(PDO $pdo, bool $logTableExists, bool $hasAccuracyColumn): 
   $skipped = 0;
   $update = $pdo->prepare("UPDATE crashes SET latitude = NULL, longitude = NULL, location = NULL," . ($hasAccuracyColumn? ' locationaccuracy = NULL,' : '') . "
     locationdescription = IF(locationdescription = :description, NULL, locationdescription),
-    countryid = IF(countryid = :country, NULL, countryid)" . (hasCityColumn($pdo)? ', city = NULL' : '') . "
+    countryid = IF(countryid = :country, NULL, countryid)
     WHERE id = :id AND latitude = :latitude AND longitude = :longitude");
   foreach ($pdo->query("SELECT * FROM crashes_location_backfill WHERE status = 'applied' ORDER BY crashid")->fetchAll() as $log) {
     $update->execute([':description' => $log['description'], ':country' => $log['country_set'] ?? '', ':id' => $log['crashid'], ':latitude' => $log['latitude'], ':longitude' => $log['longitude']]);
@@ -345,9 +332,8 @@ function createPrompt(PDO $pdo): void {
                 'required' => ['latitude', 'longitude'],
                 'additionalProperties' => false,
               ],
-              'city' => ['type' => 'string', 'description' => CITY_DESCRIPTION],
             ],
-            'required' => ['description', 'geocoder_prompt', 'country_code', 'coordinates', 'city'],
+            'required' => ['description', 'geocoder_prompt', 'country_code', 'coordinates'],
             'additionalProperties' => false,
           ],
         ],

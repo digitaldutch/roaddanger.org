@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v854:
+- The town of a crash (crashes.city) is removed again: nothing uses it now that the top 10 cities is gone, and a better geocoder can bring it back later (git tag city-v853 has the code of v853). The page, the import API and install/backfill_locations.php do not save it any more, the AI prompts article_analyst and article_location do not ask for it, and install/backfill_cities.php, add_column_crashes_city.sql, update_ai_prompt_city.sql and the PDOK and HERE reverse geocoders are removed.
+  - A website that ran those scripts: the column crashes.city is not used any more and can stay, or be dropped with ALTER TABLE crashes DROP COLUMN city. The property city in the two prompts is removed with an UPDATE (see this entry in git).
+  - ai_prompts.response_format stays a text column.
+
 4 december 2026 v853:
 - Statistics - General: the top 10 cities is removed.
 - The town of a crash (crashes.city) now comes from the AI, in the same answer as the place (the prompts article_analyst and article_location have a new property city), and not from a geocoder. It is saved when a crash is added with the AI, by the import API (the caller may also send city) and by install/backfill_locations.php. A crash that is edited by hand keeps its town while its place stays the same; a changed place without a town from the AI has none. The page sends the town with the crash and forgets it when somebody places the pin.

@@ -348,31 +348,6 @@ SQL;
   }
 
   /**
-   * The town of a crash (crashes.city). It comes from the AI, with the other data of the crash, and is sent by the page.
-   * A crash that is edited by hand keeps its town as long as the place does not change. A new crash or a changed place
-   * without a town from the AI has none: a town of another place would be wrong.
-   * @throws Exception
-   */
-  private function crashCity(array $crash, bool $isNewCrash): ?string {
-    $city = trim((string)($crash['city'] ?? ''));
-    if ($city !== '') return mb_substr($city, 0, 100);
-
-    if ($isNewCrash) return null;
-
-    $old = $this->database->fetchAll('SELECT latitude, longitude, city FROM crashes WHERE id=:id', [':id' => $crash['id']])[0] ?? null;
-    if (! $old || $old['city'] === null) return null;
-
-    // The same place (both without a place, or the same coordinates)
-    $latitude = empty($crash['latitude'])? null : (float)$crash['latitude'];
-    $longitude = empty($crash['longitude'])? null : (float)$crash['longitude'];
-    $samePlace = ($latitude === null && $longitude === null && $old['latitude'] === null && $old['longitude'] === null)
-      || ($latitude !== null && $longitude !== null && $old['latitude'] !== null && $old['longitude'] !== null
-        && abs((float)$old['latitude'] - $latitude) < 0.000001 && abs((float)$old['longitude'] - $longitude) < 0.000001);
-
-    return $samePlace? $old['city'] : null;
-  }
-
-  /**
    * @throws Throwable
    */
   private function saveArticleCrash(): array {
@@ -399,8 +374,6 @@ SQL;
 
       // Only add the article to an existing crash: the data of the crash stays as it is
       $articleOnly = (! $isNewCrash) && ! empty($this->input['articleOnly']) && $article && empty($article['id']);
-
-      $city = $articleOnly? null : $this->crashCity($crash, $isNewCrash);
 
       $this->database->beginTransaction();
 
@@ -432,11 +405,10 @@ SQL;
     location            = POINT(:longitude2, :latitude2), 
     locationdescription = :locationdescription,
     locationaccuracy    = :locationaccuracy,
-    city                = :city,
     unilateral          = :unilateral,
     pet                 = :pet,
     trafficjam          = :trafficjam
-  WHERE id=:id
+  WHERE id=:id 
   $sqlANDOwnOnly
 SQL;
         $params = [
@@ -450,7 +422,6 @@ SQL;
           ':longitude2' => empty($crash['longitude'])? null : $crash['longitude'],
           ':locationdescription' => $crash['locationdescription'],
           ':locationaccuracy' => $locationAccuracy,
-          ':city' => $city,
           ':unilateral' => intval($crash['unilateral']),
           ':pet' => intval($crash['pet']),
           ':trafficjam' => intval($crash['trafficjam']),
@@ -464,8 +435,8 @@ SQL;
       } else {
         // New crash
         $sql = <<<SQL
-  INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, city, unilateral, pet, trafficjam)
-  VALUES (:userid, :awaitingmoderation, :title, :date, :countryId, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :city, :unilateral, :pet, :trafficjam);
+  INSERT INTO crashes (userid, awaitingmoderation, title, date, countryid, location, latitude, longitude, locationdescription, locationaccuracy, unilateral, pet, trafficjam)
+  VALUES (:userid, :awaitingmoderation, :title, :date, :countryId, POINT(:longitude2, :latitude2), :latitude, :longitude, :locationdescription, :locationaccuracy, :unilateral, :pet, :trafficjam);
 SQL;
 
         $params = [
@@ -480,7 +451,6 @@ SQL;
           ':longitude2' => $crash['longitude'],
           ':locationdescription' => $crash['locationdescription'],
           ':locationaccuracy' => $locationAccuracy,
-          ':city' => $city,
           ':unilateral' => intval($crash['unilateral']),
           ':pet' => intval($crash['pet']),
           ':trafficjam' => intval($crash['trafficjam']),

@@ -149,7 +149,6 @@ create table crashes
   locationaccuracy    int unsigned                           null comment 'estimated accuracy of the place in metres. NULL: unknown',
   origin              varchar(10) default 'user'             not null comment 'who entered it: user, api or ai',
   originname          varchar(50)                            null comment 'for api: the source, for example lexisnexis',
-  city                varchar(100)                           null comment 'town or city from the coordinates (HERE reverse geocoder). NULL: not looked up yet, empty: nothing found',
   constraint crashes_countries_id_fk
     foreign key (countryid) references countries (id)
       on update cascade on delete set null,

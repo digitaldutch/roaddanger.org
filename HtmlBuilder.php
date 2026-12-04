@@ -1380,7 +1380,7 @@ print(len(data['crashes']), 'crashes')</pre>
         <tr><td>date</td><td>Required. When the article was published, ISO 8601.</td></tr>
         <tr><td>sitename</td><td>Name of the news website or newspaper.</td></tr>
         <tr><td>url, urlimage</td><td>Link to the article and to its image. Can be empty if you have no link, but then we can only find duplicates on title.</td></tr>
-        <tr><td>crash</td><td>Optional. The data of the crash, if you have it: date, countryid, latitude, longitude, locationaccuracy (metres), locationdescription, city (the town),
+        <tr><td>crash</td><td>Optional. The data of the crash, if you have it: date, countryid, latitude, longitude, locationaccuracy (metres), locationdescription,
         unilateral, pet, trafficjam and persons (with transportationmode, health, child, underinfluence, hitrun, groupid). The names and numbers of the data specification above can be used.
         Without it the AI reads the article. That is limited per day for each token.</td></tr>
         <tr><td>crashid</td><td>Optional. Add the article to this crash, without any check.</td></tr>

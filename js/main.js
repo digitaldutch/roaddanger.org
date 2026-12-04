@@ -1611,7 +1611,6 @@ function showEditCrashForm(isNewCrash=false) {
 
   document.getElementById('editCrashDate').value = '';
   document.getElementById('locationDescription').innerText = '';
-  document.getElementById('locationDescription').dataset.city = '';
   document.getElementById('editCrashLatitude').value = '';
   document.getElementById('editCrashLongitude').value = '';
   document.getElementById('editCrashLocationAccuracy').value = '';
@@ -1722,8 +1721,6 @@ async function extractDataFromArticle(key) {
     setEditCrashHumans(editCrashPersons);
 
     document.getElementById('locationDescription').innerText = crash.location.description;
-    // The town of the AI is saved with the crash. It is not shown: it follows the pin as long as nobody moves it.
-    document.getElementById('locationDescription').dataset.city = crash.location.city ?? '';
 
     let latitude;
     let longitude;
@@ -1932,7 +1929,6 @@ function setArticleCrashFields(crashID){
   document.getElementById('editCrashLongitude').value = crash.longitude;
   document.getElementById('editCrashLocationAccuracy').value = crash.locationaccuracy ?? '';
   document.getElementById('locationDescription').innerText = crash.locationdescription;
-  document.getElementById('locationDescription').dataset.city = '';
   document.getElementById('editCrashCountry').value = crash.countryid;
 
   selectButton('editCrashUnilateral', crash.unilateral);
@@ -2697,7 +2693,6 @@ async function saveArticleCrash(){
     latitude: latitude,
     longitude: longitude,
     locationdescription: locationDescription,
-    city: document.getElementById('locationDescription').dataset.city || null,
     locationaccuracy: locationAccuracy,
     persons: editCrashPersons,
     unilateral: document.getElementById('editCrashUnilateral').classList.contains('buttonSelected'),
@@ -3375,8 +3370,7 @@ async function showMapEdit(latitude, longitude) {
     // A person placed the pin: assume that it is exact
     document.getElementById('editCrashLocationAccuracy').value = 25;
     // ... and the town of the AI may no longer fit
-    document.getElementById('locationDescription').dataset.city = '';
-  }
+    }
 
   function setCrashMarker(latitude, longitude){
     if (markerEdit) markerEdit.setLngLat([longitude, latitude]);
