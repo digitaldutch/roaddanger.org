@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v868:
+- AI prompt builder: the number of test articles is called Amount (was Count).
+
 4 december 2026 v867:
 - AI prompt builder: the number of test articles is called Count (was Number).
 

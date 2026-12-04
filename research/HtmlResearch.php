@@ -515,7 +515,7 @@ HTML;
               <option value="random">Random recent articles</option>
               <option value="id">One article by ID</option>
             </select>
-            <label id="aiTestCountLabel">Count <input type="number" id="aiTestCount" value="10" min="1" max="50" class="inputSmall" style="width: 50px;"></label>
+            <label id="aiTestCountLabel">Amount <input type="number" id="aiTestCount" value="10" min="1" max="50" class="inputSmall" style="width: 50px;"></label>
             <label id="aiTestIdLabel" style="display: none;">ID <input type="text" id="aiTestArticleId" class="inputSmall" style="width: 70px;"></label>
             <button class="pbBtn pbBtnAccent" id="aiRunButton" onclick="aiRunTest();">Run test</button>
             <button class="pbBtn" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
