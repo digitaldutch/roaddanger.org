@@ -884,7 +884,7 @@ function showAiModelInfo() {
   document.getElementById('aiModelInfoTitle').innerText = model.name;
   const costInput = (model.cost_input * 1e6).toFixed(2);
   const costOutput = (model.cost_output * 1e6).toFixed(2);
-  const row = (label, value) => `<tr><td style="padding: 2px 16px 2px 0; color: #666;">${label}</td><td>${escapeHtml(value)}</td></tr>`;
+  const row = (label, value) => `<tr><td class="pbDialogLabel">${label}</td><td>${escapeHtml(value)}</td></tr>`;
 
   document.getElementById('aiModelInfoBody').innerHTML =
     `<table>` +

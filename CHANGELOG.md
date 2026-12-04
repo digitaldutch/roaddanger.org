@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v880:
+- AI prompt builder: the windows (Add an AI model, About this model, Where should the website use this prompt) are dark dialogs that fit the page, not white. The icons in the buttons are bigger.
+
 4 december 2026 v879:
 - AI prompt builder: the buttons are solid like the buttons of the main window: yellow for the main action (Save, Run test), dark grey for the others and light pink for Delete. They are all 30px high.
 

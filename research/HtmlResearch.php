@@ -533,33 +533,41 @@ HTML;
   </div>
 </div>
 
-<div id="formAiModelInfo" class="popupOuter">
-  <div class="formFixed" onclick="event.stopPropagation();">
+<div id="formAiModelInfo" class="popupOuter pbOverlay" onclick="closePopupForm();">
+  <div class="pbDialog pbDialogNarrow" onclick="event.stopPropagation();">
 
-    <div id="aiModelInfoTitle" class="popupHeader"></div>
-    <div class="popupCloseCross" onclick="closePopupForm();"></div>
+    <div class="pbDialogHeader">
+      <div id="aiModelInfoTitle" class="pbDialogTitle"></div>
+      <div class="popupCloseCross" onclick="closePopupForm();"></div>
+    </div>
 
-    <div id="aiModelInfoBody"></div>
+    <div id="aiModelInfoBody" class="pbModelList"></div>
 
-    <div class="popupFooter">
-      <button class="button buttonGray" style="margin-left: 0;" onclick="closePopupForm();">Close</button>
+    <div class="pbDialogFooter">
+      <span></span>
+      <button class="pbBtn" onclick="closePopupForm();">Close</button>
     </div>
 
   </div>
 </div>
 
-<div id="formUseOnLive" class="popupOuter">
-  <div class="formFixed" onclick="event.stopPropagation();">
+<div id="formUseOnLive" class="popupOuter pbOverlay" onclick="closePopupForm();">
+  <div class="pbDialog pbDialogNarrow" onclick="event.stopPropagation();">
 
-    <div class="popupHeader">Where should the website use this prompt?</div>
-    <div class="popupCloseCross" onclick="closePopupForm();"></div>
+    <div class="pbDialogHeader">
+      <div class="pbDialogTitle">Where should the website use this prompt?</div>
+      <div class="popupCloseCross" onclick="closePopupForm();"></div>
+    </div>
 
-    <div id="useOnLivePlaces" class="flexColumn"></div>
-    <div id="useOnLiveInfo" class="infoBlock" style="display: none; margin: 8px 0;"></div>
+    <div id="useOnLivePlaces" class="pbModelList"></div>
+    <div id="useOnLiveInfo" class="infoBlock" style="display: none; margin: 10px 0 0 0;"></div>
 
-    <div class="popupFooter">
-      <button class="button" style="margin-left: 0;" onclick="aiUseOnLive();">Use on live website</button>
-      <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
+    <div class="pbDialogFooter">
+      <span></span>
+      <span class="pbButtons">
+        <button class="pbBtn" onclick="closePopupForm();">Cancel</button>
+        <button class="pbBtn pbBtnPrimary" onclick="aiUseOnLive();">Use on live website</button>
+      </span>
     </div>
 
   </div>
