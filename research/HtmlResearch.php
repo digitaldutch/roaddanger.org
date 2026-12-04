@@ -444,9 +444,9 @@ HTML;
           <div class="pbPanelHeader">
             <input type="text" id="aiTitle" class="pbTitleInput" maxlength="80" placeholder="Name of this prompt">
             <span class="pbButtons">
-              <button class="button buttonGray buttonLine" onclick="aiSavePrompt();">Save</button>
-              <button class="button buttonGray buttonLine" onclick="aiSaveCopyPrompt();">Save copy</button>
-              <button class="button buttonRed buttonLine" onclick="deleteAiPrompt();">Delete</button>
+              <button class="pbBtn pbBtnPrimary" onclick="aiSavePrompt();">Save</button>
+              <button class="pbBtn" onclick="aiSaveCopyPrompt();">Save copy</button>
+              <button class="pbBtn pbBtnDanger" onclick="deleteAiPrompt();">Delete</button>
             </span>
           </div>
           <div id="promptInfo" class="smallFont">New prompt</div>
@@ -457,9 +457,9 @@ HTML;
             <details class="pbMenu">
               <summary>Models</summary>
               <div class="pbMenuBody">
-                <button class="button buttonGray buttonLine" onclick="showAddAiModelForm();">Add a model</button>
-                <button class="button buttonGray buttonLine" onclick="removeAiModel();">Remove this model</button>
-                <button class="button buttonGray buttonLine" onclick="updateAiModelsInfo();">Update all models</button>
+                <button class="pbBtn" onclick="showAddAiModelForm();">Add a model</button>
+                <button class="pbBtn" onclick="removeAiModel();">Remove this model</button>
+                <button class="pbBtn" onclick="updateAiModelsInfo();">Update all models</button>
               </div>
             </details>
           </div>
@@ -513,8 +513,8 @@ HTML;
             </select>
             <label id="aiTestCountLabel">Number <input type="number" id="aiTestCount" value="10" min="1" max="50" class="inputSmall" style="width: 50px;"></label>
             <label id="aiTestIdLabel" style="display: none;">ID <input type="text" id="aiTestArticleId" class="inputSmall" style="width: 70px;"></label>
-            <button class="button buttonImportant buttonLine" id="aiRunButton" onclick="aiRunTest();">Run test</button>
-            <button class="button buttonGray buttonLine" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
+            <button class="pbBtn pbBtnAccent" id="aiRunButton" onclick="aiRunTest();">Run test</button>
+            <button class="pbBtn" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
           </div>
           <div id="aiTestResults" class="pbResults">
             <div class="smallFont pbEmpty">Pick the articles to test the prompt on and click Run test.</div>

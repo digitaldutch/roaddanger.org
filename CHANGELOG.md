@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v858:
+- AI prompt builder: new buttons. Save is white, Save copy and the others have an outline, Delete is red and Run test is yellow.
+
 4 december 2026 v857:
 - AI prompt builder: the Models menu closes when you click somewhere else, click one of its buttons or press Escape.
 

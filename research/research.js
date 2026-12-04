@@ -2041,7 +2041,7 @@ function renderAiLiveBox() {
 
   box.innerHTML = `<div class="pbLiveTitle">Live website</div>` +
     `<div class="smallFont">The website does not use this prompt. It is only used in tests.</div>` +
-    `<button class="button buttonGray buttonLine" onclick="showUseOnLiveForm();">Use on live website...</button>`;
+    `<button class="pbBtn" onclick="showUseOnLiveForm();">Use on live website...</button>`;
 }
 
 function showUseOnLiveForm() {

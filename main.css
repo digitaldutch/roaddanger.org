@@ -2535,12 +2535,19 @@ table.tableDragging td div {
 .pbStatus { margin: 6px 0; padding: 5px 10px; border-radius: 6px; font-size: 12px; background: rgba(255, 255, 255, 0.08); color: #d9ccc7; }
 .pbStatusLive { background: #1f3a22; color: #bfe6bf; }
 .pbButtons { display: flex; gap: 4px; }
-.pbButtons .button, .pbRow .button { min-width: 50px; margin-left: 0; padding: 3px 8px; }
+.pbBtn { font: inherit; font-size: 13px; line-height: 1.2; padding: 5px 14px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; cursor: pointer; }
+.pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
+.pbBtnPrimary { background: #fff; color: #1c1210; border-color: #fff; }
+.pbBtnPrimary:hover { background: #ffe08a; border-color: #ffe08a; }
+.pbBtnAccent { background: #f2b705; color: #2a1c18; border-color: #f2b705; }
+.pbBtnAccent:hover { background: #ffd23f; border-color: #ffd23f; }
+.pbBtnDanger { color: #ff9a92; border-color: rgba(255, 138, 128, 0.5); }
+.pbBtnDanger:hover { background: rgba(255, 138, 128, 0.18); border-color: #ff9a92; }
 .pbMenu { position: relative; font-size: 12px; }
-.pbMenu summary { cursor: pointer; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; list-style: none; }
+.pbMenu summary { cursor: pointer; padding: 5px 14px; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; list-style: none; }
 .pbMenu[open] summary { background: rgba(255, 255, 255, 0.15); }
 .pbMenuBody { position: absolute; right: 0; top: 28px; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #2a1c18; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; white-space: nowrap; }
-.pbMenuBody .button { margin: 0; }
+.pbMenuBody .pbBtn { text-align: left; }
 .pbTabs { display: flex; gap: 2px; margin: 10px 0 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
 .pbTab { background: transparent; color: #cdbdb7; border: 0; border-bottom: 2px solid transparent; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
 .pbTab:hover { color: #fff; }
@@ -2584,7 +2591,7 @@ table.tableDragging td div {
 #aiFormatStatus.error { color: #ffb4ab; }
 
 .pbLive { margin: 8px 0; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; }
-.pbLive .button { margin: 6px 0 0 0; }
+.pbLive .pbBtn { margin: 6px 0 0 0; }
 .pbLiveTitle { font-size: 13px; margin-bottom: 2px; }
 .pbPlace { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 3px 0; border: 1px solid #ccc; border-radius: 5px; cursor: pointer; }
 .pbPlace:hover { background: #f0f0f0; }
