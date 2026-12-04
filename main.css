@@ -1,5 +1,6 @@
 :root {
   --popup-bgcolor: #1b1b1b;
+  --popup-bgimage: radial-gradient(farthest-corner at 0 0, #f23825 0%, #1b1b1b 70%);
   --popup-color: #f0f0f0;
   --popup-border: rgba(255, 255, 255, 0.16);
   --popup-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
@@ -1162,6 +1163,7 @@ h3, .pageSubTitleFont {
   border-radius: 12px;
   box-shadow: var(--popup-shadow);
   background-color: var(--popup-bgcolor);
+  background-image: var(--popup-bgimage);
   color: var(--popup-color);
   box-sizing: border-box;
 }
@@ -1243,6 +1245,7 @@ h3, .pageSubTitleFont {
   border: 1px solid var(--popup-border);
   border-radius: 12px;
   background-color: var(--popup-bgcolor);
+  background-image: var(--popup-bgimage);
   color: var(--popup-color);
   opacity: 1;
 }

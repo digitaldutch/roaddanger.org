@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v892:
+- Popups: the red gradient of the pages in the corner, fading to dark grey. It is the variable --popup-bgimage in main.css.
+
 4 december 2026 v891:
 - Popups: the background is neutral dark grey (#1b1b1b) instead of brown. The text and the faint text are neutral too.
 
