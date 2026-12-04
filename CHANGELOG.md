@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v889:
+- AI prompt builder, window Add an AI model: a back arrow at the top left (like the crash window) instead of the cross. Click the arrow or the title, or press Escape, to go back.
+
 4 december 2026 v888:
 - AI prompt builder, window Add an AI model: it is full screen, without margin, border and rounded corners, and has the red gradient of the pages. Three columns from 1600px wide.
 

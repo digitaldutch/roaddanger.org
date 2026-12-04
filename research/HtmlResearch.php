@@ -576,9 +576,9 @@ HTML;
 <div id="formAddAiModel" class="popupOuter pbOverlay" onclick="closePopupForm();">
   <div class="pbDialog pbDialogWide" onclick="event.stopPropagation();" onkeydown="aiAddModelKey(event);">
 
-    <div class="pbDialogHeader">
+    <div class="pbDialogHeader pbBackHeader" onclick="closePopupForm();" title="Back (Escape)">
+      <div class="buttonBack"></div>
       <div class="pbDialogTitle">Add an AI model</div>
-      <div class="popupCloseCross" onclick="closePopupForm();"></div>
     </div>
 
     <div class="pbAddTools">
