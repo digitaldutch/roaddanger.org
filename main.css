@@ -2555,13 +2555,14 @@ table.tableDragging td div {
 .pbTextareaTall { height: 380px; }
 .pbDetails { margin: 8px 0; }
 .pbDetails summary { cursor: pointer; }
-.pbList { display: flex; flex-direction: column; gap: 2px; max-height: 80vh; overflow: auto; }
-.pbGroup { font-size: 11px; color: #b9aaa4; margin: 10px 0 3px; }
-.pbListItem { padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; overflow-wrap: anywhere; }
-.pbListItem:hover { background: rgba(255, 255, 255, 0.12); }
-.pbListItem.selected { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); }
-.pbListTitle { font-size: 14px; display: flex; align-items: center; }
-.pbListMeta { font-size: 11px; opacity: 0.7; margin-top: 1px; }
+.pbList { display: flex; flex-direction: column; gap: 8px; max-height: 80vh; overflow: auto; padding: 2px; }
+.pbGroup { font-size: 11px; color: #b9aaa4; margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.pbListItem { padding: 8px 10px; border-radius: 6px; cursor: pointer; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); border-left: 4px solid rgba(255, 255, 255, 0.3); overflow-wrap: anywhere; }
+.pbListItem.live { border-left-color: #6fcf6f; }
+.pbListItem:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); }
+.pbListItem.selected { background: rgba(255, 255, 255, 0.24); border-color: #f2b705; border-left-color: #f2b705; }
+.pbListTitle { font-size: 14px; line-height: 1.25; }
+.pbListMeta { font-size: 11px; opacity: 0.7; margin-top: 3px; }
 .pbBadge { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10px; background: #cfe9c9; color: #123a0f; margin-left: 4px; }
 .pbResults { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .pbCard { background: #f3f3f1; color: #111; border-radius: 6px; padding: 8px 10px; }

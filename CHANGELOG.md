@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v856:
+- AI prompt builder: the prompts in the list are cards with a border. A green stripe on the left marks the prompts that the website uses.
+
 4 december 2026 v855:
 - AI prompt builder: new layout. The list shows the prompts that the website uses first (with the name of their place), then the other prompts, with a search box. The editor has tabs (Prompt, Output format, Live use), a status bar that says if the prompt is live, and the model buttons are behind Models. The test is under the editor.
 - A prompt now has a name (ai_prompts.title). Without a name it shows the name of its place on the website, or Untitled. Save copy adds (copy).

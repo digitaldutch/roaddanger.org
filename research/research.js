@@ -853,9 +853,9 @@ function renderAiPromptList() {
   function itemHtml(prompt) {
     const model = aiModels.find(m => m.id === prompt.model_id);
     const selected = Number(prompt.id) === selectedId? ' selected' : '';
-    const dot = prompt.function? '<span class="pbDot pbDotLive" title="The website uses this prompt"></span>' : '';
-    return `<div class="pbListItem${selected}" onclick="loadAiPrompt(${Number(prompt.id)});">` +
-      `<div class="pbListTitle">${dot}${escapeHtml(aiPromptName(prompt))}</div>` +
+    const liveClass = prompt.function? ' live' : '';
+    return `<div class="pbListItem${liveClass}${selected}" onclick="loadAiPrompt(${Number(prompt.id)});">` +
+      `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
       `<div class="pbListMeta">#${Number(prompt.id)} · ${escapeHtml(model? model.name : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
   }
