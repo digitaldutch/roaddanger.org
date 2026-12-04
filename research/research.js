@@ -848,7 +848,7 @@ function renderAiPromptList() {
     const liveClass = prompt.function? ' live' : '';
     return `<div class="pbListItem${liveClass}${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
       `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
-      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${escapeHtml(model? model.name : prompt.model_id)}` +
+      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${escapeHtml(model? model.name.replace(/^[^:]+:\s*/, '') : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
   }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v884:
+- AI prompt builder: the prompt list shows the model name without the name of the company (Gemini 3.5 Flash Lite, not Google: Gemini 3.5 Flash Lite).
+
 4 december 2026 v883:
 - AI prompt builder: the lists in the windows Add an AI model and Where should the website use this prompt have the same look as the prompt list: transparent dark blocks, yellow for the choice.
 
