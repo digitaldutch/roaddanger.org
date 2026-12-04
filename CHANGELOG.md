@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v847:
+- Statistics - General: the page scrolls at the edge of the window, not in a box in the middle.
+
 4 december 2026 v846:
 - Statistics - General: top 10 countries, cities and media (articles), with the same filters.
   - There is no city column: the city is taken from the place description ("street, city, country"). Only crashes with such a description are counted (about 30%), the page says how many.

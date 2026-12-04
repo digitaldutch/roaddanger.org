@@ -2671,3 +2671,4 @@ table.tableDragging td div {
 @media (max-width: 600px) {
   .statsBarLabel.statsBarLabelText { width: 110px; }
 }
+.statsPage { padding: 0 5px 20px 5px; margin-top: 5px; }

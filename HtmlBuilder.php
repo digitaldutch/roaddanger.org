@@ -760,12 +760,12 @@ HTML;
     return <<<HTML
 $htmlFilters
 <div id="pageMain">
-  <div class="pageInner pageInnerScroll">
+  <div class="pageInner pageInnerWide">
     <div class="pageSubTitle">{$texts['Statistics']} - {$texts['General']}</div>
-    
+
     $htmlFilterStatusBar
-    
-    <div class="panelTableOverflow">
+
+    <div class="statsPage">
       <div id="statsCards" class="statsCards"></div>
 
       <div class="statsSection">
