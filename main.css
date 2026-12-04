@@ -2570,12 +2570,13 @@ a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #f
 .pbTextareaTall { height: 380px; }
 .pbList { display: flex; flex-direction: column; gap: 8px; max-height: 80vh; overflow: auto; padding: 2px; }
 .pbGroup { font-size: 11px; color: #b9aaa4; margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
-.pbListItem { padding: 8px 10px; border-radius: 6px; cursor: pointer; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); border-left: 4px solid rgba(255, 255, 255, 0.3); overflow-wrap: anywhere; }
-.pbListItem.live { border-left-color: #6fcf6f; }
-.pbListItem:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); }
-.pbListItem.selected { background: rgba(255, 255, 255, 0.24); border-color: #f2b705; border-left-color: #f2b705; }
+.pbListItem { padding: 9px 12px; border-radius: 3px; cursor: pointer; background: #111; color: #fff; overflow-wrap: anywhere; transition: background-color .15s; }
+.pbListItem:hover { background: #2b2b2b; }
+.pbListItem.selected, .pbListItem.selected:hover { background: #f2b705; color: #1c1210; }
+.pbListItem.selected .pbListMeta { color: rgba(28, 18, 16, 0.75); }
 .pbListTitle { font-size: 14px; line-height: 1.25; }
-.pbListMeta { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+.pbListMeta { font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 3px; }
+.pbLiveTag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: bold; letter-spacing: 0.06em; background: #d92e1f; color: #fff; }
 .pbBadge { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10px; background: #cfe9c9; color: #123a0f; margin-left: 4px; }
 .pbResults { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .pbCard { background: #f3f3f1; color: #111; border-radius: 6px; padding: 8px 10px; }

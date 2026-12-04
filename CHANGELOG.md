@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v881:
+- AI prompt builder: the prompt list has a new look. Black blocks, the chosen prompt is yellow, and the prompts that the website uses have a small red LIVE label.
+
 4 december 2026 v880:
 - AI prompt builder: the windows (Add an AI model, About this model, Where should the website use this prompt) are dark dialogs that fit the page, not white. The icons in the buttons are bigger.
 
