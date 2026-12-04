@@ -2535,7 +2535,7 @@ table.tableDragging td div {
 .pbStatus { margin: 6px 0; padding: 5px 10px; border-radius: 6px; font-size: 12px; background: rgba(255, 255, 255, 0.08); color: #d9ccc7; }
 .pbStatusLive { background: #1f3a22; color: #bfe6bf; }
 .pbButtons { display: flex; gap: 4px; }
-.pbBtn { font: inherit; font-size: 13px; line-height: 1.2; padding: 5px 14px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; cursor: pointer; }
+.pbBtn { font: inherit; font-size: 13px; line-height: 1.2; padding: 5px 14px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; cursor: pointer; }
 .pbRow.pbSearchRow { flex-wrap: nowrap; align-items: stretch; margin-top: 0; }
 .pbRow.pbSearchRow .inputForm { min-width: 0; margin: 0; }
 .pbSearchRow .pbBtn { padding: 0 14px; }
@@ -2543,6 +2543,7 @@ table.tableDragging td div {
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
 .pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
 .pbToolbarActions { display: flex; align-items: center; gap: 6px; }
+.pbPage .buttonTiny { border-radius: 3px; }
 .pbBtnIcon { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 28px; height: 24px; }
 .pbBtnSmall { padding: 3px 10px; font-size: 12px; }
 a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #fff; }
