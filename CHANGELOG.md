@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v857:
+- AI prompt builder: the Models menu closes when you click somewhere else, click one of its buttons or press Escape.
+
 4 december 2026 v856:
 - AI prompt builder: the prompts in the list are cards with a border. A green stripe on the left marks the prompts that the website uses.
 
