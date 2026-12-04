@@ -1,5 +1,11 @@
 # Changelog
 
+4 december 2026 v853:
+- Statistics - General: the top 10 cities is removed.
+- The town of a crash (crashes.city) now comes from the AI, in the same answer as the place (the prompts article_analyst and article_location have a new property city), and not from a geocoder. It is saved when a crash is added with the AI, by the import API (the caller may also send city) and by install/backfill_locations.php. A crash that is edited by hand keeps its town while its place stays the same; a changed place without a town from the AI has none. The page sends the town with the crash and forgets it when somebody places the pin.
+  - install/update_ai_prompt_city.sql adds the property to the two prompts and makes ai_prompts.response_format a text column (the format of article_analyst was 4,907 of 5,000 characters). On existing websites run it once, together with install/add_column_crashes_city.sql, before uploading this version.
+  - lookupCity() is removed. pdokReverseCity() and hereReverseCity() stay for install/backfill_cities.php, which is not used for now.
+
 4 december 2026 v852:
 - The town of a crash (crashes.city): PDOK adds the province behind a name that exists more than once ("Beers NB", "Bergen (NH)"). That is removed, so the town is "Beers" and "Bergen". It is 15 of the 2,400 places of the Netherlands.
 

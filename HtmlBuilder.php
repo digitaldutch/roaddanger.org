@@ -752,7 +752,7 @@ HTML;
 
   public static function pageStatsGeneral(): string {
     $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'Stats_month', 'Transportation_modes',
-      'Stats_top_countries', 'Stats_top_cities', 'Stats_top_media']);
+      'Stats_top_countries', 'Stats_top_media']);
 
     $htmlFilterStatusBar = self::getHtmlFilterStatusBar();
     $htmlFilters = HtmlBuilder::getFilterSidebar();
@@ -787,10 +787,6 @@ $htmlFilters
       <div class="statsSection" id="statsTopCountriesSection">
         <div class="statsSectionHeader"><h2>{$texts['Stats_top_countries']}</h2></div>
         <div id="statsTopCountries"></div>
-      </div>
-      <div class="statsSection" id="statsTopCitiesSection">
-        <div class="statsSectionHeader"><h2>{$texts['Stats_top_cities']}</h2></div>
-        <div id="statsTopCities"></div>
       </div>
       <div class="statsSection" id="statsTopMediaSection">
         <div class="statsSectionHeader"><h2>{$texts['Stats_top_media']}</h2></div>
@@ -1384,7 +1380,7 @@ print(len(data['crashes']), 'crashes')</pre>
         <tr><td>date</td><td>Required. When the article was published, ISO 8601.</td></tr>
         <tr><td>sitename</td><td>Name of the news website or newspaper.</td></tr>
         <tr><td>url, urlimage</td><td>Link to the article and to its image. Can be empty if you have no link, but then we can only find duplicates on title.</td></tr>
-        <tr><td>crash</td><td>Optional. The data of the crash, if you have it: date, countryid, latitude, longitude, locationaccuracy (metres), locationdescription,
+        <tr><td>crash</td><td>Optional. The data of the crash, if you have it: date, countryid, latitude, longitude, locationaccuracy (metres), locationdescription, city (the town),
         unilateral, pet, trafficjam and persons (with transportationmode, health, child, underinfluence, hitrun, groupid). The names and numbers of the data specification above can be used.
         Without it the AI reads the article. That is limited per day for each token.</td></tr>
         <tr><td>crashid</td><td>Optional. Add the article to this crash, without any check.</td></tr>

@@ -849,23 +849,6 @@ function hereAccuracyMeters(array $item): int {
 }
 
 /**
- * The town of a coordinate, for crashes.city. In the Netherlands PDOK is asked first (free, no key); when PDOK finds no
- * place, and in all other countries, HERE. Returns the name, an empty text when no town is found, or false when a
- * request fails (or there is no HERE key). A failed PDOK request is not repeated at HERE: an outage of PDOK must not
- * use up the HERE requests.
- * The website keeps $attempts at 1 and the timeout short: saving a crash must not wait long, and a crash without a
- * town can be filled later with install/backfill_cities.php.
- */
-function lookupCity(float $latitude, float $longitude, ?string $countryCode, int $attempts = 1, int $timeout = 5): string | false {
-  if ($countryCode === 'NL') {
-    $city = pdokReverseCity($latitude, $longitude, $attempts, $timeout);
-    if ($city !== '') return $city;
-  }
-
-  return hereReverseCity($latitude, $longitude, $attempts, $timeout);
-}
-
-/**
  * The place (woonplaats) of a coordinate in the Netherlands from PDOK, an empty text when PDOK finds none, or false
  * when the request fails.
  */

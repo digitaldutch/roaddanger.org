@@ -602,13 +602,13 @@ function showStatsTransportation() {
 }
 
 // A top list as horizontal bars in SVG. A list with one row says nothing: the section is hidden then.
-function showStatsTopList(containerId, rows, unitText, note = '') {
+function showStatsTopList(containerId, rows, unitText) {
   const container = document.getElementById(containerId);
   container.parentElement.style.display = rows.length > 1? '' : 'none';
   if (rows.length <= 1) return;
 
   const maxCount = Math.max(...rows.map(row => row.count));
-  let html = note? `<div class="statsNote">${escapeHtml(note)}</div>` : '';
+  let html = '';
   for (const row of rows) {
     const width = row.count / maxCount * 100;
     const tip = `${row.label}: ${row.count.toLocaleString()} ${unitText}`;
@@ -666,8 +666,6 @@ async function loadStatistics() {
     showStatsTimeline();
     showStatsTransportation();
     showStatsTopList('statsTopCountries', dbStats.topCountries.map(row => ({label: row.name ?? row.id, count: Number(row.count)})), translate('Crashes'));
-    showStatsTopList('statsTopCities', dbStats.topCities.map(row => ({label: `${row.name} (${row.countryid ?? '?'})`, count: Number(row.count)})), translate('Crashes'),
-      translate('stats_cities_note').replace('{n}', Number(dbStats.citiesBasedOn).toLocaleString()));
     showStatsTopList('statsTopMedia', dbStats.topMedia.map(row => ({label: row.name, count: Number(row.count)})), translate('Articles'));
   }
 
@@ -1613,6 +1611,7 @@ function showEditCrashForm(isNewCrash=false) {
 
   document.getElementById('editCrashDate').value = '';
   document.getElementById('locationDescription').innerText = '';
+  document.getElementById('locationDescription').dataset.city = '';
   document.getElementById('editCrashLatitude').value = '';
   document.getElementById('editCrashLongitude').value = '';
   document.getElementById('editCrashLocationAccuracy').value = '';
@@ -1723,6 +1722,8 @@ async function extractDataFromArticle(key) {
     setEditCrashHumans(editCrashPersons);
 
     document.getElementById('locationDescription').innerText = crash.location.description;
+    // The town of the AI is saved with the crash. It is not shown: it follows the pin as long as nobody moves it.
+    document.getElementById('locationDescription').dataset.city = crash.location.city ?? '';
 
     let latitude;
     let longitude;
@@ -1931,6 +1932,7 @@ function setArticleCrashFields(crashID){
   document.getElementById('editCrashLongitude').value = crash.longitude;
   document.getElementById('editCrashLocationAccuracy').value = crash.locationaccuracy ?? '';
   document.getElementById('locationDescription').innerText = crash.locationdescription;
+  document.getElementById('locationDescription').dataset.city = '';
   document.getElementById('editCrashCountry').value = crash.countryid;
 
   selectButton('editCrashUnilateral', crash.unilateral);
@@ -2695,6 +2697,7 @@ async function saveArticleCrash(){
     latitude: latitude,
     longitude: longitude,
     locationdescription: locationDescription,
+    city: document.getElementById('locationDescription').dataset.city || null,
     locationaccuracy: locationAccuracy,
     persons: editCrashPersons,
     unilateral: document.getElementById('editCrashUnilateral').classList.contains('buttonSelected'),
@@ -3371,6 +3374,8 @@ async function showMapEdit(latitude, longitude) {
     document.getElementById('editCrashLongitude').value = lngLat.lng.toFixed(6);
     // A person placed the pin: assume that it is exact
     document.getElementById('editCrashLocationAccuracy').value = 25;
+    // ... and the town of the AI may no longer fit
+    document.getElementById('locationDescription').dataset.city = '';
   }
 
   function setCrashMarker(latitude, longitude){

@@ -179,7 +179,7 @@ create table ai_prompts
   model_id        varchar(50)   null,
   user_prompt     varchar(5000) null,
   system_prompt   varchar(5000) null comment 'Openrouter.ai style system instructions',
-  response_format varchar(5000) null,
+  response_format text          null,
   article_id      int           null,
   constraint web_function
     unique (`function`),

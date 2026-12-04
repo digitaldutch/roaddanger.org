@@ -2667,7 +2667,6 @@ table.tableDragging td div {
 .statsToggleButton:hover { background: rgba(255, 255, 255, 0.3); }
 .statsToggleSelected, .statsToggleSelected:hover { background: #ffc20e; color: #000; }
 .statsBarLabelText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-.statsNote { font-size: 13px; opacity: 0.8; margin: 4px 0; }
 @media (max-width: 600px) {
   .statsBarLabel.statsBarLabelText { width: 110px; }
 }

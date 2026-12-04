@@ -31,6 +31,7 @@
 
 const PROMPT_FUNCTION = 'article_location';
 const MAX_TEXT_LENGTH = 7000; // Characters of the article that the AI gets
+const CITY_DESCRIPTION = 'The town or village where the crash happened: the place that the street or road belongs to, not a district, a region or the country. Use the spelling of local road signs and maps (for example Den Haag, Wien, Praha). Only the name, no other words. An empty text if the article gives no place.';
 const MIN_TEXT_LENGTH = 300;  // A crash needs an article with at least this many characters
 
 if (PHP_SAPI !== 'cli') exit("This script can only be run from the command line.\n");
@@ -211,6 +212,7 @@ function processCrash(PDO $pdo, OpenRouterAIClient $client, array $prompt, array
   $row['aiText'] = (string)($location->geocoder_prompt ?? '');
   $row['description'] = (string)($location->description ?? '');
   $row['countryCode'] = (string)($location->country_code ?? '');
+  $row['city'] = trim((string)($location->city ?? ''));
 
   $pin = geocodeAiLocation($location);
   if ($pin) {
@@ -237,15 +239,15 @@ function processCrash(PDO $pdo, OpenRouterAIClient $client, array $prompt, array
   return $row + ['status' => 'no_pin', 'reason' => 'no coordinates found'];
 }
 
-/**
- * Adds the place to the crash, and logs the crash. A place that was added since is not overwritten.
- */
 /** Whether crashes.city exists (install/add_column_crashes_city.sql). The script also works before it is added. */
 function hasCityColumn(PDO $pdo): bool {
   static $exists = null;
   return $exists ??= $pdo->query("SHOW COLUMNS FROM crashes LIKE 'city'")->fetch() !== false;
 }
 
+/**
+ * Adds the place to the crash, and logs the crash. A place that was added since is not overwritten.
+ */
 function saveRow(PDO $pdo, array $row, bool $hasAccuracyColumn): void {
   $applied = false;
   $countrySet = null;
@@ -272,11 +274,9 @@ function saveRow(PDO $pdo, array $row, bool $hasAccuracyColumn): void {
     }
     $pdo->commit();
 
-    // The town of the new place, for the statistics (crashes.city), when that column exists. A failed request leaves it empty:
-    // install/backfill_cities.php fills it later.
-    if ($applied && hasCityColumn($pdo)) {
-      $city = lookupCity((float)$pin['latitude'], (float)$pin['longitude'], $row['countryId'] ?: $countrySet, 3, 20);
-      if ($city !== false) $pdo->prepare('UPDATE crashes SET city = :city WHERE id = :id AND city IS NULL')->execute([':city' => $city, ':id' => $row['crashId']]);
+    // The town of the AI, for the statistics (crashes.city), when that column exists and the AI gave one
+    if ($applied && ($row['city'] ?? '') !== '' && hasCityColumn($pdo)) {
+      $pdo->prepare('UPDATE crashes SET city = :city WHERE id = :id AND city IS NULL')->execute([':city' => mb_substr($row['city'], 0, 100), ':id' => $row['crashId']]);
     }
   }
 
@@ -345,8 +345,9 @@ function createPrompt(PDO $pdo): void {
                 'required' => ['latitude', 'longitude'],
                 'additionalProperties' => false,
               ],
+              'city' => ['type' => 'string', 'description' => CITY_DESCRIPTION],
             ],
-            'required' => ['description', 'geocoder_prompt', 'country_code', 'coordinates'],
+            'required' => ['description', 'geocoder_prompt', 'country_code', 'coordinates', 'city'],
             'additionalProperties' => false,
           ],
         ],

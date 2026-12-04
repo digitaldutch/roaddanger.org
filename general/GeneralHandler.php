@@ -348,26 +348,28 @@ SQL;
   }
 
   /**
-   * The town of the place of a crash (crashes.city): null without a place or when it could not be found. A crash
-   * that is edited without a new place keeps its town, without a new request.
+   * The town of a crash (crashes.city). It comes from the AI, with the other data of the crash, and is sent by the page.
+   * A crash that is edited by hand keeps its town as long as the place does not change. A new crash or a changed place
+   * without a town from the AI has none: a town of another place would be wrong.
    * @throws Exception
    */
-  private function findCrashCity(array $crash, bool $isNewCrash): ?string {
-    if (empty($crash['latitude']) || empty($crash['longitude'])) return null;
+  private function crashCity(array $crash, bool $isNewCrash): ?string {
+    $city = trim((string)($crash['city'] ?? ''));
+    if ($city !== '') return mb_substr($city, 0, 100);
 
-    $latitude = (float)$crash['latitude'];
-    $longitude = (float)$crash['longitude'];
+    if ($isNewCrash) return null;
 
-    if (! $isNewCrash) {
-      $old = $this->database->fetchAll('SELECT latitude, longitude, city FROM crashes WHERE id=:id', [':id' => $crash['id']])[0] ?? null;
-      if ($old && $old['city'] !== null && abs((float)$old['latitude'] - $latitude) < 0.000001 && abs((float)$old['longitude'] - $longitude) < 0.000001) {
-        return $old['city'];
-      }
-    }
+    $old = $this->database->fetchAll('SELECT latitude, longitude, city FROM crashes WHERE id=:id', [':id' => $crash['id']])[0] ?? null;
+    if (! $old || $old['city'] === null) return null;
 
-    $city = lookupCity($latitude, $longitude, $crash['countryid'] ?? null);
+    // The same place (both without a place, or the same coordinates)
+    $latitude = empty($crash['latitude'])? null : (float)$crash['latitude'];
+    $longitude = empty($crash['longitude'])? null : (float)$crash['longitude'];
+    $samePlace = ($latitude === null && $longitude === null && $old['latitude'] === null && $old['longitude'] === null)
+      || ($latitude !== null && $longitude !== null && $old['latitude'] !== null && $old['longitude'] !== null
+        && abs((float)$old['latitude'] - $latitude) < 0.000001 && abs((float)$old['longitude'] - $longitude) < 0.000001);
 
-    return $city === false? null : $city;
+    return $samePlace? $old['city'] : null;
   }
 
   /**
@@ -398,8 +400,7 @@ SQL;
       // Only add the article to an existing crash: the data of the crash stays as it is
       $articleOnly = (! $isNewCrash) && ! empty($this->input['articleOnly']) && $article && empty($article['id']);
 
-      // The town of the place, for the statistics. Found before the transaction: it is a request to another server.
-      $city = $articleOnly? null : $this->findCrashCity($crash, $isNewCrash);
+      $city = $articleOnly? null : $this->crashCity($crash, $isNewCrash);
 
       $this->database->beginTransaction();
 
@@ -1494,20 +1495,6 @@ ORDER BY count DESC
 LIMIT 10
 SQL;
     $stats['topCountries'] = $this->database->fetchAll($sql, $params);
-
-    // The city comes from the coordinates (install/backfill_cities.php). Crashes without one are not counted.
-    $SQLWhereCity = $SQLWhere;
-    addSQLWhere($SQLWhereCity, "c.city IS NOT NULL AND c.city <> ''");
-    $sql = <<<SQL
-SELECT c.city AS name, c.countryid AS countryid, COUNT(*) AS count
-FROM crashes c $SQLWhereCity
-GROUP BY c.city, c.countryid
-ORDER BY count DESC
-LIMIT 10
-SQL;
-    $stats['topCities'] = $this->database->fetchAll($sql, $params);
-    $sql = "SELECT COUNT(*) FROM crashes c $SQLWhereCity";
-    $stats['citiesBasedOn'] = $this->database->fetchSingleValue($sql, $params);
 
     $SQLWhereMedia = $SQLWhere;
     addSQLWhere($SQLWhereMedia, "a.sitename <> ''");

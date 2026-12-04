@@ -277,6 +277,7 @@ class ImportService {
       'longitude' => $longitude,
       'locationaccuracy' => $accuracy,
       'locationdescription' => $response->location->description ?? null,
+      'city' => $response->location->city ?? null,
       'unilateral' => $response->single_party_incident ?? false,
       'pet' => $response->animals_mentioned ?? false,
       'trafficjam' => $response->traffic_congestion ?? false,
@@ -323,6 +324,7 @@ class ImportService {
       'longitude' => $longitude,
       'locationaccuracy' => $accuracy,
       'locationdescription' => isset($crash['locationdescription']) ? mb_substr((string)$crash['locationdescription'], 0, 2000) : null,
+      'city' => (isset($crash['city']) && trim((string)$crash['city']) !== '') ? mb_substr(trim((string)$crash['city']), 0, 100) : null,
       'unilateral' => (int)(bool)($crash['unilateral'] ?? false),
       'pet' => (int)(bool)($crash['pet'] ?? false),
       'trafficjam' => (int)(bool)($crash['trafficjam'] ?? false),
@@ -356,13 +358,6 @@ class ImportService {
    * Saves the article, and the crash if it is new.
    */
   private function save(array $article, array $crash, array $result): array {
-    // The town of the place of a new crash, for the statistics. Found before the transaction: it is a request to another server.
-    $city = null;
-    if ($result['status'] === 'created' && $crash['latitude'] !== null && $crash['longitude'] !== null) {
-      $found = lookupCity((float)$crash['latitude'], (float)$crash['longitude'], $crash['countryid'] ?? null);
-      $city = $found === false? null : $found;
-    }
-
     $this->database->beginTransaction();
     $this->inTransaction = true;
 
@@ -382,7 +377,7 @@ SQL;
         ':date' => $crash['date'], ':countryid' => $crash['countryid'],
         ':latitude' => $crash['latitude'], ':longitude' => $crash['longitude'],
         ':latitude2' => $crash['latitude'], ':longitude2' => $crash['longitude'],
-        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'], ':city' => $city,
+        ':locationdescription' => $crash['locationdescription'], ':locationaccuracy' => $crash['locationaccuracy'], ':city' => $crash['city'],
         ':unilateral' => $crash['unilateral'], ':pet' => $crash['pet'], ':trafficjam' => $crash['trafficjam'],
         ':origin' => $origin['origin'], ':originname' => $origin['originname'],
       ]);

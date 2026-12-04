@@ -1,4 +1,4 @@
--- The texts of the page Statistics - General (cards, graph per year or month, transportation modes) in all five languages.
+-- The texts of the page Statistics - General (cards, graph per year or month, transportation modes, top 10 countries and media) in all five languages.
 -- For a website that already exists: run this once. Running it again changes nothing.
 -- init_data.sql does not have these keys yet: on a new website run this file after the installation.
 -- Translations are stored in lower case in languages.translations.
@@ -33,20 +33,8 @@ UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countrie
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 pays')          WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_countries', 'Top 10 landen')        WHERE id = 'nl';
 
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 Städte')           WHERE id = 'de';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 cities')           WHERE id = 'en';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 ciudades')         WHERE id = 'es';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 villes')           WHERE id = 'fr';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_cities', 'Top 10 steden')           WHERE id = 'nl';
-
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 Medien')            WHERE id = 'de';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 media')             WHERE id = 'en';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 medios')            WHERE id = 'es';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 médias')            WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 media')             WHERE id = 'nl';
-
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Basiert auf {n} Unfällen mit einem Ort')    WHERE id = 'de';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Based on {n} crashes with a place')    WHERE id = 'en';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Basado en {n} accidentes con un lugar') WHERE id = 'es';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Basé sur {n} accidents avec un lieu') WHERE id = 'fr';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_cities_note', 'Gebaseerd op {n} ongevallen met een plaats') WHERE id = 'nl';
