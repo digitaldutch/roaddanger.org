@@ -1,5 +1,9 @@
 # Changelog
 
+4 december 2026 v895:
+- Popups are light again, as before: white, with the black buttons of the website. They keep the new structure (rounded corners, header left, standard footer, the lists of cards) and the colours are the variables --popup-* in main.css, so another look is a change of those variables.
+- A full screen popup (Add an AI model) looks like the crash window: the red gradient with a white header bar with the back arrow, and light cards. Its buttons are yellow and dark grey. The prompt list on the dark page of the prompt builder stays dark.
+
 4 december 2026 v894:
 - Popup Add new crash: the tab you point at (Article or Crash) had a light grey background with white text, so the text could not be read. The hover colour is a light transparent white now.
 

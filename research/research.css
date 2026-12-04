@@ -56,7 +56,7 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 #aiFormatStatus.error { color: #ffb4ab; }
 
 /* The prompt list (cards of main.css) */
-#aiPromptList { max-height: 80vh; }
+#aiPromptList { max-height: 80vh; --popup-card-bgcolor: rgba(0, 0, 0, 0.4); --popup-card-hover-bgcolor: rgba(255, 255, 255, 0.12); --popup-card-color: #fff; --popup-muted-color: #b9aaa4; }
 #aiPromptList .choiceTitle { font-size: 14px; }
 #aiPromptList .choiceMeta { font-size: 11px; }
 

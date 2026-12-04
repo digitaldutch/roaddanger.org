@@ -1,11 +1,14 @@
 :root {
-  --popup-bgcolor: #1b1b1b;
-  --popup-bgimage: none; /* a floating popup is flat grey; a full screen popup has the red gradient (formFullScreen) */
-  --popup-color: #f0f0f0;
-  --popup-border: rgba(255, 255, 255, 0.16);
-  --popup-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  --popup-card-bgcolor: rgba(0, 0, 0, 0.4);
-  --popup-muted-color: #a8a8a8;
+  --popup-bgcolor: #ffffff;
+  --popup-bgimage: none; /* a floating popup is flat; a full screen popup has the red gradient (formFullScreen) */
+  --popup-color: #000000;
+  --popup-border: rgba(0, 0, 0, 0.1);
+  --popup-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  --popup-radius: 8px;
+  --popup-card-bgcolor: #f3f3f3;
+  --popup-card-hover-bgcolor: #e6e6e6;
+  --popup-card-color: #111111;
+  --popup-muted-color: #666666;
   --bg-level2: #3c3c3c;
 
   --color-hover: #ffffff;
@@ -1077,7 +1080,7 @@ h3, .pageSubTitleFont {
   min-height:       80px;
   padding:          18px 20px;
   border:           1px solid var(--popup-border);
-  border-radius:    12px;
+  border-radius:    var(--popup-radius);
   box-shadow:       var(--popup-shadow);
   background-color: var(--popup-bgcolor);
   color:            var(--popup-color);
@@ -1160,7 +1163,7 @@ h3, .pageSubTitleFont {
   margin: 15px 5px;
   padding: 18px 20px;
   border: 1px solid var(--popup-border);
-  border-radius: 12px;
+  border-radius: var(--popup-radius);
   box-shadow: var(--popup-shadow);
   background-color: var(--popup-bgcolor);
   background-image: var(--popup-bgimage);
@@ -1168,26 +1171,20 @@ h3, .pageSubTitleFont {
   box-sizing: border-box;
 }
 
-/* Buttons, links and fields in a popup: the main action is yellow, the others are dark grey */
-.popupOuter .button { background-color: #f2b705; color: #1c1210; }
-.popupOuter .button:hover { background-color: #ffd23f; color: #1c1210; }
-.popupOuter .buttonGray, .popupOuter .buttonGray:hover { background-color: #4d4d4d !important; color: #fff; }
-.popupOuter .buttonGray:hover { background-color: #6b6b6b !important; }
-.popupOuter a:not(.button) { color: #ff9a92; }
-/* The confirm window is yellow (a warning): its buttons are black */
-#formConfirmOuter .button { background-color: #000; color: #fff; }
-#formConfirmOuter .button:hover { background-color: #333; color: #fff; }
-.popupOuter .menuButton { background-color: #e6e0dc; }
-.popupOuter .menuButton:hover { background-color: #ffffff; }
-.popupOuter .infoBlock { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: inherit; }
+/* Buttons on a full screen popup (on the gradient): yellow main action, dark grey for the others */
+.formFullScreen .button { background-color: #f2b705; color: #1c1210; }
+.formFullScreen .button:hover { background-color: #ffd23f; color: #1c1210; }
+.formFullScreen .buttonGray, .formFullScreen .buttonGray:hover { background-color: #4d4d4d !important; color: #fff; }
+.formFullScreen .buttonGray:hover { background-color: #6b6b6b !important; }
+.formFullScreen a:not(.button) { color: #ffd23f; }
 
 /* Popups: more parts of the standard (see also the variables --popup-* at the top) */
 
 /* Full screen popup: the red gradient of the pages, no margin, border or rounded corners */
-.formFixed.formFullScreen { margin: 0; padding: 16px 24px 18px; border: none; border-radius: 0; background-color: #000; background-image: radial-gradient(farthest-corner at 0 0, #f23825 0%, black 60%); }
-.formFullScreen .popupBackHeader { flex: none; margin-bottom: 12px; border-bottom: none; cursor: pointer; }
-.formFullScreen .buttonBack { filter: invert(1); margin: 0 10px 0 -6px; opacity: 0.9; }
-.formFullScreen .buttonBack:hover, .formFullScreen .popupBackHeader:hover .buttonBack { opacity: 1; background-color: rgba(0, 0, 0, 0.25); border-radius: 50%; }
+.formFixed.formFullScreen { margin: 0; padding: 10px 24px 18px; border: none; border-radius: 0; background-color: #000; background-image: radial-gradient(farthest-corner at 0 0, #f23825 0%, black 60%); color: #fff; }
+.formFullScreen .popupBackHeader { flex: none; min-height: 44px; margin-bottom: 12px; padding: 0 10px; border: 1px solid #eee; border-radius: 4px; background-color: #fff; color: #000; cursor: pointer; }
+.formFullScreen .popupBackHeader:hover { background-color: #f0f0f0; }
+.formFullScreen .buttonBack { margin: 0 8px 0 -4px; opacity: 0.8; }
 
 .formFullPage.formNarrow { width: 560px; }
 .popupMuted { color: var(--popup-muted-color); }
@@ -1195,13 +1192,13 @@ h3, .pageSubTitleFont {
 
 /* Search box, switches and a sort list above a list in a popup */
 .popupTools { display: flex; flex: none; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.popupSearch { flex: 1 1 220px; width: auto; height: 40px; box-sizing: border-box; padding: 0 14px; font-size: 15px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; background: rgba(255, 255, 255, 0.08); }
-.popupSearch::placeholder { color: var(--popup-muted-color); }
-.popupSearch:focus { outline: none; border-color: #f2b705; background: rgba(255, 255, 255, 0.12); }
-.popupSelect { box-sizing: border-box; height: 40px; padding: 0 10px; border: none; border-radius: 3px; background: var(--popup-card-bgcolor); color: #fff; font-size: 13px; }
-.chipToggle { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 40px; padding: 0 12px; border-radius: 3px; background: var(--popup-card-bgcolor); font-size: 13px; cursor: pointer; user-select: none; }
+.popupSearch { flex: 1 1 220px; width: auto; height: 40px; box-sizing: border-box; padding: 0 14px; font-size: 15px; color: #111; border: 1px solid #c9c9c9; border-radius: 4px; background: #fff; }
+.popupSearch::placeholder { color: #888; }
+.popupSearch:focus { outline: none; border-color: #f2b705; box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.45); }
+.popupSelect { box-sizing: border-box; height: 40px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: 4px; background: #fff; color: #111; font-size: 13px; }
+.chipToggle { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #c9c9c9; border-radius: 4px; background: #fff; color: #111; font-size: 13px; cursor: pointer; user-select: none; }
 .chipToggle input { margin: 0; accent-color: #1c1210; }
-.chipToggle:has(input:checked) { background: #f2b705; color: #1c1210; }
+.chipToggle:has(input:checked) { border-color: #f2b705; background: #f2b705; color: #1c1210; }
 
 /* A list of cards to choose from (also used outside popups, on a dark panel) */
 .choiceList { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px; }
@@ -1209,10 +1206,10 @@ h3, .pageSubTitleFont {
 @media (min-width: 1000px) { .choiceGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; } }
 @media (min-width: 1600px) { .choiceGrid { grid-template-columns: 1fr 1fr 1fr; } }
 .choiceGroup { margin: 12px 0 0; font-size: 11px; color: var(--popup-muted-color); text-transform: uppercase; letter-spacing: 0.05em; }
-.choiceCard { display: block; padding: 9px 12px; border-radius: 3px; cursor: pointer; background: var(--popup-card-bgcolor); color: inherit; overflow-wrap: anywhere; transition: background-color .15s; }
-.choiceCard:hover { background: rgba(255, 255, 255, 0.12); }
+.choiceCard { display: block; padding: 9px 12px; border-radius: 3px; cursor: pointer; background: var(--popup-card-bgcolor); color: var(--popup-card-color); overflow-wrap: anywhere; transition: background-color .15s; }
+.choiceCard:hover { background: var(--popup-card-hover-bgcolor); }
 .choiceCard.selected, .choiceCard.selected:hover, .choiceCard:has(input:checked) { background: #f2b705; color: #1c1210; }
-.choiceCard.disabled, .choiceCard.disabled:hover { cursor: default; opacity: 0.5; background: rgba(0, 0, 0, 0.25); }
+.choiceCard.disabled, .choiceCard.disabled:hover { cursor: default; opacity: 0.5; background: var(--popup-card-bgcolor); }
 .choiceCard.selected a, .popupOuter .choiceCard.selected a { color: #8a1409; }
 .choiceRadio { display: flex; gap: 10px; align-items: flex-start; }
 .choiceRadio input { margin-top: 3px; }
@@ -1243,7 +1240,7 @@ h3, .pageSubTitleFont {
   margin: 5px;
   padding: 18px 20px;
   border: 1px solid var(--popup-border);
-  border-radius: 12px;
+  border-radius: var(--popup-radius);
   background-color: var(--popup-bgcolor);
   background-image: var(--popup-bgimage);
   color: var(--popup-color);
@@ -1284,7 +1281,6 @@ h3, .pageSubTitleFont {
   width: 20px;
   opacity: 0.8;
   cursor: pointer;
-  filter: invert(1);
 }
 
 .popupCloseCross:hover {
