@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v893:
+- Popups: a floating popup is flat dark grey again, without the red gradient. A full screen popup (formFullScreen) keeps the red gradient. The variable --popup-bgimage in main.css can switch it on again.
+
 4 december 2026 v892:
 - Popups: the red gradient of the pages in the corner, fading to dark grey. It is the variable --popup-bgimage in main.css.
 
