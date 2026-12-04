@@ -848,7 +848,7 @@ function renderAiPromptList() {
     const liveClass = prompt.function? ' live' : '';
     return `<div class="pbListItem${liveClass}${selected}" onclick="aiSelectPrompt(${Number(prompt.id)});">` +
       `<div class="pbListTitle">${escapeHtml(aiPromptName(prompt))}</div>` +
-      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${aiModelNameHtml(model? model.name : prompt.model_id)}` +
+      `<div class="pbListMeta">${prompt.function? '<span class="pbLiveTag">LIVE</span>' : ''}${escapeHtml(model? model.name.replace(/^[^:]+:\s*/, '') : prompt.model_id)}` +
       `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
   }
 
@@ -858,7 +858,7 @@ function renderAiPromptList() {
   box.innerHTML = html || '<div class="smallFont">No prompts found</div>';
 }
 
-// The name of the company in front of the model name is shown subtle: "Google: Gemini 3.5 Flash Lite"
+// The name of the company in front of the model name is shown subtle (Add model window): "Google: Gemini 3.5 Flash Lite"
 function aiModelNameHtml(name) {
   const match = name.match(/^([^:]+:)\s*(.+)$/);
   return match? `<span class="pbProvider">${escapeHtml(match[1])}</span> ${escapeHtml(match[2])}` : escapeHtml(name);
@@ -982,7 +982,7 @@ function renderAiAddModels() {
       `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter" onclick="event.stopPropagation();">Full description on openrouter.ai</a></div>` : '';
 
     return `<div class="pbModelCard${selected? ' selected' : ''}${added? ' added' : ''}" data-id="${escapeHtml(model.id)}" onclick="selectAiAddModel(this.dataset.id);">` +
-      `<div class="pbModelName">${escapeHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
+      `<div class="pbModelName">${aiModelNameHtml(model.name)}${added? ' <span class="pbModelAdded">Added</span>' : ''}</div>` +
       `<div class="pbModelMeta">${escapeHtml(parts.join(' · '))}</div>${details}</div>`;
   }).join('') || '<div class="smallFont" style="padding: 10px;">No models found</div>';
 }

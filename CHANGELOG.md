@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v886:
+- AI prompt builder: the prompt list shows the model name without the name of the company again. In the window Add an AI model the name of the company is shown in a subtle fainter colour.
+
 4 december 2026 v885:
 - AI prompt builder: in the prompt list the name of the company in front of the model (Google:) is back, in a subtle fainter colour.
 
