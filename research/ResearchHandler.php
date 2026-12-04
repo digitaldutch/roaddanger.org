@@ -727,6 +727,8 @@ SQL;
     $result = [];
 
     if (empty($this->input['articleId'])) $this->input['articleId'] = null;
+    $title = trim((string)($this->input['title'] ?? ''));
+    $title = $title === ''? null : mb_substr($title, 0, 80);
 
     if (! empty ($this->input['id'])) {
 
@@ -738,8 +740,9 @@ model_id = :model_id,
 user_prompt = :user_prompt,
 system_prompt = :system_prompt,
 response_format = :response_format,
-article_id = :article_id
-WHERE id = :id;                                                                                              ;                                                                                              
+article_id = :article_id,
+title = :title
+WHERE id = :id;
 SQL;
 
       $params = [
@@ -749,6 +752,7 @@ SQL;
         ':system_prompt' => $this->input['systemPrompt'],
         ':response_format' => $this->input['responseFormat'],
         ':article_id' => $this->input['articleId'],
+        ':title' => $title,
       ];
 
       $dbResponse = $this->database->execute($SQL, $params);
@@ -757,8 +761,8 @@ SQL;
       if (! $this->user->isModerator()) throw new \Exception("You have no permission to save a prompt");
 
       $SQL = <<<SQL
-INSERT INTO ai_prompts (user_id, model_id, user_prompt, system_prompt, response_format, article_id) 
-VALUES (:user_id, :model_id, :user_prompt, :system_prompt, :response_format, :article_id);                                                                                              ;                                                                                              
+INSERT INTO ai_prompts (user_id, model_id, user_prompt, system_prompt, response_format, article_id, title)
+VALUES (:user_id, :model_id, :user_prompt, :system_prompt, :response_format, :article_id, :title);
 SQL;
 
       $params = [
@@ -768,6 +772,7 @@ SQL;
         ':system_prompt' => $this->input['systemPrompt'],
         ':response_format' => $this->input['responseFormat'],
         ':article_id' => $this->input['articleId'],
+        ':title' => $title,
       ];
 
       $dbResponse = $this->database->execute($SQL, $params);
@@ -846,6 +851,7 @@ COALESCE(q.`function`, '') AS `function`,
 q.system_prompt, 
 q.article_id, 
 q.response_format,
+q.title,
 CONCAT(u.firstname, ' ', u.lastname) AS user
 FROM ai_prompts q
 LEFT JOIN users u ON u.id = q.user_id;

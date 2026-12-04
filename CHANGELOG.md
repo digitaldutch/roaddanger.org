@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v855:
+- AI prompt builder: new layout. The list shows the prompts that the website uses first (with the name of their place), then the other prompts, with a search box. The editor has tabs (Prompt, Output format, Live use), a status bar that says if the prompt is live, and the model buttons are behind Models. The test is under the editor.
+- A prompt now has a name (ai_prompts.title). Without a name it shows the name of its place on the website, or Untitled. Save copy adds (copy).
+  - On existing websites run install/add_column_ai_prompts_title.sql once, before uploading this version.
+
 4 december 2026 v854:
 - The town of a crash (crashes.city) is removed again: nothing uses it now that the top 10 cities is gone, and a better geocoder can bring it back later (git tag city-v853 has the code of v853). The page, the import API and install/backfill_locations.php do not save it any more, the AI prompts article_analyst and article_location do not ask for it, and install/backfill_cities.php, add_column_crashes_city.sql, update_ai_prompt_city.sql and the PDOK and HERE reverse geocoders are removed.
   - A website that ran those scripts: the column crashes.city is not used any more and can stay, or be dropped with ALTER TABLE crashes DROP COLUMN city. The property city in the two prompts is removed with an UPDATE (see this entry in git).

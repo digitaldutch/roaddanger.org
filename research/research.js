@@ -841,18 +841,43 @@ function renderAiPromptList() {
   }
 
   const selectedId = Number(document.getElementById('aiPromptId').value);
-  // Prompts that the website uses first
-  const prompts = [...aiPromptList].sort((a, b) => (b.function ? 1 : 0) - (a.function ? 1 : 0) || b.id - a.id);
+  const search = document.getElementById('aiPromptSearch').value.trim().toLowerCase();
 
-  box.innerHTML = prompts.map(prompt => {
+  const matches = aiPromptList.filter(p => ! search ||
+    `${aiPromptName(p)} ${p.user_prompt ?? ''} ${p.system_prompt ?? ''} #${p.id}`.toLowerCase().includes(search));
+  // Live prompts in the order of the places on the website, the others newest first
+  const placeOrder = Object.keys(aiFunctions);
+  const live = matches.filter(p => p.function).sort((a, b) => placeOrder.indexOf(a.function) - placeOrder.indexOf(b.function));
+  const other = matches.filter(p => ! p.function).sort((a, b) => b.id - a.id);
+
+  function itemHtml(prompt) {
     const model = aiModels.find(m => m.id === prompt.model_id);
-    const badge = prompt.function? `<span class="pbBadge" title="${escapeHtml(prompt.function)}">${escapeHtml(aiFunctionName(prompt.function))}</span>` : '';
     const selected = Number(prompt.id) === selectedId? ' selected' : '';
+    const dot = prompt.function? '<span class="pbDot pbDotLive" title="The website uses this prompt"></span>' : '';
     return `<div class="pbListItem${selected}" onclick="loadAiPrompt(${Number(prompt.id)});">` +
-      `<div><b>#${Number(prompt.id)}</b>${badge}</div>` +
-      `<div>${escapeHtml(truncateText(prompt.user_prompt, 60))}</div>` +
-      `<div class="pbListMeta">${escapeHtml(model? model.name : prompt.model_id)} · ${escapeHtml(prompt.user)}</div></div>`;
-  }).join('');
+      `<div class="pbListTitle">${dot}${escapeHtml(aiPromptName(prompt))}</div>` +
+      `<div class="pbListMeta">#${Number(prompt.id)} · ${escapeHtml(model? model.name : prompt.model_id)}` +
+      `${prompt.function? '' : ' · ' + escapeHtml(prompt.user)}</div></div>`;
+  }
+
+  let html = '';
+  if (live.length) html += `<div class="pbGroup">Live on the website</div>` + live.map(itemHtml).join('');
+  if (other.length) html += `<div class="pbGroup">Other prompts</div>` + other.map(itemHtml).join('');
+  box.innerHTML = html || '<div class="smallFont">No prompts found</div>';
+}
+
+// The name of a prompt: its own title, else the name of its place on the website
+function aiPromptName(prompt) {
+  if (prompt.title) return prompt.title;
+  if (prompt.function) return aiFunctionName(prompt.function);
+  return 'Untitled';
+}
+
+function aiShowTab(name) {
+  for (const tab of ['Prompt', 'Format', 'Live']) {
+    document.getElementById('aiPane' + tab).style.display = tab === name? '' : 'none';
+    document.getElementById('aiTab' + tab).classList.toggle('selected', tab === name);
+  }
 }
 
 async function showAddAiModelForm() {
@@ -980,13 +1005,26 @@ function showAiPromptInfo() {
 
   const id = document.getElementById('aiPromptId').value;
   const info = document.getElementById('promptInfo');
-  if (! id) {
-    info.innerText = 'New prompt';
+  const title = document.getElementById('aiTitle');
+  const status = document.getElementById('aiLiveStatus');
+
+  if (! id || ! aiPrompt) {
+    info.innerText = 'New prompt, not saved yet';
+    title.placeholder = 'Name of this prompt';
+    status.className = 'pbStatus';
+    status.innerText = 'Not live: only used in tests.';
     return;
   }
 
-  info.innerText = `Prompt #${id}` + (aiPrompt? ` | ${aiPrompt.user}` : '');
-  if (aiPrompt && aiPrompt.function) info.innerText += ` | live: ${aiFunctionName(aiPrompt.function)}`;
+  info.innerText = `Prompt #${id} | ${aiPrompt.user}`;
+  title.placeholder = aiPrompt.function? aiFunctionName(aiPrompt.function) : 'Name of this prompt';
+  if (aiPrompt.function) {
+    status.className = 'pbStatus pbStatusLive';
+    status.innerText = `Live: ${aiFunctionName(aiPrompt.function)}. What you save here is used by the website immediately.`;
+  } else {
+    status.className = 'pbStatus';
+    status.innerText = 'Not live: only used in tests.';
+  }
 }
 
 function loadAiPrompt(id) {
@@ -1004,6 +1042,7 @@ function loadAiPrompt(id) {
 
   document.getElementById('aiPromptId').value = aiPrompt.id;
   document.getElementById('aiModel').value = aiPrompt.model_id;
+  document.getElementById('aiTitle').value = aiPrompt.title ?? '';
   document.getElementById('aiSystemPrompt').value = aiPrompt.system_prompt ?? '';
   document.getElementById('aiPrompt').value = aiPrompt.user_prompt ?? '';
   document.getElementById('aiResponseFormat').value = aiPrompt.response_format ?? '';
@@ -1017,7 +1056,8 @@ function loadAiPrompt(id) {
 
 function showStructuredOutputSection(show) {
   document.getElementById('section_structured_outputs').style.display = show? 'block' : 'none';
-
+  document.getElementById('aiNoStructuredOutputs').style.display = show? 'none' : 'block';
+  aiCheckResponseFormat();
 }
 
 async function deleteAiPrompt() {
@@ -1029,7 +1069,7 @@ async function deleteAiPrompt() {
     return;
   }
 
-  confirmWarning(`Delete prompt?<br>Id: ${prompt.id}<br>Prompt: ${escapeHtml(truncateText(prompt.user_prompt, 100))}`,
+  confirmWarning(`Delete prompt?<br>Id: ${prompt.id}<br>Name: ${escapeHtml(aiPromptName(prompt))}<br>Prompt: ${escapeHtml(truncateText(prompt.user_prompt, 100))}`,
     async () => {
       const url = '/research/ajaxResearch.php?function=aiDeletePrompt';
       const response = await fetchFromServer(url, {id: prompt.id});
@@ -1639,9 +1679,11 @@ function insertAITag(tagName) {
 function aiCheckResponseFormat() {
   const text = document.getElementById('aiResponseFormat').value.trim();
   const status = document.getElementById('aiFormatStatus');
+  const dot = document.getElementById('aiFormatDot');
   if (! text) {
     status.className = 'smallFont';
     status.innerText = '';
+    dot.className = 'pbDot';
     return true;
   }
 
@@ -1649,12 +1691,15 @@ function aiCheckResponseFormat() {
   const length = `${text.length.toLocaleString()} of 5,000 characters`;
   try {
     JSON.parse(text);
-    status.className = text.length > 5000? 'smallFont error' : 'smallFont ok';
+    const tooLong = text.length > 5000;
+    status.className = tooLong? 'smallFont error' : 'smallFont ok';
     status.innerText = `valid JSON, ${length}`;
+    dot.className = tooLong? 'pbDot pbDotError' : 'pbDot pbDotOk';
     return true;
   } catch (e) {
     status.className = 'smallFont error';
     status.innerText = `${e.message}, ${length}`;
+    dot.className = 'pbDot pbDotError';
     return false;
   }
 }
@@ -1903,6 +1948,7 @@ function aiNewPrompt() {
   aiPrompt = null;
 
   document.getElementById('aiPromptId').value = '';
+  document.getElementById('aiTitle').value = '';
   document.getElementById('aiPrompt').value = '';
   document.getElementById('aiSystemPrompt').value = '';
   document.getElementById('aiResponseFormat').value = '';
@@ -1922,6 +1968,7 @@ async function aiSavePrompt() {
     const data = {
       id: document.getElementById('aiPromptId').value,
       modelId: document.getElementById('aiModel').value,
+      title: document.getElementById('aiTitle').value,
       userPrompt: document.getElementById('aiPrompt').value,
       systemPrompt: document.getElementById('aiSystemPrompt').value,
       responseFormat: model.structured_outputs? document.getElementById('aiResponseFormat').value : '',
@@ -2053,6 +2100,10 @@ async function aiUseOnLive() {
 
 function aiSaveCopyPrompt() {
   // A copy is a new prompt. It is not used by the website: a place on the website has one prompt.
+  const titleElement = document.getElementById('aiTitle');
+  const name = titleElement.value.trim() || (aiPrompt? aiPromptName(aiPrompt) : '');
+  titleElement.value = name? `${name} (copy)`.slice(0, 80) : '';
+
   aiPrompt = null;
   document.getElementById('aiPromptId').value = null;
   aiSavePrompt();

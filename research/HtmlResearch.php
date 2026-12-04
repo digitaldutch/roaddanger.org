@@ -428,74 +428,100 @@ HTML;
     <div id="aiForm" class="pbGrid" style="display: none;">
 
       <aside class="pbPanel pbLibrary">
-        <div class="pbPanelHeader"><span>Prompts</span><button class="buttonTiny" onclick="aiNewPrompt();">New</button></div>
+        <div class="pbRow" style="margin-top: 0;">
+          <input type="search" id="aiPromptSearch" class="inputForm" placeholder="Search prompts" oninput="renderAiPromptList();">
+          <button class="buttonTiny" onclick="aiNewPrompt();">New</button>
+        </div>
         <div id="aiPromptList" class="pbList">Loading...</div>
       </aside>
 
-      <section class="pbPanel pbEditor">
-        <input type="hidden" id="aiPromptId" value="">
-        <input type="hidden" id="aiArticleId" value="">
+      <div class="pbMain">
 
-        <div class="pbPanelHeader">
-          <span id="promptInfo">New prompt</span>
-          <span class="pbButtons">
-            <button class="button buttonGray buttonLine" onclick="aiSavePrompt();">Save</button>
-            <button class="button buttonGray buttonLine" onclick="aiSaveCopyPrompt();">Save copy</button>
-            <button class="button buttonRed buttonLine" onclick="deleteAiPrompt();">Delete</button>
-          </span>
-        </div>
+        <section class="pbPanel pbEditor">
+          <input type="hidden" id="aiPromptId" value="">
+          <input type="hidden" id="aiArticleId" value="">
 
-        <div class="labelDiv">AI model</div>
-        <div class="pbRow">
-          <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
-          <button class="button buttonGray buttonLine" onclick="showAddAiModelForm();">Add</button>
-          <button class="button buttonGray buttonLine" onclick="removeAiModel();">Remove</button>
-          <button class="button buttonGray buttonLine" onclick="updateAiModelsInfo();">Update all</button>
-        </div>
-        <div id="aiModelSummary" class="smallFont"></div>
-        <details class="pbDetails"><summary>About this model</summary><div id="aiModelInfo" class="smallFont"></div></details>
-
-        <div class="labelDiv">System prompt</div>
-        <textarea id="aiSystemPrompt" class="inputForm pbTextarea"></textarea>
-
-        <div class="labelDiv">User prompt</div>
-        <div class="smallFont">Insert:
-          <button class="buttonTiny" onclick="insertAITag('article_title');">[article_title]</button>
-          <button class="buttonTiny" onclick="insertAITag('article_text');">[article_text]</button>
-          <button class="buttonTiny" onclick="insertAITag('questionnaires');">[questionnaires]</button>
-          <span>(replaced by the title and full text of the article, and the questionnaire questions)</span>
-        </div>
-        <textarea id="aiPrompt" class="inputForm pbTextarea"></textarea>
-
-        <div id="section_structured_outputs" style="display: none;">
-          <div class="labelDiv">Output format (JSON)
-            <span id="aiFormatStatus" class="smallFont"></span>
-            <button class="buttonTiny" onclick="aiCompactResponseFormat();">Compact</button>
-            <a class="smallFont" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">instructions</a>
+          <div class="pbPanelHeader">
+            <input type="text" id="aiTitle" class="pbTitleInput" maxlength="80" placeholder="Name of this prompt">
+            <span class="pbButtons">
+              <button class="button buttonGray buttonLine" onclick="aiSavePrompt();">Save</button>
+              <button class="button buttonGray buttonLine" onclick="aiSaveCopyPrompt();">Save copy</button>
+              <button class="button buttonRed buttonLine" onclick="deleteAiPrompt();">Delete</button>
+            </span>
           </div>
-          <textarea id="aiResponseFormat" class="inputForm pbTextarea" oninput="aiCheckResponseFormat();"></textarea>
-        </div>
+          <div id="promptInfo" class="smallFont">New prompt</div>
+          <div id="aiLiveStatus" class="pbStatus"></div>
 
-        <div id="aiLiveBox" class="pbLive"></div>
-      </section>
+          <div class="pbRow">
+            <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
+            <details class="pbMenu">
+              <summary>Models</summary>
+              <div class="pbMenuBody">
+                <button class="button buttonGray buttonLine" onclick="showAddAiModelForm();">Add a model</button>
+                <button class="button buttonGray buttonLine" onclick="removeAiModel();">Remove this model</button>
+                <button class="button buttonGray buttonLine" onclick="updateAiModelsInfo();">Update all models</button>
+              </div>
+            </details>
+          </div>
+          <div id="aiModelSummary" class="smallFont"></div>
+          <details class="pbDetails"><summary>About this model</summary><div id="aiModelInfo" class="smallFont"></div></details>
 
-      <section class="pbPanel pbTest">
-        <div class="pbPanelHeader"><span>Test</span><span id="aiTestSummary" class="smallFont"></span></div>
-        <div class="pbRow">
-          <select id="aiTestMode" class="inputForm" style="width: auto;" oninput="aiTestModeChange();">
-            <option value="latest">Latest articles</option>
-            <option value="random">Random recent articles</option>
-            <option value="id">One article by ID</option>
-          </select>
-          <label id="aiTestCountLabel">Number <input type="number" id="aiTestCount" value="10" min="1" max="50" class="inputSmall" style="width: 50px;"></label>
-          <label id="aiTestIdLabel" style="display: none;">ID <input type="text" id="aiTestArticleId" class="inputSmall" style="width: 70px;"></label>
-          <button class="button buttonImportant buttonLine" id="aiRunButton" onclick="aiRunTest();">Run test</button>
-          <button class="button buttonGray buttonLine" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
-        </div>
-        <div id="aiTestResults" class="pbResults">
-          <div class="smallFont pbEmpty">Pick the articles to test the prompt on and click Run test.</div>
-        </div>
-      </section>
+          <div class="pbTabs">
+            <button class="pbTab selected" id="aiTabPrompt" onclick="aiShowTab('Prompt');">Prompt</button>
+            <button class="pbTab" id="aiTabFormat" onclick="aiShowTab('Format');">Output format <span id="aiFormatDot" class="pbDot"></span></button>
+            <button class="pbTab" id="aiTabLive" onclick="aiShowTab('Live');">Live use</button>
+          </div>
+
+          <div id="aiPanePrompt">
+            <div class="labelDiv">System prompt</div>
+            <textarea id="aiSystemPrompt" class="inputForm pbTextarea"></textarea>
+
+            <div class="labelDiv">User prompt</div>
+            <div class="smallFont">Insert:
+              <button class="buttonTiny" onclick="insertAITag('article_title');">[article_title]</button>
+              <button class="buttonTiny" onclick="insertAITag('article_text');">[article_text]</button>
+              <button class="buttonTiny" onclick="insertAITag('questionnaires');">[questionnaires]</button>
+              <span>(replaced by the title and full text of the article, and the questionnaire questions)</span>
+            </div>
+            <textarea id="aiPrompt" class="inputForm pbTextarea"></textarea>
+          </div>
+
+          <div id="aiPaneFormat" style="display: none;">
+            <div id="section_structured_outputs" style="display: none;">
+              <div class="labelDiv">Output format (JSON)
+                <span id="aiFormatStatus" class="smallFont"></span>
+                <button class="buttonTiny" onclick="aiCompactResponseFormat();">Compact</button>
+                <a class="smallFont" href="https://openrouter.ai/docs/features/structured-outputs" target="openrouter">instructions</a>
+              </div>
+              <textarea id="aiResponseFormat" class="inputForm pbTextarea pbTextareaTall" oninput="aiCheckResponseFormat();"></textarea>
+            </div>
+            <div id="aiNoStructuredOutputs" class="smallFont pbEmpty">This model has no structured outputs. It does not use an output format.</div>
+          </div>
+
+          <div id="aiPaneLive" style="display: none;">
+            <div id="aiLiveBox" class="pbLive"></div>
+          </div>
+        </section>
+
+        <section class="pbPanel pbTest">
+          <div class="pbPanelHeader"><span>Test</span><span id="aiTestSummary" class="smallFont"></span></div>
+          <div class="pbRow">
+            <select id="aiTestMode" class="inputForm" style="width: auto;" oninput="aiTestModeChange();">
+              <option value="latest">Latest articles</option>
+              <option value="random">Random recent articles</option>
+              <option value="id">One article by ID</option>
+            </select>
+            <label id="aiTestCountLabel">Number <input type="number" id="aiTestCount" value="10" min="1" max="50" class="inputSmall" style="width: 50px;"></label>
+            <label id="aiTestIdLabel" style="display: none;">ID <input type="text" id="aiTestArticleId" class="inputSmall" style="width: 70px;"></label>
+            <button class="button buttonImportant buttonLine" id="aiRunButton" onclick="aiRunTest();">Run test</button>
+            <button class="button buttonGray buttonLine" id="aiStopButton" style="display: none;" onclick="aiStopTest();">Stop</button>
+          </div>
+          <div id="aiTestResults" class="pbResults">
+            <div class="smallFont pbEmpty">Pick the articles to test the prompt on and click Run test.</div>
+          </div>
+        </section>
+
+      </div>
 
     </div>
   </div>
