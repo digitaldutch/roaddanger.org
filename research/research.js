@@ -873,16 +873,14 @@ function aiPromptName(prompt) {
   return 'Untitled';
 }
 
-// The Models menu closes when you click somewhere else, click one of its buttons or press Escape
-document.addEventListener('click', event => {
-  document.querySelectorAll('.pbMenu[open]').forEach(menu => {
-    const clickedSummary = event.target.closest('summary') && menu.contains(event.target);
-    if (! menu.contains(event.target) || (event.target.closest('.pbMenuBody button') && ! clickedSummary)) menu.removeAttribute('open');
-  });
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') document.querySelectorAll('.pbMenu[open]').forEach(menu => menu.removeAttribute('open'));
-});
+function aiModelsMenuClick() {
+  event.stopPropagation();
+
+  const menu = document.getElementById('menuAiModels');
+  const isOpen = menu.style.display === 'block';
+  closeAllPopups();
+  menu.style.display = isOpen? 'none' : 'block';
+}
 
 function aiShowTab(name) {
   for (const tab of ['Prompt', 'Format', 'Live']) {

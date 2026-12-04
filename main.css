@@ -2547,11 +2547,6 @@ table.tableDragging td div {
 .pbBtnAccent:hover { background: #ffd23f; border-color: #ffd23f; }
 .pbBtnDanger { color: #ff9a92; border-color: rgba(255, 138, 128, 0.5); }
 .pbBtnDanger:hover { background: rgba(255, 138, 128, 0.18); border-color: #ff9a92; }
-.pbMenu { position: relative; font-size: 12px; }
-.pbMenu summary { cursor: pointer; padding: 5px 14px; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; list-style: none; }
-.pbMenu[open] summary { background: rgba(255, 255, 255, 0.15); }
-.pbMenuBody { position: absolute; right: 0; top: 28px; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #2a1c18; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; white-space: nowrap; }
-.pbMenuBody .pbBtn { text-align: left; }
 .pbTabs { display: flex; gap: 2px; margin: 10px 0 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
 .pbTab { background: transparent; color: #cdbdb7; border: 0; border-bottom: 2px solid transparent; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
 .pbTab:hover { color: #fff; }

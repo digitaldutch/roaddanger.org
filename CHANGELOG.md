@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v864:
+- AI prompt builder: the menu behind the model list is the same popup menu as the language menu (it closes when you click somewhere else). The own menu of the page is removed.
+
 4 december 2026 v863:
 - AI prompt builder: the button next to the model list is Add model. Remove this model and Update all models are in a small menu behind it.
 

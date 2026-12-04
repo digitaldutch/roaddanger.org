@@ -456,13 +456,14 @@ HTML;
           <div class="pbRow">
             <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
             <button class="pbBtn" onclick="showAddAiModelForm();">Add model</button>
-            <details class="pbMenu">
-              <summary title="More model actions">&#8943;</summary>
-              <div class="pbMenuBody">
-                <button class="pbBtn" onclick="removeAiModel();">Remove this model</button>
-                <button class="pbBtn" onclick="updateAiModelsInfo();">Update all models</button>
+            <span style="position: relative;">
+              <button class="pbBtn" onclick="aiModelsMenuClick();" title="More model actions">&#8943;</button>
+              <div id="menuAiModels" class="buttonPopupMenu" style="right: 0;">
+                <div class="navigationSectionHeader">Model</div>
+                <div onclick="removeAiModel();">Remove this model</div>
+                <div onclick="updateAiModelsInfo();">Update all models</div>
               </div>
-            </details>
+            </span>
           </div>
           <div id="aiModelSummary" class="smallFont"></div>
           <details class="pbDetails"><summary>About this model</summary><div id="aiModelInfo" class="smallFont"></div></details>
