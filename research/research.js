@@ -809,13 +809,6 @@ function aiModelChange() {
   const model = selectedAiModel();
   if (! model) return;
 
-  const cost_input = (model.cost_input * 1e6).toFixed(2);
-  const cost_output = (model.cost_output * 1e6).toFixed(2);
-  const structured_outputs = model.structured_outputs? ' · structured outputs' : '';
-
-  document.getElementById('aiModelSummary').innerText =
-    `$${cost_input}/M input tokens · $${cost_output}/M output tokens · ${model.context_length.toLocaleString()} context` + structured_outputs;
-
   showStructuredOutputSection(model.structured_outputs);
 }
 
@@ -889,8 +882,18 @@ function showAiModelInfo() {
   }
 
   document.getElementById('aiModelInfoTitle').innerText = model.name;
+  const costInput = (model.cost_input * 1e6).toFixed(2);
+  const costOutput = (model.cost_output * 1e6).toFixed(2);
+  const row = (label, value) => `<tr><td style="padding: 2px 16px 2px 0; color: #666;">${label}</td><td>${escapeHtml(value)}</td></tr>`;
+
   document.getElementById('aiModelInfoBody').innerHTML =
-    `<div class="smallFont">Created ${escapeHtml(model.created.toLocaleDateString())}</div>` +
+    `<table>` +
+      row('Input', `$${costInput} per million tokens`) +
+      row('Output', `$${costOutput} per million tokens`) +
+      row('Context', `${model.context_length.toLocaleString()} tokens`) +
+      row('Structured outputs', model.structured_outputs? 'Yes' : 'No') +
+      row('Created', model.created.toLocaleDateString()) +
+    `</table>` +
     `<p style="white-space: pre-wrap;">${escapeHtml(model.description || 'No description.')}</p>` +
     `<a href="${safeUrl('https://openrouter.ai/' + model.id)}" target="openrouter">Full description on openrouter.ai</a>`;
   document.getElementById('formAiModelInfo').style.display = 'flex';

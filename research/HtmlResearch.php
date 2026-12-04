@@ -455,10 +455,14 @@ HTML;
 
           <div class="pbRow">
             <select id="aiModel" class="inputForm" oninput="aiModelChange();"></select>
-            <button class="pbBtn" onclick="showAiModelInfo();" title="Description of this model">About</button>
-            <button class="pbBtn" onclick="showAddAiModelForm();">Add model</button>
+            <button class="pbBtn pbBtnIcon" onclick="showAiModelInfo();" title="About this model: prices and description" aria-label="About this model">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r="0.4" fill="currentColor"/></svg>
+            </button>
+            <button class="pbBtn pbBtnIcon" onclick="showAddAiModelForm();" title="Add a model" aria-label="Add a model">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            </button>
             <span style="position: relative;">
-              <button class="pbBtn" onclick="aiModelsMenuClick();" title="More model actions">&#8943;</button>
+              <button class="pbBtn pbBtnIcon" onclick="aiModelsMenuClick();" title="More model actions">&#8943;</button>
               <div id="menuAiModels" class="buttonPopupMenu" style="right: 0;">
                 <div class="navigationSectionHeader">Model</div>
                 <div onclick="removeAiModel();">Remove this model</div>
@@ -466,7 +470,6 @@ HTML;
               </div>
             </span>
           </div>
-          <div id="aiModelSummary" class="smallFont"></div>
 
           <div class="pbTabs">
             <button class="pbTab selected" id="aiTabPrompt" onclick="aiShowTab('Prompt');">Prompt</button>

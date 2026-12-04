@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v875:
+- AI prompt builder: next to the model list are three icon buttons: info, add a model and more. The line with the prices is removed: the info popup has the prices, the context size, structured outputs, the date and the description of the model.
+
 4 december 2026 v874:
 - AI prompt builder: the description of the model is behind a button About next to the model list. It opens in a popup, with a link to openrouter.ai.
 

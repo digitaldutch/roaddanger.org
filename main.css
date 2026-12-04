@@ -2543,6 +2543,7 @@ table.tableDragging td div {
 .pbBtn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.7); }
 .pbToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
 .pbToolbarActions { display: flex; align-items: center; gap: 6px; }
+.pbBtnIcon { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 28px; height: 24px; }
 .pbBtnSmall { padding: 3px 10px; font-size: 12px; }
 a.pbBtn, a.pbBtn:hover { display: inline-block; text-decoration: none; color: #fff; }
 .pbBtn:disabled, .pbBtn:disabled:hover { opacity: 0.35; cursor: not-allowed; background: transparent; border-color: rgba(255, 255, 255, 0.4); }
