@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v879:
+- AI prompt builder: the buttons are solid like the buttons of the main window: yellow for the main action (Save, Run test), dark grey for the others and light pink for Delete. They are all 30px high.
+
 4 december 2026 v878:
 - AI prompt builder: all buttons have the same corner radius (3px) as the buttons of the rest of the website.
 
