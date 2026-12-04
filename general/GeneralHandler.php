@@ -1466,15 +1466,13 @@ LIMIT 10
 SQL;
     $stats['topCountries'] = $this->database->fetchAll($sql, $params);
 
-    // There is no city column. The place description is mostly "street, city, country": with at least
-    // two commas, the city is the part before the last comma. Crashes without such a description are not counted.
-    $citySql = "TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(c.locationdescription, ',', -2), ',', 1))";
+    // The city comes from the coordinates (install/backfill_cities.php). Crashes without one are not counted.
     $SQLWhereCity = $SQLWhere;
-    addSQLWhere($SQLWhereCity, "c.locationdescription LIKE '%,%,%'");
+    addSQLWhere($SQLWhereCity, "c.city IS NOT NULL AND c.city <> ''");
     $sql = <<<SQL
-SELECT $citySql AS name, c.countryid AS countryid, COUNT(*) AS count
+SELECT c.city AS name, c.countryid AS countryid, COUNT(*) AS count
 FROM crashes c $SQLWhereCity
-GROUP BY name, c.countryid
+GROUP BY c.city, c.countryid
 ORDER BY count DESC
 LIMIT 10
 SQL;

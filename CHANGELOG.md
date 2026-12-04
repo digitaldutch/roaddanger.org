@@ -1,5 +1,10 @@
 # Changelog
 
+4 december 2026 v849:
+- Statistics - General: the top 10 cities uses the new column crashes.city, so it counts all crashes with coordinates and not only those with a place description.
+  - install/add_column_crashes_city.sql adds the column. On existing websites run it BEFORE uploading this version, and run install/add_translation_statistics_general.sql again.
+  - install/backfill_cities.php fills the column with the HERE reverse geocoder (dry run by default, --apply to save, --limit=N). One request per crash; the free plan has 30,000 per month.
+
 4 december 2026 v848:
 - Statistics - General: the content is at most 800 pixels wide, so the graphs are not huge on a big screen.
 
