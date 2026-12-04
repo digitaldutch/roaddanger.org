@@ -1,5 +1,8 @@
 # Changelog
 
+4 december 2026 v848:
+- Statistics - General: the content is at most 800 pixels wide, so the graphs are not huge on a big screen.
+
 4 december 2026 v847:
 - Statistics - General: the page scrolls at the edge of the window, not in a box in the middle.
 

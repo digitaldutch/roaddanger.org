@@ -2643,11 +2643,11 @@ table.tableDragging td div {
 #formCrash .popupBackHeader:hover .buttonBack { opacity: 1; }
 
 /* Statistics - General */
-.statsCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; max-width: 1000px; margin: 10px auto 20px auto; }
+.statsCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; max-width: 800px; margin: 10px auto 20px auto; }
 .statsCard { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px 10px; text-align: center; }
 .statsCardValue { font-size: 30px; font-weight: bold; }
 .statsCardLabel { font-size: 14px; opacity: 0.85; margin-top: 2px; }
-.statsSection { max-width: 1000px; margin: 0 auto 30px auto; }
+.statsSection { max-width: 800px; margin: 0 auto 30px auto; }
 .statsSectionHeader { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.5); margin-bottom: 8px; }
 .statsSectionHeader h2 { margin: 0 0 4px 0; }
 .statsToggle { display: flex; gap: 5px; }
