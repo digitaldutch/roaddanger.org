@@ -1,5 +1,8 @@
 # Changelog
 
+5 december 2026 v904:
+- install/init_data.sql: new copy of the live database, after the old key accident_date_info was removed (step 2 of install/rename_translation_accident_date_info.sql, done on the live database).
+
 5 december 2026 v903:
 - Texts: the key accident_date_info is now crash_date_info (tooltip of the crash date). Two unused names are removed from the text lists (deadly_crashpartners, Sort_questions).
   - install/rename_translation_accident_date_info.sql: on existing websites run step 1, upload this version, then run step 2 (step 1 done on the live database).
