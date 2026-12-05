@@ -8,7 +8,7 @@
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Jahr')   WHERE id = 'de';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Year')   WHERE id = 'en';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Año')    WHERE id = 'es';
-UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Année')  WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'An')     WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Jaar')   WHERE id = 'nl';
 
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_month', 'Monat') WHERE id = 'de';
@@ -60,3 +60,16 @@ UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Yea
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Años')   WHERE id = 'es';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Ans')    WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Jaar')   WHERE id = 'nl';
+
+-- "dead" and "injured" after a number (tooltips of the bars): the plural, not the adjective of one person.
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_dead', 'Tote')     WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_dead', 'dead')     WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_dead', 'muertos')  WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_dead', 'morts')    WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_dead', 'doden')    WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_injured', 'Verletzte') WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_injured', 'injured')   WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_injured', 'heridos')   WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_injured', 'blessés')   WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_injured', 'gewonden')  WHERE id = 'nl';

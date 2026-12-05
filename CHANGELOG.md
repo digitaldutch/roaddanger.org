@@ -1,5 +1,11 @@
 # Changelog
 
+5 december 2026 v899:
+- Statistics - General: the tooltips of the bars use the plural after a number (1,194 doden, morts, muertos), with the new texts stats_dead and stats_injured. The button 1 Year is An in French.
+- The tooltip of the one-sided crash icon showed One_sided_crash**: the code asked for a key that does not exist. The error No article ID found has a translation (No_article_id_found).
+- 66 translations that the code does not use any more are removed from the live database (install/remove_unused_translations.sql).
+  - install/add_translation_statistics_general.sql and install/add_translation_no_article_id.sql have the new texts. On existing websites run the last part of the first and the whole second file once (added to the live database).
+
 5 december 2026 v898:
 - Statistics - General: the range buttons say 2 Years, 5 Years and 10 Years (plural). New text stats_years; in Dutch it stays Jaar (2 jaar).
   - install/add_translation_statistics_general.sql has the new text. On existing websites run the last part of it once (added to the live database).

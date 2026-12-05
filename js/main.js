@@ -567,7 +567,7 @@ function showStatsTimeline() {
   const labelEvery = Math.ceil(items.length / (statsTimelineUnit === 'year'? 12 : 8));
   items.forEach((item, i) => {
     const center = left + slot * (i + 0.5);
-    const tip = `${item.label}: ${item.crashes.toLocaleString()} ${translate('Crashes')}, ${item.dead.toLocaleString()} ${translate('dead_(adjective)')}`;
+    const tip = `${item.label}: ${item.crashes.toLocaleString()} ${translate('Crashes')}, ${item.dead.toLocaleString()} ${translate('stats_dead')}`;
     svg += `<g data-tippy-content="${escapeHtml(tip)}">`;
     svg += `<rect x="${left + slot * i}" y="${top}" width="${slot}" height="${plotHeight}" fill="transparent"/>`;
     svg += `<rect x="${center - barWidth}" y="${yOf(item.crashes)}" width="${barWidth}" height="${top + plotHeight - yOf(item.crashes)}" fill="${STATS_COLOR_OTHER}"/>`;
@@ -615,7 +615,7 @@ function showStatsTransportation() {
   for (const row of rows) {
     const deadWidth = row.dead / maxTotal * 100;
     const injuredWidth = row.injured / maxTotal * 100;
-    const tip = `${transportationModeText(row.mode)}: ${row.dead.toLocaleString()} ${translate('dead_(adjective)')}, ${row.injured.toLocaleString()} ${translate('injured')}`;
+    const tip = `${transportationModeText(row.mode)}: ${row.dead.toLocaleString()} ${translate('stats_dead')}, ${row.injured.toLocaleString()} ${translate('stats_injured')}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel"><div class="iconMedium ${transportationModeImageClassName(row.mode, true)}"></div><span class="hideOnMobile">${transportationModeText(row.mode)}</span></div>
   <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}">
@@ -2247,7 +2247,7 @@ async function aiAnswerQuestionnaires() {
   const articleId = Number(document.getElementById('questionsArticleId').value);
 
   if (! articleId) {
-    showError(translate('No article ID found'));
+    showError(translate('No_article_id_found'));
     return;
   }
 

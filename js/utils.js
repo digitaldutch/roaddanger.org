@@ -1430,7 +1430,7 @@ function getTransportationModeFilterHtml(white=false) {
       const unilateralSelected = document.getElementById('searchUnilateralTm' + transportationMode).classList.contains('inputSelectButtonSelected');
       if (unilateralSelected) {
         const iconUnilateral = white? 'bgUnilateralWhite' : 'bgUnilateral';
-        html += `<span class="searchDisplayIcon ${iconUnilateral}" data-tippy-content="${translate('One_sided_crash')}"></span>`;
+        html += `<span class="searchDisplayIcon ${iconUnilateral}" data-tippy-content="${translate('One-sided_crash')}"></span>`;
       }
 
       html += '</span>';
