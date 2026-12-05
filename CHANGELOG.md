@@ -1,5 +1,8 @@
 # Changelog
 
+5 december 2026 v901:
+- AI prompt builder: the list of prompts uses the standard popup list (choiceList), like the other lists.
+
 5 december 2026 v900:
 - AI prompt article_analyst (add window), changed in the live database; there is no code change:
   - The AI listed one person per vehicle and ignored the totals of the article (1 dead and 7 injured in three cars gave 3 people). The description of humans now says: list exactly as many humans as the article counts.

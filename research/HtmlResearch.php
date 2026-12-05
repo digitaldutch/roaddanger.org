@@ -432,7 +432,7 @@ HTML;
           <input type="search" id="aiPromptSearch" class="inputForm" placeholder="Search prompts" oninput="renderAiPromptList();">
           <button class="pbBtn" onclick="aiNewPromptAsk();">New</button>
         </div>
-        <div id="aiPromptList" class="pbList">Loading...</div>
+        <div id="aiPromptList" class="choiceList">Loading...</div>
       </aside>
 
       <div class="pbMain">
