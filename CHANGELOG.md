@@ -1,5 +1,9 @@
 # Changelog
 
+5 december 2026 v902:
+- Texts: the website says crash, not accident. In French (17 texts) and Spanish (8 texts) the texts with accident now say crash (plural crashs) and choque, like the key crash in that language. German keeps Unfall.
+  - install/update_translation_no_accident.sql has the new texts. On existing websites run it once (done on the live database).
+
 5 december 2026 v901:
 - AI prompt builder: the list of prompts uses the standard popup list (choiceList), like the other lists.
 
