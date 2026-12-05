@@ -38,3 +38,16 @@ UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 medios')            WHERE id = 'es';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 médias')            WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_top_media', 'Top 10 media')             WHERE id = 'nl';
+
+-- The range buttons of the timeline (Auto, 1 Year ... 10 Year, All). 'all' is a general key.
+UPDATE languages SET translations = JSON_SET(translations, '$.all', 'Alle')   WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.all', 'All')    WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.all', 'Todo')   WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.all', 'Tout')   WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.all', 'Alles')  WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automatisch')  WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Auto')         WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automático')   WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automatique')  WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automatisch')  WHERE id = 'nl';

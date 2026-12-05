@@ -472,13 +472,28 @@ function searchStatistics() {
 }
 
 let statsGeneralData = null;
-let statsTimelineUnit = 'year';
+let statsTimelineUnit = 'year'; // follows the range: months for 2 years or less, else years
 
-function setStatsTimelineUnit(unit) {
-  statsTimelineUnit = unit;
-  document.getElementById('statsTimelineYear').classList.toggle('statsToggleSelected', unit === 'year');
-  document.getElementById('statsTimelineMonth').classList.toggle('statsToggleSelected', unit === 'month');
+// 'auto' skips the nearly empty start of the data, 'all' shows everything, a number is the last N years.
+let statsTimelineRange = 'auto';
+
+function setStatsTimelineRange(range) {
+  statsTimelineRange = range;
+  statsTimelineUnit = (typeof range === 'number' && range <= 2)? 'month' : 'year';
+  document.querySelectorAll('.statsRange .statsToggleButton').forEach(button =>
+    button.classList.toggle('statsToggleSelected', button.dataset.range === String(range)));
   showStatsTimeline();
+}
+
+function statsApplyRange(items) {
+  if (statsTimelineRange === 'all') return items;
+  if (statsTimelineRange === 'auto') {
+    const threshold = Math.max(...items.map(item => item.crashes)) * 0.02;
+    const first = items.findIndex(item => item.crashes >= threshold);
+    return first > 0? items.slice(first) : items;
+  }
+  const count = statsTimelineRange * (statsTimelineUnit === 'year'? 1 : 12);
+  return items.slice(-count);
 }
 
 // Round up to a number that gives clean axis steps: 1, 2, 5 times a power of ten.
@@ -529,6 +544,8 @@ function showStatsTimeline() {
     }
   }
 
+  items = statsApplyRange(items);
+
   const width = 700, height = 260;
   const left = 50, right = 10, top = 10, bottom = 30;
   const plotWidth = width - left - right;
@@ -551,7 +568,7 @@ function showStatsTimeline() {
   items.forEach((item, i) => {
     const center = left + slot * (i + 0.5);
     const tip = `${item.label}: ${item.crashes.toLocaleString()} ${translate('Crashes')}, ${item.dead.toLocaleString()} ${translate('dead_(adjective)')}`;
-    svg += `<g><title>${tip}</title>`;
+    svg += `<g data-tippy-content="${escapeHtml(tip)}">`;
     svg += `<rect x="${left + slot * i}" y="${top}" width="${slot}" height="${plotHeight}" fill="transparent"/>`;
     svg += `<rect x="${center - barWidth}" y="${yOf(item.crashes)}" width="${barWidth}" height="${top + plotHeight - yOf(item.crashes)}" fill="${STATS_COLOR_OTHER}"/>`;
     svg += `<rect x="${center}" y="${yOf(item.dead)}" width="${barWidth}" height="${top + plotHeight - yOf(item.dead)}" fill="${STATS_COLOR_DEAD}"/>`;
@@ -567,6 +584,7 @@ function showStatsTimeline() {
     [STATS_COLOR_OTHER, translate('Crashes')],
     [STATS_COLOR_DEAD, translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
   ]) + svg;
+  tippy(container.querySelectorAll('[data-tippy-content]'));
 }
 
 // Dead and injured per transportation mode, as horizontal bars in SVG, largest first.
@@ -590,7 +608,7 @@ function showStatsTransportation() {
     const tip = `${transportationModeText(row.mode)}: ${row.dead.toLocaleString()} ${translate('dead_(adjective)')}, ${row.injured.toLocaleString()} ${translate('injured')}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel"><div class="iconMedium ${transportationModeImageClassName(row.mode, true)}"></div><span class="hideOnMobile">${transportationModeText(row.mode)}</span></div>
-  <svg class="statsBarSvg" height="18"><title>${tip}</title>
+  <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}">
     <rect x="0" y="0" width="${deadWidth}%" height="18" fill="${STATS_COLOR_DEAD}"/>
     <rect x="${deadWidth}%" y="0" width="${injuredWidth}%" height="18" fill="${STATS_COLOR_OTHER}"/>
   </svg>
@@ -599,6 +617,7 @@ function showStatsTransportation() {
   }
 
   container.innerHTML = html;
+  tippy(container.querySelectorAll('[data-tippy-content]'));
 }
 
 // A top list as horizontal bars in SVG. A list with one row says nothing: the section is hidden then.
@@ -614,11 +633,12 @@ function showStatsTopList(containerId, rows, unitText) {
     const tip = `${row.label}: ${row.count.toLocaleString()} ${unitText}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel statsBarLabelText" title="${escapeHtml(row.label)}">${escapeHtml(row.label)}</div>
-  <svg class="statsBarSvg" height="18"><title>${escapeHtml(tip)}</title><rect x="0" y="0" width="${width}%" height="18" fill="${STATS_COLOR_OTHER}"/></svg>
+  <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}"><rect x="0" y="0" width="${width}%" height="18" fill="${STATS_COLOR_OTHER}"/></svg>
   <div class="statsBarValue">${row.count.toLocaleString()}</div>
 </div>`;
   }
   container.innerHTML = html;
+  tippy(container.querySelectorAll('[data-tippy-content]'));
 }
 
 async function loadStatistics() {

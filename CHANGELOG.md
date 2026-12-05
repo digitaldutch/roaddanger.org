@@ -1,5 +1,10 @@
 # Changelog
 
+5 december 2026 v896:
+- Statistics - General, the crashes graph: choose the range with the buttons Auto, 1 Year, 2 Year, 5 Year, 10 Year and All. The graph shows months for 1 and 2 years and years for the rest, so the Year and Month buttons are gone. Auto skips the nearly empty years at the start of the data.
+- The bars of the statistics page have the same tooltips as the rest of the website.
+  - install/add_translation_statistics_general.sql has the new texts (all, stats_auto). On existing websites run the last part of it once (added to the live database).
+
 4 december 2026 v895:
 - Popups are light again, as before: white, with the black buttons of the website. They keep the new structure (rounded corners, header left, standard footer, the lists of cards) and the colours are the variables --popup-* in main.css, so another look is a change of those variables.
 - A full screen popup (Add an AI model) looks like the crash window: the red gradient with a white header bar with the back arrow, and light cards. Its buttons are yellow and dark grey. The prompt list on the dark page of the prompt builder stays dark.
