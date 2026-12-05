@@ -1,5 +1,8 @@
 # Changelog
 
+5 december 2026 v905:
+- Statistics: the tooltip of the bars (transportation modes, top lists) follows the mouse sideways, instead of always being in the middle of the bar.
+
 5 december 2026 v904:
 - install/init_data.sql: new copy of the live database, after the old key accident_date_info was removed (step 2 of install/rename_translation_accident_date_info.sql, done on the live database).
 

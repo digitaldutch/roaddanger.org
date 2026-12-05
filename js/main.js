@@ -627,7 +627,8 @@ function showStatsTransportation() {
   }
 
   container.innerHTML = html;
-  tippy(container.querySelectorAll('[data-tippy-content]'));
+  // The bars are wide: the tooltip follows the mouse sideways instead of staying in the middle.
+  tippy(container.querySelectorAll('[data-tippy-content]'), {followCursor: 'horizontal'});
 }
 
 // A top list as horizontal bars in SVG. A list with one row says nothing: the section is hidden then.
@@ -648,7 +649,7 @@ function showStatsTopList(containerId, rows, unitText) {
 </div>`;
   }
   container.innerHTML = html;
-  tippy(container.querySelectorAll('[data-tippy-content]'));
+  tippy(container.querySelectorAll('[data-tippy-content]'), {followCursor: 'horizontal'});
 }
 
 async function loadStatistics() {
