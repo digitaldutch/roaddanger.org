@@ -53,3 +53,10 @@ UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Auto
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automático')   WHERE id = 'es';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automatique')  WHERE id = 'fr';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_auto', 'Automatisch')  WHERE id = 'nl';
+
+-- The plural of stats_year, for the range buttons (2 Years, 5 Years, 10 Years).
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Jahre')  WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Years')  WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Años')   WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Ans')    WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_years', 'Jaar')   WHERE id = 'nl';

@@ -1,5 +1,9 @@
 # Changelog
 
+5 december 2026 v898:
+- Statistics - General: the range buttons say 2 Years, 5 Years and 10 Years (plural). New text stats_years; in Dutch it stays Jaar (2 jaar).
+  - install/add_translation_statistics_general.sql has the new text. On existing websites run the last part of it once (added to the live database).
+
 5 december 2026 v897:
 - Statistics - General: the tooltip of a bar in the crashes graph points at the top of the highest bar of that year or month, and not at the top of the whole column.
 - Texts: 10 translations of the statistics page (Spanish, French and German) had garbage characters instead of accents (A├▒o instead of Año), because the SQL file was once run in a Windows console. They are fixed in the live database. install/add_translation_statistics_general.sql has a warning how to run it.

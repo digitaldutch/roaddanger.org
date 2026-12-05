@@ -751,7 +751,7 @@ HTML;
   }
 
   public static function pageStatsGeneral(): string {
-    $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'All', 'Stats_auto', 'Transportation_modes',
+    $texts = translateArray(['Statistics', 'General', 'Crashes', 'Stats_year', 'Stats_years', 'All', 'Stats_auto', 'Transportation_modes',
       'Stats_top_countries', 'Stats_top_media']);
 
     $htmlFilterStatusBar = self::getHtmlFilterStatusBar();
@@ -774,9 +774,9 @@ $htmlFilters
           <div class="statsToggle statsRange">
             <span class="statsToggleButton statsToggleSelected" data-range="auto" onclick="setStatsTimelineRange('auto')">{$texts['Stats_auto']}</span>
             <span class="statsToggleButton" data-range="1" onclick="setStatsTimelineRange(1)">1 {$texts['Stats_year']}</span>
-            <span class="statsToggleButton" data-range="2" onclick="setStatsTimelineRange(2)">2 {$texts['Stats_year']}</span>
-            <span class="statsToggleButton" data-range="5" onclick="setStatsTimelineRange(5)">5 {$texts['Stats_year']}</span>
-            <span class="statsToggleButton" data-range="10" onclick="setStatsTimelineRange(10)">10 {$texts['Stats_year']}</span>
+            <span class="statsToggleButton" data-range="2" onclick="setStatsTimelineRange(2)">2 {$texts['Stats_years']}</span>
+            <span class="statsToggleButton" data-range="5" onclick="setStatsTimelineRange(5)">5 {$texts['Stats_years']}</span>
+            <span class="statsToggleButton" data-range="10" onclick="setStatsTimelineRange(10)">10 {$texts['Stats_years']}</span>
             <span class="statsToggleButton" data-range="all" onclick="setStatsTimelineRange('all')">{$texts['All']}</span>
           </div>
         </div>
