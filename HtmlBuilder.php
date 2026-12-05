@@ -206,7 +206,7 @@ HTML;
     global $VERSION_DATE;
 
     $texts = translateArray(['Admin', 'Crashes', 'Statistics', 'Translations', 'Long_texts', 'Other', 'Recent_crashes',
-      'Child_victims', 'Mosaic', 'Research_uva_2026', 'The_correspondent_week', 'Map', 'General', 'deadly_crashpartners',
+      'Child_victims', 'Mosaic', 'Research_uva_2026', 'The_correspondent_week', 'Map', 'General',
       'Counterparty_in_crashes', 'Transportation_modes', 'Export_data', 'About_this_site', 'Humans', 'Moderations', 'Last_modified_crashes', 'Options',
       'Version', 'Questionnaires', 'Questionnaire_answers', 'Setup', 'Results', 'AI_prompt_builder', 'AI_tasks', 'Research',
       'Graphs_and_statistics', 'Media_humanization_test', 'Tools', 'Reframe', 'Language']);
@@ -396,7 +396,7 @@ HTML;
       'Photo_link_url', 'Same_as_article', 'Select_humans', 'Publication_date', 'Text', 'Date', 'Involved_humans',
       'Animals', 'Traffic_jam_disruption', 'One-sided_crash',
       'Location', 'Characteristics', 'Save', 'Cancel',
-      'Fetching_web_page', 'Full_text_info', 'Link_info', 'Accident_date_info', 'Edit_location_instructions', 'Remove_location', 'Read_data_from_article', 'Clean_up_with_ai', 'Bookmarklet_in_add_window']);
+      'Fetching_web_page', 'Full_text_info', 'Link_info', 'Crash_date_info', 'Edit_location_instructions', 'Remove_location', 'Read_data_from_article', 'Clean_up_with_ai', 'Bookmarklet_in_add_window']);
 
     $htmlLocation = self::getSearchLocationHtml( 'editCrashCountry');
 
@@ -480,7 +480,7 @@ HTML;
 
       <div class="labelDiv">
         <label for="editCrashDate">{$texts['Date']}</label>
-        <span class="iconTooltip" data-tippy-content="{$texts['Accident_date_info']}"></span>
+        <span class="iconTooltip" data-tippy-content="{$texts['Crash_date_info']}"></span>
       </div>
       <div style="display: flex;">
         <input id="editCrashDate" class="popupInput" type="date" autocomplete="off">

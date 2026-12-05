@@ -5,8 +5,7 @@ class HtmlResearch {
   public static function questionnaireSettings(): string {
     global $database;
 
-    $texts = translateArray(['Questionnaires', 'Admin', 'Id', 'New', 'Edit', 'Delete', 'Save', 'Cancel',
-      'Sort_questions']);
+    $texts = translateArray(['Questionnaires', 'Admin', 'Id', 'New', 'Edit', 'Delete', 'Save', 'Cancel']);
 
     // Add countries
     $countryOptions = '';

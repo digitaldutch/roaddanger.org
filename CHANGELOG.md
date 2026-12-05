@@ -1,5 +1,10 @@
 # Changelog
 
+5 december 2026 v903:
+- Texts: the key accident_date_info is now crash_date_info (tooltip of the crash date). Two unused names are removed from the text lists (deadly_crashpartners, Sort_questions).
+  - install/rename_translation_accident_date_info.sql: on existing websites run step 1, upload this version, then run step 2 (step 1 done on the live database).
+- install/init_data.sql is a fresh copy of the live database (new article_analyst prompt, current texts).
+
 5 december 2026 v902:
 - Texts: the website says crash, not accident. In French (17 texts) and Spanish (8 texts) the texts with accident now say crash (plural crashs) and choque, like the key crash in that language. German keeps Unfall.
   - install/update_translation_no_accident.sql has the new texts. On existing websites run it once (done on the live database).
