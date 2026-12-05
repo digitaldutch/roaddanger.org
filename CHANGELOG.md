@@ -1,5 +1,12 @@
 # Changelog
 
+5 december 2026 v900:
+- AI prompt article_analyst (add window), changed in the live database; there is no code change:
+  - The AI listed one person per vehicle and ignored the totals of the article (1 dead and 7 injured in three cars gave 3 people). The description of humans now says: list exactly as many humans as the article counts.
+  - The AI took the word scooter literally and chose the kick scooter. The description of transportation_mode now explains it: in a Dutch article scooter is a motorScooter, in an English (American) or German article a scooter or Roller is a stand-up scooter, also an electric or motorized one (Lime).
+  - In the live database 144 persons in 134 Dutch crashes were changed from kick scooter (16) to motor scooter (3), because the article only said scooter.
+  - install/init_data.sql still has the old prompt: on a new website copy the prompt from the live database.
+
 5 december 2026 v899:
 - Statistics - General: the tooltips of the bars use the plural after a number (1,194 doden, morts, muertos), with the new texts stats_dead and stats_injured. The button 1 Year is An in French.
 - The tooltip of the one-sided crash icon showed One_sided_crash**: the code asked for a key that does not exist. The error No article ID found has a translation (No_article_id_found).
