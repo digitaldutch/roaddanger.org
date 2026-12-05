@@ -1,5 +1,8 @@
 # Changelog
 
+5 december 2026 v906:
+- Statistics: the tooltip of the bars (transportation modes, top lists) now points at the middle of the colored bar, not at the mouse (v905).
+
 5 december 2026 v905:
 - Statistics: the tooltip of the bars (transportation modes, top lists) follows the mouse sideways, instead of always being in the middle of the bar.
 

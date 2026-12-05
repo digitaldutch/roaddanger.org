@@ -597,6 +597,20 @@ function showStatsTimeline() {
   });
 }
 
+// The svg of a bar row is as wide as the largest bar: the tooltip points at the middle of the colored part.
+function tippyStatsBars(container) {
+  container.querySelectorAll('svg[data-tippy-content]').forEach(svg => {
+    const bars = Array.from(svg.querySelectorAll('rect'));
+    tippy(svg, {
+      getReferenceClientRect: () => {
+        const rect = svg.getBoundingClientRect();
+        const barsRight = Math.max(...bars.map(bar => bar.getBoundingClientRect().right));
+        return new DOMRect(rect.left, rect.top, barsRight - rect.left, rect.height);
+      },
+    });
+  });
+}
+
 // Dead and injured per transportation mode, as horizontal bars in SVG, largest first.
 function showStatsTransportation() {
   const container = document.getElementById('statsTransportation');
@@ -627,8 +641,7 @@ function showStatsTransportation() {
   }
 
   container.innerHTML = html;
-  // The bars are wide: the tooltip follows the mouse sideways instead of staying in the middle.
-  tippy(container.querySelectorAll('[data-tippy-content]'), {followCursor: 'horizontal'});
+  tippyStatsBars(container);
 }
 
 // A top list as horizontal bars in SVG. A list with one row says nothing: the section is hidden then.
@@ -649,7 +662,7 @@ function showStatsTopList(containerId, rows, unitText) {
 </div>`;
   }
   container.innerHTML = html;
-  tippy(container.querySelectorAll('[data-tippy-content]'), {followCursor: 'horizontal'});
+  tippyStatsBars(container);
 }
 
 async function loadStatistics() {
