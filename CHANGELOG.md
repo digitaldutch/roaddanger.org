@@ -1,5 +1,9 @@
 # Changelog
 
+5 december 2026 v897:
+- Statistics - General: the tooltip of a bar in the crashes graph points at the top of the highest bar of that year or month, and not at the top of the whole column.
+- Texts: 10 translations of the statistics page (Spanish, French and German) had garbage characters instead of accents (A├▒o instead of Año), because the SQL file was once run in a Windows console. They are fixed in the live database. install/add_translation_statistics_general.sql has a warning how to run it.
+
 5 december 2026 v896:
 - Statistics - General, the crashes graph: choose the range with the buttons Auto, 1 Year, 2 Year, 5 Year, 10 Year and All. The graph shows months for 1 and 2 years and years for the rest, so the Year and Month buttons are gone. Auto skips the nearly empty years at the start of the data.
 - The bars of the statistics page have the same tooltips as the rest of the website.

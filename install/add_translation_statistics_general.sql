@@ -2,6 +2,8 @@
 -- For a website that already exists: run this once. Running it again changes nothing.
 -- init_data.sql does not have these keys yet: on a new website run this file after the installation.
 -- Translations are stored in lower case in languages.translations.
+-- This file is UTF-8. Do not run it in a Windows console with the mysql client (code page 437 turns n with a tilde into
+-- garbage characters): use a database tool, or mysql --default-character-set=utf8mb4 from a UTF-8 terminal.
 
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Jahr')   WHERE id = 'de';
 UPDATE languages SET translations = JSON_SET(translations, '$.stats_year', 'Year')   WHERE id = 'en';

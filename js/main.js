@@ -584,7 +584,17 @@ function showStatsTimeline() {
     [STATS_COLOR_OTHER, translate('Crashes')],
     [STATS_COLOR_DEAD, translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
   ]) + svg;
-  tippy(container.querySelectorAll('[data-tippy-content]'));
+
+  // The hover area is the whole column, but the tooltip points at the top of the highest bar.
+  container.querySelectorAll('g[data-tippy-content]').forEach(group => {
+    const bars = [group.children[1], group.children[2]];
+    tippy(group, {
+      getReferenceClientRect: () => {
+        const rects = bars.map(bar => bar.getBoundingClientRect());
+        return rects.reduce((highest, rect) => rect.top < highest.top? rect : highest);
+      },
+    });
+  });
 }
 
 // Dead and injured per transportation mode, as horizontal bars in SVG, largest first.
