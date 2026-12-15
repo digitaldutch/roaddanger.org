@@ -1,5 +1,8 @@
 # Changelog
 
+15 december 2026 v907:
+- AI prompt builder: a prompt with an output format of more than 5000 characters can be saved again. The column ai_prompts.response_format is a TEXT column (65,535 bytes); the check now counts bytes against that limit.
+
 5 december 2026 v906:
 - Statistics: the tooltip of the bars (transportation modes, top lists) now points at the middle of the colored bar, not at the mouse (v905).
 

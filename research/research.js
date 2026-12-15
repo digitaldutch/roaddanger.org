@@ -1828,6 +1828,13 @@ function insertAITag(tagName) {
   element.selectionStart = element.selectionEnd = start + tag.length;
 }
 
+// The column ai_prompts.response_format is a TEXT column: it holds 65,535 bytes
+const AI_RESPONSE_FORMAT_MAX_BYTES = 65535;
+
+function aiResponseFormatBytes(text) {
+  return new TextEncoder().encode(text).length;
+}
+
 function aiCheckResponseFormat() {
   const text = document.getElementById('aiResponseFormat').value.trim();
   const status = document.getElementById('aiFormatStatus');
@@ -1839,11 +1846,11 @@ function aiCheckResponseFormat() {
     return true;
   }
 
-  // The database column holds 5000 characters
-  const length = `${text.length.toLocaleString()} of 5,000 characters`;
+  const bytes = aiResponseFormatBytes(text);
+  const length = `${bytes.toLocaleString()} of ${AI_RESPONSE_FORMAT_MAX_BYTES.toLocaleString()} bytes`;
   try {
     JSON.parse(text);
-    const tooLong = text.length > 5000;
+    const tooLong = bytes > AI_RESPONSE_FORMAT_MAX_BYTES;
     status.className = tooLong? 'smallFont error' : 'smallFont ok';
     status.innerText = `Valid JSON, ${length}`;
     dot.className = tooLong? 'pbDot pbDotError' : 'pbDot pbDotOk';
@@ -2129,7 +2136,7 @@ async function aiSavePrompt() {
 
     if (data.userPrompt.length < 1) {showError('User prompt is empty'); return;}
     if (data.responseFormat && ! aiCheckResponseFormat()) {showError('The output format is not valid JSON'); return;}
-    if (data.responseFormat.length > 5000) {showError('The output format is longer than 5000 characters. The database cannot hold that.'); return;}
+    if (aiResponseFormatBytes(data.responseFormat) > AI_RESPONSE_FORMAT_MAX_BYTES) {showError('The output format is longer than 65,535 bytes. The database cannot hold that.'); return;}
 
     const url = '/research/ajaxResearch.php?function=aiSavePrompt';
     const response = await fetchFromServer(url, data);
