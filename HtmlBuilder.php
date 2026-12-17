@@ -206,7 +206,7 @@ HTML;
     global $VERSION_DATE;
 
     $texts = translateArray(['Admin', 'Crashes', 'Statistics', 'Translations', 'Long_texts', 'Other', 'Recent_crashes',
-      'Child_victims', 'Mosaic', 'Research_uva_2026', 'The_correspondent_week', 'Map', 'General',
+      'Child_victims', 'Mosaic', 'Year_overview', 'The_correspondent_week', 'Map', 'General',
       'Counterparty_in_crashes', 'Transportation_modes', 'Export_data', 'About_this_site', 'Humans', 'Moderations', 'Last_modified_crashes', 'Options',
       'Version', 'Questionnaires', 'Questionnaire_answers', 'Setup', 'Results', 'AI_prompt_builder', 'AI_tasks', 'Research',
       'Graphs_and_statistics', 'Media_humanization_test', 'Tools', 'Reframe', 'Language']);
@@ -242,7 +242,7 @@ HTML;
       <div class="navigationSectionHeader">{$texts['Research']}</div>
       <a href="/research/questionnaires/setup" class="navItem" data-admin>{$texts['Questionnaires']} · {$texts['Setup']}</a>
       <a href="/research/questionnaires/" class="navItem">{$texts['Questionnaires']} · {$texts['Results']}</a>
-      <a href="/research/research_uva_2026" class="navItem">{$texts['Research_uva_2026']}</a>
+      <a href="/research/research_uva_2026" class="navItem">{$texts['Year_overview']}</a>
 
     </div>
 

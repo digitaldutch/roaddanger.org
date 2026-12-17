@@ -1,5 +1,10 @@
 # Changelog
 
+17 december 2026 v910:
+- Menu: the year overview is now called "Year overview" (it did not fit). The text key research_uva_2026 is now year_overview.
+  - install/rename_translation_research_uva_2026.sql: on existing websites run step 1, upload this version, then run step 2 (both done on the live database).
+- Research, year overview: the page scrolls at the edge of the window, not next to the text. The collision matrix only scrolls sideways.
+
 17 december 2026 v909:
 - Research, year overview: loads at once when you change a filter. The Load data button is gone. A custom period loads when both dates are filled in.
 - Menu: "Research UVA 2026" is now "Media humanization · year overview" (key research_uva_2026, all languages; done on the live database). install/init_data.sql has the new texts.

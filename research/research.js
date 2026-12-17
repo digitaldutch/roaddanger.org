@@ -1592,7 +1592,7 @@ function getUvaMatrixHtml(matrix) {
     htmlBody += '</tr>';
   }
 
-  return `<div class="uvaScroll"><table class="dataTable uvaTable uvaMatrix"><tr>${htmlHead}</tr>${htmlBody}</table></div>`;
+  return `<div class="uvaScrollX"><table class="dataTable uvaTable uvaMatrix"><tr>${htmlHead}</tr>${htmlBody}</table></div>`;
 }
 
 function getUvaCsvRows(id) {

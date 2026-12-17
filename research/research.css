@@ -96,6 +96,7 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaTable { margin-top: 6px; }
 .uvaTable td.number { text-align: right; }
 .uvaScroll { max-height: 500px; overflow: auto; }
+.uvaScrollX { overflow-x: auto; }
 .uvaBarCell { width: 50%; }
 .uvaBarCell > div { height: 12px; background-color: #f2b705; }
 .uvaMode { display: flex; align-items: center; gap: 5px; white-space: nowrap; }

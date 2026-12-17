@@ -786,7 +786,7 @@ HTML;
 
     return <<<HTML
 <div id="pageMain">
-<div class="pageInner pageInnerScroll">
+<div class="pageInner pageInnerWide">
   <div class="pageSubTitle">Media humanization: year overview</div>
 
   <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex;">

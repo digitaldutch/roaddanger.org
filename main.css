@@ -175,13 +175,6 @@ h3, .pageSubTitleFont {
   width: 1100px;
 }
 
-.pageInnerScroll {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  overflow: auto;
-}
-
 #pageMain {
   display: flex;
   flex-direction: column;
