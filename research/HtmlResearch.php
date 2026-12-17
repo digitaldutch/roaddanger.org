@@ -761,27 +761,33 @@ HTML;
   }
 
   public static function pageResearch_UVA_2026(): string {
-    $texts = translateArray(['Research_uva_2026', 'Questionnaire', 'Crash_date', 'Always', 'Custom_period']);
+    $texts = translateArray(['Custom_period']);
 
     global $database;
 
+    // Only public Bechdel questionnaires
     $optionsQuestionnaires = '';
     $questionnaires = $database->getQuestionnaires(true);
     foreach ($questionnaires as $questionnaire) {
-      // Only Bechdel questionnaires are shown
       if ($questionnaire['type'] == 1) {
-        $optionsQuestionnaires .= '<option value="' . $questionnaire['id'] . '">' . $questionnaire['title'] . '</option>';
+        $title = htmlspecialchars($questionnaire['title'] . ' (' . $questionnaire['country_id'] . ')');
+        $optionsQuestionnaires .= "<option value=\"{$questionnaire['id']}\">$title</option>";
       }
     }
 
+    // Default: the last full year
     $lastYears = array_reverse(getLastYears(10));
+    $defaultYear = (int)date('Y') - 1;
     $optionsYears = '';
-    foreach ($lastYears as $year) $optionsYears .= "<option value='{$year}'>{$year}</option>";
+    foreach ($lastYears as $year) {
+      $selected = $year === $defaultYear? ' selected' : '';
+      $optionsYears .= "<option value='{$year}'$selected>{$year}</option>";
+    }
 
     return <<<HTML
 <div id="pageMain">
-<div class="pageInner pageInnerScroll">    
-  <div class="pageSubTitle">{$texts['Research_uva_2026']}</div>
+<div class="pageInner pageInnerScroll">
+  <div class="pageSubTitle">Media humanization: year overview</div>
 
   <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex;">
 
@@ -789,39 +795,44 @@ HTML;
       <select id="filterQuestionnaire" class="filterBarInput active" data-tippy-content="Questionnaire" oninput="changeFilterUVA2026();">
         $optionsQuestionnaires
       </select>
-    </div>  
+    </div>
 
     <div class="toolbarItem">
       <select id="filterResearchPeriod" class="filterBarInput active" data-tippy-content="Crash date" oninput="changeFilterUVA2026();">
-        <option value="">{$texts['Always']}</option>
         $optionsYears
         <option value="custom">{$texts['Custom_period']}</option>
       </select>
     </div>
-      
+
     <div id="groupPeriodCustom" style="display: none;">
       <div class="toolbarItem">
         <input id="searchDateFrom" class="filterItem active" type="date" data-tippy-content="Start date">
       </div>
-  
+
       <div class="toolbarItem">
         <input id="searchDateTo" class="filterItem active" type="date" data-tippy-content="End date">
-      </div>    
-    </div>  
+      </div>
+    </div>
+
+    <div class="toolbarItem">
+      <select id="filterMinArticles" class="filterBarInput active" data-tippy-content="Outlets: minimum number of answered articles" oninput="changeFilterUVA2026();">
+        <option value="5">Outlets: min. 5 articles</option>
+        <option value="10">Outlets: min. 10 articles</option>
+        <option value="25" selected>Outlets: min. 25 articles</option>
+        <option value="50">Outlets: min. 50 articles</option>
+      </select>
+    </div>
 
     <div class="toolbarItem">
       <div class="button buttonMobileSmall buttonImportant" style="margin-left: 0;" onclick="loadResearch_UVA_2026()">Load data</div>
     </div>
 
   </div>
-  
+
   <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
 
-  <div class="panelTableOverflow">
-     <table id="tableStatistics" class="dataTable"></table>
-    <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
-  </div>
-  
+  <div id="uvaReport" class="uvaReport"></div>
+
 </div>
 </div>
 HTML;

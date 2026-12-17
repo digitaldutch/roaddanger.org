@@ -44,7 +44,7 @@ async function initResearch(){
 
     await loadAITasks();
   } else if (url.pathname.startsWith('/research/research_uva_2026')) {
-    loadResearch_UVA_2026();
+    initResearch_UVA_2026(url);
   }
 }
 
@@ -509,7 +509,7 @@ function questionnaireResultsFilterChange() {
 function changeFilterUVA2026() {
   updateFilterPeriodCustomGUI();
 
-  document.getElementById('tableStatistics').innerHTML = '';
+  document.getElementById('uvaReport').innerHTML = '';
 }
 
 function getBarSegment(widthPercentage, backgroundColor, textColor, text='', tooltip='') {
@@ -1303,17 +1303,42 @@ async function initAIPromptBuilder() {
   }
 }
 
+let uvaData = null;
+
+function initResearch_UVA_2026(url) {
+  const questionnaireId = url.searchParams.get('questionnaire');
+  const period = url.searchParams.get('period');
+  const minArticles = url.searchParams.get('minArticles');
+
+  const filterQuestionnaire = document.getElementById('filterQuestionnaire');
+  if (questionnaireId && filterQuestionnaire.querySelector(`option[value="${CSS.escape(questionnaireId)}"]`)) filterQuestionnaire.value = questionnaireId;
+
+  const filterPeriod = document.getElementById('filterResearchPeriod');
+  if (period && filterPeriod.querySelector(`option[value="${CSS.escape(period)}"]`)) filterPeriod.value = period;
+  if (period === 'custom') {
+    document.getElementById('searchDateFrom').value = url.searchParams.get('dateFrom') ?? '';
+    document.getElementById('searchDateTo').value = url.searchParams.get('dateTo') ?? '';
+  }
+
+  const filterMinArticles = document.getElementById('filterMinArticles');
+  if (minArticles && filterMinArticles.querySelector(`option[value="${CSS.escape(minArticles)}"]`)) filterMinArticles.value = minArticles;
+
+  updateFilterPeriodCustomGUI();
+  loadResearch_UVA_2026();
+}
+
 async function loadResearch_UVA_2026() {
-  const tableStatistics = document.getElementById('tableStatistics');
+  const report = document.getElementById('uvaReport');
 
   try {
     spinnerLoad.style.display = 'block';
-    tableStatistics.innerHTML = '';
+    report.innerHTML = '';
+    uvaData = null;
 
-    const period = document.getElementById('filterResearchPeriod').value;
     const filter = {
-      questionnaireId: document.getElementById('filterQuestionnaire').value,
-      period: period,
+      questionnaireId: parseInt(document.getElementById('filterQuestionnaire').value),
+      period: document.getElementById('filterResearchPeriod').value,
+      minArticles: parseInt(document.getElementById('filterMinArticles').value),
     }
 
     if (filter.period === 'custom') {
@@ -1323,18 +1348,14 @@ async function loadResearch_UVA_2026() {
 
     // Set browser URL
     const url = new URL(window.location);
-    if (filter.period) url.searchParams.set('period', filter.period); else url.searchParams.delete('period');
+    url.searchParams.set('questionnaire', filter.questionnaireId);
+    url.searchParams.set('period', filter.period);
+    url.searchParams.set('minArticles', filter.minArticles);
     if (filter.dateFrom) url.searchParams.set('dateFrom', filter.dateFrom); else url.searchParams.delete('dateFrom');
     if (filter.dateTo) url.searchParams.set('dateTo', filter.dateTo); else url.searchParams.delete('dateTo');
-    if (filter.questionnaireId) url.searchParams.set('questionnaire', filter.questionnaireId); else url.searchParams.delete('questionnaire');
-    window.history.pushState(null, null, url.toString());
+    window.history.replaceState(null, null, url.toString());
 
-    const serverData = {
-      filter: filter,
-    };
-
-    const urlServer = '/research/ajaxResearch.php?function=getResearch_UVA_2026';
-    const response = await fetchFromServer(urlServer, serverData);
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=getResearch_UVA_2026', {filter: filter});
 
     if (response.user) updateLoginGUI(response.user);
 
@@ -1343,30 +1364,274 @@ async function loadResearch_UVA_2026() {
       return;
     }
 
-    const articlesAnswered = response.questionnaire.bechdelResults[0].total_articles;
-    const answeredPercentage = Math.round(articlesAnswered / response.stats.articles * 100).toFixed(1);
-
-    let html = `
-<tr>
-  <td>Crashes</td>
-  <td style="text-align: right;">${response.stats.crashes}</td>
-</tr>
-<tr>
-  <td>Articles</td>
-  <td style="text-align: right;">${response.stats.articles}</td>
-</tr>
-<tr>
-  <td>Articles answered</td>
-  <td style="text-align: right;">${articlesAnswered} (${answeredPercentage}%)</td>
-</tr>`;
-
-    tableStatistics.innerHTML = html;
+    uvaData = response;
+    report.innerHTML = getUvaReportHtml(response);
+    tippy('#uvaReport [data-tippy-content]');
 
   } catch (error) {
     showError(error.message);
   } finally {
     spinnerLoad.style.display = 'none';
   }
+}
+
+function uvaPeriodText(filter) {
+  if (filter.period === 'custom') return `${filter.dateFrom} – ${filter.dateTo}`;
+  return filter.period;
+}
+
+function uvaPercentage(amount, total) {
+  return total > 0? (amount / total * 100).toFixed(1) + '%' : '';
+}
+
+function uvaSection(id, title, intro, bodyHtml) {
+  const htmlIntro = intro? `<div class="uvaIntro">${intro}</div>` : '';
+  return `
+<section class="uvaSection">
+  <div class="uvaSectionHeader">
+    <h2>${title}</h2>
+    <span class="button buttonGray buttonLine" onclick="downloadUvaCsv('${id}');">CSV</span>
+  </div>
+  ${htmlIntro}
+  ${bodyHtml}
+</section>`;
+}
+
+function uvaCrashTypeText(group) {
+  switch (group) {
+    case 'motorized_non_motorized': return 'Motorized vs non-motorized';
+    case 'motorized': return 'Motorized only';
+    case 'other': return 'Other';
+    case 'killed': return 'People killed';
+    case 'not_killed': return 'Nobody killed';
+    default: return group;
+  }
+}
+
+function uvaPartnerModeText(transportationMode) {
+  return transportationMode === -1? 'Unilateral' : transportationModeText(transportationMode);
+}
+
+// Bars like the questionnaire results page. labelFn gives the label of a row.
+function getUvaBarsHtml(results, questions, labelFn) {
+  if (! results || results.length === 0) return '<div class="notice">No answered articles found</div>';
+
+  let html = '';
+  for (const row of results) {
+    const tooltip = `Average score: ${row.average.toFixed(2)} • Articles: ${row.total_articles}`;
+    html += `<div data-tippy-content="${tooltip}">${escapeHtml(labelFn(row))}</div>` + getBechdelBarHtml(row, questions);
+  }
+
+  return `<div class="uvaBars">${html}</div>`;
+}
+
+function getUvaScoreRows(response) {
+  const total = response.bechdel.total;
+  const questions = response.questionnaire.questions;
+  if (! total) return [];
+
+  const rows = [];
+  for (let score = 0; score <= questions.length; score++) {
+    const amount = total.total_questions_passed[score] ?? 0;
+    let passedCumulative = 0;
+    for (let i = score; i <= questions.length; i++) passedCumulative += total.total_questions_passed[i] ?? 0;
+
+    rows.push({
+      score: score,
+      text: score === 0? 'Fails Q1' : `Passes Q1${score > 1? '–Q' + score : ''}` + (score < questions.length? `, fails Q${score + 1}` : ' (all)'),
+      articles: amount,
+      percentage: uvaPercentage(amount, total.total_articles),
+      passesAtLeast: score === 0? '' : uvaPercentage(passedCumulative, total.total_articles),
+    });
+  }
+
+  return rows;
+}
+
+function getUvaMonthLabel(row) {
+  const year = parseInt(row.yearmonth.substring(0, 4));
+  const month = parseInt(row.yearmonth.substring(4, 6));
+  return new Date(year, month - 1, 1).toLocaleString('default', {month: 'short', year: 'numeric'});
+}
+
+function getUvaReportHtml(response) {
+  const questionnaire = response.questionnaire;
+  const questions = questionnaire.questions;
+  const stats = response.stats;
+  const periodText = uvaPeriodText(response.filter);
+  let html = '';
+
+  // Header and questions
+  let htmlQuestions = '';
+  questions.forEach((question, i) => htmlQuestions += `<tr><td>Q${i + 1}:</td><td style="font-style: italic;">${escapeHtml(question.text)}</td></tr>`);
+
+  const unilateralText = questionnaire.exclude_unilateral? 'Unilateral crashes are excluded.' : 'Unilateral crashes are included.';
+  html += `
+<div class="uvaHeader">
+  <h1>${escapeHtml(questionnaire.title)} • ${escapeHtml(periodText)}</h1>
+  <div class="uvaIntro">Country: ${escapeHtml(questionnaire.country)}. Crashes are selected on crash date. ${unilateralText}
+    The score of an article is the number of questions answered with "Yes" in sequence. It ends at the first "No".</div>
+  <table class="uvaQuestions">${htmlQuestions}</table>
+</div>`;
+
+  // 1. Key figures
+  const answeredPercentage = uvaPercentage(stats.articlesAnswered, stats.articles);
+  html += uvaSection('keyFigures', '1. Key figures', '', `
+<table class="dataTable uvaTable">
+  <tr><td>Crashes</td><td class="number">${stats.crashes.toLocaleString()}</td></tr>
+  <tr><td>Articles</td><td class="number">${stats.articles.toLocaleString()}</td></tr>
+  <tr><td>Articles with a score</td><td class="number">${stats.articlesAnswered.toLocaleString()} (${answeredPercentage})</td></tr>
+  <tr><td>People killed</td><td class="number">${Number(stats.dead).toLocaleString()}</td></tr>
+  <tr><td>People injured</td><td class="number">${Number(stats.injured).toLocaleString()}</td></tr>
+</table>`);
+
+  // 2. Articles per outlet
+  let htmlSources = '';
+  const maxSource = response.sources.length > 0? response.sources[0].articles : 0;
+  for (const source of response.sources) {
+    const width = maxSource > 0? source.articles / maxSource * 100 : 0;
+    htmlSources += `<tr><td>${escapeHtml(source.sitename ?? '')}</td><td class="number">${source.articles.toLocaleString()}</td><td class="uvaBarCell"><div style="width: ${width}%;"></div></td></tr>`;
+  }
+  html += uvaSection('sources', '2. Articles per outlet', `${response.sources.length} outlets.`, `
+<div class="uvaScroll"><table class="dataTable uvaTable"><tr><th>Outlet</th><th>Articles</th><th></th></tr>${htmlSources}</table></div>`);
+
+  // 3. People per transportation mode
+  let htmlPersons = '';
+  for (const row of response.persons) {
+    htmlPersons += `<tr><td><div class="uvaMode"><div class="iconSmall ${transportationModeImageClassName(row.transportationmode, true)}"></div>${transportationModeText(row.transportationmode)}</div></td>
+<td class="number">${Number(row.dead).toLocaleString()}</td><td class="number">${Number(row.injured).toLocaleString()}</td><td class="number">${Number(row.total).toLocaleString()}</td></tr>`;
+  }
+  html += uvaSection('persons', '3. People per transportation mode', '', `
+<table class="dataTable uvaTable"><tr><th>Transportation mode</th><th>Killed</th><th>Injured</th><th>All people</th></tr>${htmlPersons}</table>`);
+
+  // 4. Collision matrix
+  html += uvaSection('crashPartners', '4. Collision matrix',
+    'Rows: transportation mode of the people killed or injured. Columns: the other transportation modes in the crash. This does not say who is guilty.',
+    '<h3>Killed</h3>' + getUvaMatrixHtml(response.crashPartners.dead) + '<h3>Injured</h3>' + getUvaMatrixHtml(response.crashPartners.injured));
+
+  // 5. Scores
+  let htmlScores = '';
+  for (const row of getUvaScoreRows(response)) {
+    htmlScores += `<tr><td>${row.score}</td><td>${row.text}</td><td class="number">${row.articles.toLocaleString()}</td><td class="number">${row.percentage}</td><td class="number">${row.passesAtLeast}</td></tr>`;
+  }
+  const total = response.bechdel.total;
+  const htmlTotalBar = total? getUvaBarsHtml([total], questions, () => 'All articles') : '<div class="notice">No answered articles found</div>';
+  html += uvaSection('scores', '5. Scores of the headlines', `${(total?.total_articles ?? 0).toLocaleString()} articles with a score.`, htmlTotalBar + `
+<table class="dataTable uvaTable"><tr><th>Score</th><th></th><th>Articles</th><th>Share</th><th>Passes at least</th></tr>${htmlScores}</table>`);
+
+  // 6. Per month
+  const months = (response.bechdel.months ?? []).slice().sort((a, b) => a.yearmonth.localeCompare(b.yearmonth));
+  html += uvaSection('months', '6. Scores per crash month', '', getUvaBarsHtml(months, questions, getUvaMonthLabel));
+
+  // 7. Per outlet
+  const outlets = (response.bechdel.outlets ?? []).slice().sort((a, b) => b.average - a.average);
+  html += uvaSection('outlets', '7. Scores per outlet', `Outlets with at least ${response.filter.minArticles} articles with a score, best average score first.`,
+    getUvaBarsHtml(outlets, questions, row => row.sitename ?? ''));
+
+  // 8. Crash type
+  const order = ['motorized_non_motorized', 'motorized', 'other', 'killed', 'not_killed'];
+  const sortGroups = rows => (rows ?? []).slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  html += uvaSection('crashType', '8. Scores per crash type',
+    'Non-motorized: people walking, cycling or in a wheelchair. Other: only non-motorized parties, or unknown transportation modes.',
+    getUvaBarsHtml(sortGroups(response.bechdel.crashType), questions, row => uvaCrashTypeText(row.group)));
+
+  // 9. Killed or not
+  html += uvaSection('crashDead', '9. Scores for crashes with and without people killed', '',
+    getUvaBarsHtml(sortGroups(response.bechdel.crashDead), questions, row => uvaCrashTypeText(row.group)));
+
+  return html;
+}
+
+function getUvaMatrixColumns(matrix) {
+  // Columns: all partner modes, most victims first
+  const columnTotals = new Map();
+  for (const row of matrix) {
+    for (const partner of row.crashPartners) {
+      columnTotals.set(partner.transportationMode, (columnTotals.get(partner.transportationMode) ?? 0) + partner.victims);
+    }
+  }
+  return [...columnTotals.entries()].sort((a, b) => b[1] - a[1]).map(entry => entry[0]);
+}
+
+function getUvaMatrixHtml(matrix) {
+  if (! matrix || matrix.length === 0) return '<div class="notice">No people found</div>';
+
+  const columns = getUvaMatrixColumns(matrix);
+  const maxValue = Math.max(...matrix.flatMap(row => row.crashPartners.map(partner => partner.victims)));
+
+  let htmlHead = '<th></th>';
+  for (const mode of columns) {
+    const icon = mode === -1? '' : `<div class="iconSmall ${transportationModeImageClassName(mode, true)}"></div>`;
+    htmlHead += `<th data-tippy-content="${uvaPartnerModeText(mode)}"><div class="uvaMatrixHead">${icon}<span>${uvaPartnerModeText(mode)}</span></div></th>`;
+  }
+
+  let htmlBody = '';
+  for (const row of matrix) {
+    htmlBody += `<tr><td><div class="uvaMode"><div class="iconSmall ${transportationModeImageClassName(row.transportationMode, true)}"></div>${transportationModeText(row.transportationMode)}</div></td>`;
+    for (const mode of columns) {
+      const value = row.crashPartners.find(partner => partner.transportationMode === mode)?.victims ?? 0;
+      const alpha = maxValue > 0? (value / maxValue * 0.85).toFixed(2) : 0;
+      htmlBody += `<td class="number" style="background-color: rgba(242, 183, 5, ${alpha});">${value || ''}</td>`;
+    }
+    htmlBody += '</tr>';
+  }
+
+  return `<div class="uvaScroll"><table class="dataTable uvaTable uvaMatrix"><tr>${htmlHead}</tr>${htmlBody}</table></div>`;
+}
+
+function getUvaCsvRows(id) {
+  const data = uvaData;
+  const questions = data.questionnaire.questions;
+  const bechdelRows = (rows, labelName, labelFn) => {
+    const header = [labelName, 'articles', 'average_score'];
+    for (let i = 0; i <= questions.length; i++) header.push(`score_${i}`);
+    return [header, ...(rows ?? []).map(row => [labelFn(row), row.total_articles, row.average.toFixed(3), ...row.total_questions_passed])];
+  };
+  const matrixRows = (matrix, health) => {
+    const rows = [];
+    for (const row of matrix) {
+      for (const partner of row.crashPartners) {
+        rows.push([health, transportationModeText(row.transportationMode), uvaPartnerModeText(partner.transportationMode), partner.victims]);
+      }
+    }
+    return rows;
+  };
+
+  switch (id) {
+    case 'keyFigures': return [['figure', 'value'], ['crashes', data.stats.crashes], ['articles', data.stats.articles],
+      ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured]];
+    case 'sources': return [['outlet', 'articles'], ...data.sources.map(row => [row.sitename, row.articles])];
+    case 'persons': return [['transportation_mode', 'killed', 'injured', 'all_people'],
+      ...data.persons.map(row => [transportationModeText(row.transportationmode), row.dead, row.injured, row.total])];
+    case 'crashPartners': return [['health', 'victim_transportation_mode', 'partner_transportation_mode', 'victims'],
+      ...matrixRows(data.crashPartners.dead, 'killed'), ...matrixRows(data.crashPartners.injured, 'injured')];
+    case 'scores': return [['score', 'description', 'articles', 'share', 'passes_at_least'],
+      ...getUvaScoreRows(data).map(row => [row.score, row.text, row.articles, row.percentage, row.passesAtLeast])];
+    case 'months': return bechdelRows(data.bechdel.months, 'crash_month', row => row.yearmonth);
+    case 'outlets': return bechdelRows(data.bechdel.outlets, 'outlet', row => row.sitename);
+    case 'crashType': return bechdelRows(data.bechdel.crashType, 'crash_type', row => row.group);
+    case 'crashDead': return bechdelRows(data.bechdel.crashDead, 'crash_type', row => row.group);
+    default: return [];
+  }
+}
+
+function downloadUvaCsv(id) {
+  if (! uvaData) return;
+
+  const csvValue = value => {
+    const text = String(value ?? '');
+    return /[",\n]/.test(text)? '"' + text.replaceAll('"', '""') + '"' : text;
+  };
+  const csv = getUvaCsvRows(id).map(row => row.map(csvValue).join(',')).join('\n');
+
+  const period = uvaData.filter.period === 'custom'? `${uvaData.filter.dateFrom}_${uvaData.filter.dateTo}` : uvaData.filter.period;
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `roaddanger_q${uvaData.filter.questionnaireId}_${period}_${id}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function getQuestionTableRow(question){

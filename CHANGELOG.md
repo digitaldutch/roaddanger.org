@@ -1,5 +1,9 @@
 # Changelog
 
+17 december 2026 v908:
+- Research: the page research_uva_2026 is now a year overview of a public media humanization questionnaire, in the order of the UvA paper about 2024: key figures, articles per outlet, people per transportation mode, collision matrix, scores, and scores per crash month, outlet and crash type (motorized vs non-motorized, killed or not). Crash date, the country of the questionnaire, no unilateral crashes. A CSV download for each part. Visible to everyone.
+- Questionnaire results: a question that is in more than one questionnaire no longer counts twice. A questionnaire that is not public can only be loaded by administrators (the check never worked).
+
 15 december 2026 v907:
 - AI prompt builder: a prompt with an output format of more than 5000 characters can be saved again. The column ai_prompts.response_format is a TEXT column (65,535 bytes); the check now counts bytes against that limit.
 

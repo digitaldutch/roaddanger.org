@@ -33,6 +33,7 @@ if ($pageType === PageType::questionnaireSetup) {
 } else if ($pageType === PageType::ai_tasks) {
   $mainHTML = HtmlResearch::page_AI_tasks();
 } else if ($pageType === PageType::research_uva_2026) {
+  $head .= "\n<script src='/scripts/d3.v7.js?v=$VERSION'></script>";
   $mainHTML = HtmlResearch::pageResearch_UVA_2026();
 }
 

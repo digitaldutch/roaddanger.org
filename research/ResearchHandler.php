@@ -9,16 +9,9 @@ class ResearchHandler extends AjaxHandler {
       // Public functions
       $response = match ($this->command) {
         'loadQuestionnaireResults' => $this->loadQuestionnaireResults(),
+        'getResearch_UVA_2026' => $this->getResearch_UVA_2026(),
         default => null,
       };
-
-      // The stuff below is for moderators only
-      if (($response === null) && $this->user->isModerator()) {
-        $response = match ($this->command) {
-          'getResearch_UVA_2026' => $this->getResearch_UVA_2026(),
-          default => null,
-        };
-      }
 
       // The stuff below is only for administrators
       if (($response === null) && $this->user->admin) {
@@ -578,35 +571,184 @@ SQL;
   /**
    * @throws Exception
    */
+  /**
+   * Overview of one questionnaire over one period, in the order of the UvA paper "Where are the people in road danger".
+   * Crashes are selected on crash date, the country of the questionnaire and, if the questionnaire excludes them,
+   * without unilateral crashes. The same selection is used for all parts.
+   * @throws Exception
+   */
   private function getResearch_UVA_2026(): array {
-    $filter = $this->input['filter'];
+    $input = $this->input['filter'] ?? [];
 
-    $stats = [];
+    $filter = [
+      'questionnaireId' => (int)($input['questionnaireId'] ?? 0),
+      'period'          => (string)($input['period'] ?? ''),
+      'dateFrom'        => (string)($input['dateFrom'] ?? ''),
+      'dateTo'          => (string)($input['dateTo'] ?? ''),
+      'minArticles'     => max(1, (int)($input['minArticles'] ?? 25)),
+      'public'          => $this->user->admin? 0 : 1,
+    ];
 
-    $year = $filter['period'];
+    if ($filter['questionnaireId'] <= 0) throw new \Exception('No questionnaire selected');
 
+    $questionnaireInfo = $this->database->fetch(
+      'SELECT country_id, exclude_unilateral, public FROM questionnaires WHERE id=:id',
+      [':id' => $filter['questionnaireId']]);
+    if (! $questionnaireInfo) throw new \Exception('Questionnaire not found');
+    if (($filter['public'] === 1) && ($questionnaireInfo['public'] !== 1)) throw new \Exception('Questionnaire is not public');
+
+    $filter['country'] = $questionnaireInfo['country_id'];
+    $filter['noUnilateral'] = $questionnaireInfo['exclude_unilateral'] === 1? 1 : 0;
+
+    // The crashes of this overview
     $sqlWhere = '';
     $params = [];
-
     addPeriodWhereSql($sqlWhere, $params, $filter);
+    if ($filter['country'] !== 'UN') {
+      addSQLWhere($sqlWhere, 'c.countryid=:country');
+      $params[':country'] = $filter['country'];
+    }
+    if ($filter['noUnilateral'] === 1) addSQLWhere($sqlWhere, 'c.unilateral != 1');
 
-    $sql = "SELECT COUNT(*) FROM crashes c $sqlWhere;";
-    $stats['crashes'] = $this->database->fetchSingleValue($sql, $params);
+    $stats = [];
+    $stats['crashes'] = $this->database->fetchSingleValue("SELECT COUNT(*) FROM crashes c $sqlWhere;", $params);
+    $stats['articles'] = $this->database->fetchSingleValue("SELECT COUNT(*) FROM articles ar JOIN crashes c ON ar.crashid = c.id $sqlWhere;", $params);
 
-    $sql = "SELECT COUNT(*) FROM articles a LEFT JOIN crashes c ON a.crashid = c.id $sqlWhere;";
-    $stats['articles'] = $this->database->fetchSingleValue($sql, $params);
+    $sql = <<<SQL
+SELECT
+  COALESCE(SUM(cp.health=3), 0) AS dead,
+  COALESCE(SUM(cp.health=2), 0) AS injured
+FROM crashpersons cp
+JOIN crashes c ON cp.crashid = c.id
+$sqlWhere;
+SQL;
+    $stats = array_merge($stats, $this->database->fetch($sql, $params));
 
-    // Load questionnaire results
-    $filter['public'] = ! $this->user->admin;
+    // Articles per outlet
+    $sql = <<<SQL
+SELECT
+  ar.sitename,
+  COUNT(*) AS articles
+FROM articles ar
+JOIN crashes c ON ar.crashid = c.id
+$sqlWhere
+GROUP BY ar.sitename
+ORDER BY articles DESC, ar.sitename;
+SQL;
+    $sources = $this->database->fetchAll($sql, $params);
 
+    // People per transportation mode
+    $sql = <<<SQL
+SELECT
+  cp.transportationmode,
+  SUM(cp.health=3) AS dead,
+  SUM(cp.health=2) AS injured,
+  COUNT(*)         AS total
+FROM crashpersons cp
+JOIN crashes c ON cp.crashid = c.id
+$sqlWhere
+GROUP BY cp.transportationmode
+ORDER BY dead DESC, injured DESC;
+SQL;
+    $persons = $this->database->fetchAll($sql, $params);
+
+    // Collision matrix: which transportation modes were involved when people were killed or injured
+    $sql = <<<SQL
+SELECT
+  c.id AS crashid,
+  c.unilateral,
+  cp.transportationmode,
+  cp.health
+FROM crashpersons cp
+JOIN crashes c ON cp.crashid = c.id
+$sqlWhere;
+SQL;
+    $crashes = $this->database->fetchAllGroup($sql, $params);
+    $crashPartners = [
+      'dead'    => $this->getCrashPartnerMatrix($crashes, 3),
+      'injured' => $this->getCrashPartnerMatrix($crashes, 2),
+    ];
+
+    // Questionnaire results. Months are crash months, like the paper.
     require_once 'Research.php';
-    $questionnaire = Research::loadQuestionnaireResults($filter);
+    $filterQuestionnaire = $filter;
+    unset($filterQuestionnaire['minArticles']);
+
+    $total     = Research::loadQuestionnaireResults($filterQuestionnaire);
+    $months    = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_month');
+    $crashType = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_type');
+    $crashDead = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_dead');
+    $outlets   = Research::loadQuestionnaireResults(array_merge($filterQuestionnaire, ['minArticles' => $filter['minArticles']]), 'source');
+
+    $totalResults = $total['bechdelResults'][0] ?? null;
+    $stats['articlesAnswered'] = $totalResults['total_articles'] ?? 0;
+
+    // Names of the transportation modes
+    $this->user->getTranslations();
 
     return [
-      'stats' => $stats,
-      'user' => $this->user->info(),
-      'questionnaire' => $questionnaire,
+      'user'          => $this->user->info(),
+      'questionnaire' => $total['questionnaire'],
+      'filter'        => $filter,
+      'stats'         => $stats,
+      'sources'       => $sources,
+      'persons'       => $persons,
+      'crashPartners' => $crashPartners,
+      'bechdel' => [
+        'total'     => $totalResults,
+        'months'    => $months['bechdelResults'],
+        'outlets'   => $outlets['bechdelResults'],
+        'crashType' => $crashType['bechdelResults'],
+        'crashDead' => $crashDead['bechdelResults'],
+      ],
     ];
+  }
+
+  /**
+   * For each transportation mode of the victims (people with this health): how many victims had a crash partner
+   * with each other transportation mode. Crash partner -1 is a unilateral crash. Same counting as the crash partner
+   * graph of the statistics page.
+   */
+  private function getCrashPartnerMatrix(array $crashes, int $health): array {
+    $matrix = [];
+
+    foreach ($crashes as $crashPersons) {
+      $unilateral = false;
+      $modes = [];
+      $victims = [];
+
+      foreach ($crashPersons as $person) {
+        if ($person['unilateral'] === 1) $unilateral = true;
+        if (! in_array($person['transportationmode'], $modes)) $modes[] = $person['transportationmode'];
+        if ($person['health'] === $health) $victims[] = $person;
+      }
+
+      foreach ($victims as $victim) {
+        $victimMode = $victim['transportationmode'];
+
+        if ($unilateral) $partnerModes = [-1];
+        else if (count($modes) === 1) $partnerModes = [$victimMode];
+        else $partnerModes = array_values(array_filter($modes, fn($mode) => $mode !== $victimMode));
+
+        foreach ($partnerModes as $partnerMode) {
+          $matrix[$victimMode][$partnerMode] = ($matrix[$victimMode][$partnerMode] ?? 0) + 1;
+        }
+      }
+    }
+
+    $out = [];
+    foreach ($matrix as $victimMode => $partners) {
+      arsort($partners);
+      $partnersOut = [];
+      foreach ($partners as $partnerMode => $count) {
+        $partnersOut[] = ['transportationMode' => $partnerMode, 'victims' => $count];
+      }
+      $out[] = ['transportationMode' => $victimMode, 'victims' => array_sum($partners), 'crashPartners' => $partnersOut];
+    }
+
+    usort($out, fn($a, $b) => $b['victims'] <=> $a['victims']);
+
+    return $out;
   }
 
   private function getTaskWorkerStatus(): array {

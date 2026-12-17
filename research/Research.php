@@ -1,6 +1,38 @@
 <?php
 
 class Research {
+  // People walking, cycling or in a wheelchair
+  const NON_MOTORIZED_MODES = [1, 2, 14];
+
+  private static function initBechdelResults($questions): array {
+    $results = [
+      'yes' => 0,
+      'no' => 0,
+      'not_determinable' => 0,
+      'total_articles' => 0,
+      'total_questions_passed' => [],
+    ];
+
+    for ($i=0; $i<=count($questions); $i++) {
+      $results['total_questions_passed'][$i] = 0;
+    }
+
+    return $results;
+  }
+
+  /**
+   * motorized_non_motorized: a motorized and a non-motorized party. motorized: only motorized parties.
+   * other: only non-motorized parties, or the transportation modes are unknown.
+   */
+  private static function getCrashTypeGroup(array $article): string {
+    $motorized = $article['crash_motorized'] == 1;
+    $nonMotorized = $article['crash_non_motorized'] == 1;
+
+    if ($motorized && $nonMotorized) return 'motorized_non_motorized';
+    else if ($motorized) return 'motorized';
+    else return 'other';
+  }
+
   static function getBechdelResult(array $answers): array {
     $bechdelResult = Answer::yes;
 
@@ -61,7 +93,9 @@ SQL;
     $params = [':questionnaire_id' => $filter['questionnaireId']];
     $questionnaire = $database->fetch($sql, $params);
 
-    if (($filter['public'] === 1) && ($questionnaire['public'] !== 1)) {
+    if (! $questionnaire) throw new \Exception("Questionnaire " . $filter['questionnaireId'] . " not found");
+
+    if ((! empty($filter['public'])) && ($questionnaire['public'] !== 1)) {
       throw new \Exception("Questionnaire " . $filter['questionnaireId'] . " is not public");
     }
 
@@ -173,22 +207,19 @@ ORDER BY qq.question_order
 SQL;
       $questionnaire['questions'] = $database->fetchAll($sql, [':questionnaire_id' => $filter['questionnaireId']]);
 
-      function initBechdelResults($questions): array {
-        $results = [
-          'yes' => 0,
-          'no' => 0,
-          'not_determinable' => 0,
-          'total_articles' => 0,
-          'total_questions_passed' => [],
-        ];
-
-        for ($i=0; $i<=count($questions); $i++) {
-          $results['total_questions_passed'][$i] = 0;
-        };
-
-        return $results;
+      // Crash type groups need the people in the crash
+      $sqlCrashType = '';
+      if ($group === 'crash_type') {
+        $nonMotorized = implode(',', self::NON_MOTORIZED_MODES);
+        $sqlCrashType = <<<SQL
+  (SELECT MAX(cp.transportationmode IN ($nonMotorized)) FROM crashpersons cp WHERE cp.crashid = c.id) AS crash_non_motorized,
+  (SELECT MAX(cp.transportationmode NOT IN (0, $nonMotorized)) FROM crashpersons cp WHERE cp.crashid = c.id) AS crash_motorized,
+SQL;
+      } else if ($group === 'crash_dead') {
+        $sqlCrashType = "  (SELECT MAX(cp.health = 3) FROM crashpersons cp WHERE cp.crashid = c.id) AS crash_dead,\n";
       }
 
+      // The join on questionnaire_questions also filters on the questionnaire: a question can be in more than one questionnaire
       $sql = <<<SQL
 SELECT
   ar.crashid,
@@ -203,13 +234,15 @@ SELECT
   c.countryid                                           AS crash_countryid,
   YEAR(ar.publishedtime)                                AS article_year,
   EXTRACT(YEAR_MONTH FROM ar.publishedtime)             AS article_year_month,
+  EXTRACT(YEAR_MONTH FROM c.date)                       AS crash_year_month,
+$sqlCrashType
   GROUP_CONCAT(a.questionid ORDER BY qq.question_order) AS question_ids,
   GROUP_CONCAT(a.answer     ORDER BY qq.question_order) AS answers
 FROM answers a
   LEFT JOIN articles ar                ON ar.id = a.articleid
   LEFT JOIN crashes c                  ON ar.crashid = c.id
-  LEFT JOIN questionnaire_questions qq ON qq.question_id = a.questionid
-WHERE a.questionid in (SELECT question_id FROM questionnaire_questions WHERE questionnaire_id=:questionnaire_id)
+  JOIN questionnaire_questions qq      ON qq.question_id = a.questionid AND qq.questionnaire_id = :questionnaire_id
+WHERE 1=1
   $SQLWhereAnd
 GROUP BY a.articleid
 ORDER BY ar.publishedtime DESC;
@@ -264,12 +297,27 @@ SQL;
             break;
           }
 
+          case 'crash_month': {
+            $bechdelResultsGroup = &$bechdelResults[$article['crash_year_month']];
+            break;
+          }
+
+          case 'crash_type': {
+            $bechdelResultsGroup = &$bechdelResults[self::getCrashTypeGroup($article)];
+            break;
+          }
+
+          case 'crash_dead': {
+            $bechdelResultsGroup = &$bechdelResults[$article['crash_dead'] == 1? 'killed' : 'not_killed'];
+            break;
+          }
+
           default: $bechdelResultsGroup = &$bechdelResults;
         }
 
         // Initialize every group to zero if the first article in the group
         if (! isset($bechdelResultsGroup)) {
-          $bechdelResultsGroup = initBechdelResults($questionnaire['questions']);
+          $bechdelResultsGroup = self::initBechdelResults($questionnaire['questions']);
         }
 
         if ($articleBechdel['result'] !== null) {
@@ -321,7 +369,7 @@ SQL;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
-      } else if ($group === 'month') {
+      } else if (($group === 'month') || ($group === 'crash_month')) {
         $resultsArray = [];
         foreach ($bechdelResults as $yearMonth => $bechdelResult) {
           $bechdelResult['yearmonth'] = (string)$yearMonth;
@@ -339,6 +387,13 @@ SQL;
         $resultsArray = [];
         foreach ($bechdelResults as $countryId => $bechdelResult) {
           $bechdelResult['countryid'] = $countryId;
+          $resultsArray[] = $bechdelResult;
+        }
+        $result['bechdelResults'] = $resultsArray;
+      } else if (($group === 'crash_type') || ($group === 'crash_dead')) {
+        $resultsArray = [];
+        foreach ($bechdelResults ?? [] as $groupName => $bechdelResult) {
+          $bechdelResult['group'] = $groupName;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
