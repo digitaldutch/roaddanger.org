@@ -694,6 +694,7 @@ SQL;
     $months    = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_month');
     $crashType = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_type');
     $crashDead = Research::loadQuestionnaireResults($filterQuestionnaire, 'crash_dead');
+    $medium    = Research::loadQuestionnaireResults($filterQuestionnaire, 'medium');
     $outlets   = Research::loadQuestionnaireResults(array_merge($filterQuestionnaire, ['minArticles' => $filter['minArticles']]), 'source');
 
     $totalResults = $total['bechdelResults'][0] ?? null;
@@ -717,6 +718,7 @@ SQL;
         'outlets'   => $outlets['bechdelResults'],
         'crashType' => $crashType['bechdelResults'],
         'crashDead' => $crashDead['bechdelResults'],
+        'medium'    => $medium['bechdelResults'],
       ],
     ];
   }

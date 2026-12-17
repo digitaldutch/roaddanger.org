@@ -33,6 +33,17 @@ class Research {
     else return 'other';
   }
 
+  /**
+   * print: an article from a newspaper archive (no url) whose outlet name is not a website, like "De Stentor".
+   * online: all other articles, like "De Stentor.nl" or an article with a url.
+   */
+  private static function getMediumGroup(array $article): string {
+    $hasUrl = trim($article['url'] ?? '') !== '';
+    $siteIsWebsite = preg_match('/\.[a-z]{2,}$/i', trim($article['sitename'] ?? '')) === 1;
+
+    return ($hasUrl || $siteIsWebsite)? 'online' : 'print';
+  }
+
   static function getBechdelResult(array $answers): array {
     $bechdelResult = Answer::yes;
 
@@ -312,12 +323,30 @@ SQL;
             break;
           }
 
+          case 'medium': {
+            $bechdelResultsGroup = &$bechdelResults[self::getMediumGroup($article)];
+            break;
+          }
+
           default: $bechdelResultsGroup = &$bechdelResults;
         }
 
         // Initialize every group to zero if the first article in the group
         if (! isset($bechdelResultsGroup)) {
           $bechdelResultsGroup = self::initBechdelResults($questionnaire['questions']);
+          if ($group === 'medium') {
+            $bechdelResultsGroup['title_words'] = 0;
+            $bechdelResultsGroup['titles'] = 0;
+          }
+        }
+
+        // Print headlines are much shorter than online headlines
+        if (($group === 'medium') && ($articleBechdel['result'] !== null)) {
+          $title = trim($article['title'] ?? '');
+          if ($title !== '') {
+            $bechdelResultsGroup['title_words'] += count(preg_split('/\s+/u', $title));
+            $bechdelResultsGroup['titles'] += 1;
+          }
         }
 
         if ($articleBechdel['result'] !== null) {
@@ -390,7 +419,7 @@ SQL;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
-      } else if (($group === 'crash_type') || ($group === 'crash_dead')) {
+      } else if (in_array($group, ['crash_type', 'crash_dead', 'medium'])) {
         $resultsArray = [];
         foreach ($bechdelResults ?? [] as $groupName => $bechdelResult) {
           $bechdelResult['group'] = $groupName;

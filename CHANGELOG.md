@@ -1,5 +1,9 @@
 # Changelog
 
+17 december 2026 v912:
+- Research, year overview: new part 9 "Scores for online and print", like figure 9 of the UvA paper, with the words per headline. Print: articles from a newspaper archive without a link whose outlet name is not a website (like "De Stentor"). With a CSV download.
+- Research, year overview: the header of the outlet list no longer shows the rows through it. More space between the killed and injured collision matrix.
+
 17 december 2026 v911:
 - Research, year overview: new part 3 "Crash locations", a map with a dot for each crash (red: people killed), like figure 3 of the UvA paper. Click a dot to open the crash. With a CSV download. The parts after it moved up one number.
 

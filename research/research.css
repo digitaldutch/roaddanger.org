@@ -93,9 +93,13 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaSectionHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .uvaSectionHeader h2 { margin: 0; font-size: 18px; font-weight: normal; }
 .uvaSection h3 { margin: 10px 0 4px; font-size: 15px; font-weight: normal; }
+.uvaScrollX + h3 { margin-top: 32px; }
 .uvaTable { margin-top: 6px; }
 .uvaTable td.number { text-align: right; }
 .uvaScroll { max-height: 500px; overflow: auto; }
+/* The page scrolls: headers only stick inside a scroll box, with a solid background so rows do not show through */
+.uvaTable th { position: static; }
+.uvaScroll .uvaTable th { position: sticky; background-color: #1f0806; }
 .uvaScrollX { overflow-x: auto; }
 .uvaMap { width: 100%; height: 600px; border-radius: 4px; }
 .uvaMapLegend { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; }

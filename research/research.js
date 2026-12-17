@@ -1483,8 +1483,14 @@ function uvaCrashTypeText(group) {
     case 'other': return 'Other';
     case 'killed': return 'People killed';
     case 'not_killed': return 'Nobody killed';
+    case 'online': return 'Online';
+    case 'print': return 'Print';
     default: return group;
   }
+}
+
+function uvaTitleWords(row) {
+  return row.titles > 0? row.title_words / row.titles : 0;
 }
 
 function uvaPartnerModeText(transportationMode) {
@@ -1610,20 +1616,29 @@ function getUvaReportHtml(response) {
   const months = (response.bechdel.months ?? []).slice().sort((a, b) => a.yearmonth.localeCompare(b.yearmonth));
   html += uvaSection('months', '7. Scores per crash month', '', getUvaBarsHtml(months, questions, getUvaMonthLabel));
 
-  // 7. Per outlet
+  // 8. Per outlet
   const outlets = (response.bechdel.outlets ?? []).slice().sort((a, b) => b.average - a.average);
   html += uvaSection('outlets', '8. Scores per outlet', `Outlets with at least ${response.filter.minArticles} articles with a score, best average score first.`,
     getUvaBarsHtml(outlets, questions, row => row.sitename ?? ''));
 
-  // 8. Crash type
-  const order = ['motorized_non_motorized', 'motorized', 'other', 'killed', 'not_killed'];
+  const order = ['online', 'print', 'motorized_non_motorized', 'motorized', 'other', 'killed', 'not_killed'];
   const sortGroups = rows => (rows ?? []).slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-  html += uvaSection('crashType', '9. Scores per crash type',
+
+  // 9. Online or print
+  const mediumRows = sortGroups(response.bechdel.medium);
+  const wordsText = mediumRows.map(row => `${uvaCrashTypeText(row.group).toLowerCase()} ${uvaTitleWords(row).toLocaleString(undefined, {maximumFractionDigits: 1})}`).join(', ');
+  html += uvaSection('medium', '9. Scores for online and print',
+    'Print: articles from a newspaper archive without a link, whose outlet name is not a website (like "De Stentor"). Online: all other articles (like "De Stentor.nl").' +
+    (wordsText? ` Words per headline: ${wordsText}.` : ''),
+    getUvaBarsHtml(mediumRows, questions, row => uvaCrashTypeText(row.group)));
+
+  // 10. Crash type
+  html += uvaSection('crashType', '10. Scores per crash type',
     'Non-motorized: people walking, cycling or in a wheelchair. Other: only non-motorized parties, or unknown transportation modes.',
     getUvaBarsHtml(sortGroups(response.bechdel.crashType), questions, row => uvaCrashTypeText(row.group)));
 
-  // 9. Killed or not
-  html += uvaSection('crashDead', '10. Scores for crashes with and without people killed', '',
+  // 11. Killed or not
+  html += uvaSection('crashDead', '11. Scores for crashes with and without people killed', '',
     getUvaBarsHtml(sortGroups(response.bechdel.crashDead), questions, row => uvaCrashTypeText(row.group)));
 
   return html;
@@ -1700,6 +1715,8 @@ function getUvaCsvRows(id) {
     case 'outlets': return bechdelRows(data.bechdel.outlets, 'outlet', row => row.sitename);
     case 'crashType': return bechdelRows(data.bechdel.crashType, 'crash_type', row => row.group);
     case 'crashDead': return bechdelRows(data.bechdel.crashDead, 'crash_type', row => row.group);
+    case 'medium': return bechdelRows(data.bechdel.medium, 'medium', row => row.group)
+      .map((row, i) => [...row, i === 0? 'words_per_headline' : uvaTitleWords(data.bechdel.medium.find(m => m.group === row[0])).toFixed(1)]);
     default: return [];
   }
 }
