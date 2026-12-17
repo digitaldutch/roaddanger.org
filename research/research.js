@@ -1383,12 +1383,75 @@ async function loadResearch_UVA_2026() {
     uvaData = response;
     report.innerHTML = getUvaReportHtml(response);
     tippy('#uvaReport [data-tippy-content]');
+    showUvaMap(response);
 
   } catch (error) {
     showError(error.message);
   } finally {
     if (loadNumber === uvaLoadCounter) spinnerLoad.style.display = 'none';
   }
+}
+
+let uvaMap = null;
+
+function showUvaMap(response) {
+  if (uvaMap) {
+    uvaMap.remove();
+    uvaMap = null;
+  }
+
+  const container = document.getElementById('uvaMap');
+  if (! container || (typeof mapboxgl === 'undefined')) return;
+
+  const features = response.locations.map(crash => ({
+    type: 'Feature',
+    geometry: {type: 'Point', coordinates: [Number(crash.lng), Number(crash.lat)]},
+    properties: {id: crash.id, date: crash.date, dead: Number(crash.dead), injured: Number(crash.injured)},
+  }));
+
+  mapboxgl.accessToken = mapboxKey;
+  uvaMap = new mapboxgl.Map({
+    container: container,
+    style: 'mapbox://styles/mapbox/light-v11',
+    center: [0, 20],
+    zoom: 1,
+    cooperativeGestures: true,
+  });
+  uvaMap.addControl(new mapboxgl.NavigationControl({showCompass: false}));
+
+  // Zoom to the crashes. A few crashes far away (or with a wrong location) are left out of the view.
+  if (features.length > 0) {
+    const percentile = (values, fraction) => values[Math.min(values.length - 1, Math.floor(fraction * values.length))];
+    const lngs = features.map(feature => feature.geometry.coordinates[0]).sort((a, b) => a - b);
+    const lats = features.map(feature => feature.geometry.coordinates[1]).sort((a, b) => a - b);
+    const bounds = [[percentile(lngs, 0.005), percentile(lats, 0.005)], [percentile(lngs, 0.995), percentile(lats, 0.995)]];
+    uvaMap.fitBounds(bounds, {padding: 20, animate: false, maxZoom: 12});
+  }
+
+  uvaMap.on('load', () => {
+    uvaMap.addSource('crashes', {type: 'geojson', data: {type: 'FeatureCollection', features: features}});
+    uvaMap.addLayer({
+      id: 'crashes',
+      type: 'circle',
+      source: 'crashes',
+      paint: {
+        'circle-color': ['case', ['>', ['get', 'dead'], 0], '#d32f2f', '#1e64c8'],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 4, 14, 7],
+        'circle-opacity': 0.7,
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 5, 0, 10, 0.5],
+        'circle-stroke-color': '#ffffff',
+      },
+    });
+    // Crashes with people killed on top
+    uvaMap.setLayoutProperty('crashes', 'circle-sort-key', ['get', 'dead']);
+
+    uvaMap.on('mouseenter', 'crashes', () => uvaMap.getCanvas().style.cursor = 'pointer');
+    uvaMap.on('mouseleave', 'crashes', () => uvaMap.getCanvas().style.cursor = '');
+    uvaMap.on('click', 'crashes', event => {
+      const crashId = parseInt(event.features[0].properties.id);
+      if (crashId > 0) window.open('/' + crashId, '_blank');
+    });
+  });
 }
 
 function uvaPeriodText(filter) {
@@ -1511,17 +1574,25 @@ function getUvaReportHtml(response) {
   html += uvaSection('sources', '2. Articles per outlet', `${response.sources.length} outlets.`, `
 <div class="uvaScroll"><table class="dataTable uvaTable"><tr><th>Outlet</th><th>Articles</th><th></th></tr>${htmlSources}</table></div>`);
 
+  // 3. Crash locations
+  const crashesWithoutLocation = stats.crashes - response.locations.length;
+  const locationIntro = `${response.locations.length.toLocaleString()} crashes with a location` +
+    (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot to open the crash.';
+  html += uvaSection('locations', '3. Crash locations', locationIntro, `
+<div id="uvaMap" class="uvaMap"></div>
+<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"></span>People killed<span class="uvaMapDot uvaMapDotOther"></span>No one killed</div>`);
+
   // 3. People per transportation mode
   let htmlPersons = '';
   for (const row of response.persons) {
     htmlPersons += `<tr><td><div class="uvaMode"><div class="iconSmall ${transportationModeImageClassName(row.transportationmode, true)}"></div>${transportationModeText(row.transportationmode)}</div></td>
 <td class="number">${Number(row.dead).toLocaleString()}</td><td class="number">${Number(row.injured).toLocaleString()}</td><td class="number">${Number(row.total).toLocaleString()}</td></tr>`;
   }
-  html += uvaSection('persons', '3. People per transportation mode', '', `
+  html += uvaSection('persons', '4. People per transportation mode', '', `
 <table class="dataTable uvaTable"><tr><th>Transportation mode</th><th>Killed</th><th>Injured</th><th>All people</th></tr>${htmlPersons}</table>`);
 
   // 4. Collision matrix
-  html += uvaSection('crashPartners', '4. Collision matrix',
+  html += uvaSection('crashPartners', '5. Collision matrix',
     'Rows: transportation mode of the people killed or injured. Columns: the other transportation modes in the crash. This does not say who is guilty.',
     '<h3>Killed</h3>' + getUvaMatrixHtml(response.crashPartners.dead) + '<h3>Injured</h3>' + getUvaMatrixHtml(response.crashPartners.injured));
 
@@ -1532,27 +1603,27 @@ function getUvaReportHtml(response) {
   }
   const total = response.bechdel.total;
   const htmlTotalBar = total? getUvaBarsHtml([total], questions, () => 'All articles') : '<div class="notice">No answered articles found</div>';
-  html += uvaSection('scores', '5. Scores of the headlines', `${(total?.total_articles ?? 0).toLocaleString()} articles with a score.`, htmlTotalBar + `
+  html += uvaSection('scores', '6. Scores of the headlines', `${(total?.total_articles ?? 0).toLocaleString()} articles with a score.`, htmlTotalBar + `
 <table class="dataTable uvaTable"><tr><th>Score</th><th></th><th>Articles</th><th>Share</th><th>Passes at least</th></tr>${htmlScores}</table>`);
 
   // 6. Per month
   const months = (response.bechdel.months ?? []).slice().sort((a, b) => a.yearmonth.localeCompare(b.yearmonth));
-  html += uvaSection('months', '6. Scores per crash month', '', getUvaBarsHtml(months, questions, getUvaMonthLabel));
+  html += uvaSection('months', '7. Scores per crash month', '', getUvaBarsHtml(months, questions, getUvaMonthLabel));
 
   // 7. Per outlet
   const outlets = (response.bechdel.outlets ?? []).slice().sort((a, b) => b.average - a.average);
-  html += uvaSection('outlets', '7. Scores per outlet', `Outlets with at least ${response.filter.minArticles} articles with a score, best average score first.`,
+  html += uvaSection('outlets', '8. Scores per outlet', `Outlets with at least ${response.filter.minArticles} articles with a score, best average score first.`,
     getUvaBarsHtml(outlets, questions, row => row.sitename ?? ''));
 
   // 8. Crash type
   const order = ['motorized_non_motorized', 'motorized', 'other', 'killed', 'not_killed'];
   const sortGroups = rows => (rows ?? []).slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-  html += uvaSection('crashType', '8. Scores per crash type',
+  html += uvaSection('crashType', '9. Scores per crash type',
     'Non-motorized: people walking, cycling or in a wheelchair. Other: only non-motorized parties, or unknown transportation modes.',
     getUvaBarsHtml(sortGroups(response.bechdel.crashType), questions, row => uvaCrashTypeText(row.group)));
 
   // 9. Killed or not
-  html += uvaSection('crashDead', '9. Scores for crashes with and without people killed', '',
+  html += uvaSection('crashDead', '10. Scores for crashes with and without people killed', '',
     getUvaBarsHtml(sortGroups(response.bechdel.crashDead), questions, row => uvaCrashTypeText(row.group)));
 
   return html;
@@ -1617,6 +1688,8 @@ function getUvaCsvRows(id) {
     case 'keyFigures': return [['figure', 'value'], ['crashes', data.stats.crashes], ['articles', data.stats.articles],
       ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured]];
     case 'sources': return [['outlet', 'articles'], ...data.sources.map(row => [row.sitename, row.articles])];
+    case 'locations': return [['crash_id', 'crash_date', 'latitude', 'longitude', 'killed', 'injured'],
+      ...data.locations.map(row => [row.id, row.date, row.lat, row.lng, row.dead, row.injured])];
     case 'persons': return [['transportation_mode', 'killed', 'injured', 'all_people'],
       ...data.persons.map(row => [transportationModeText(row.transportationmode), row.dead, row.injured, row.total])];
     case 'crashPartners': return [['health', 'victim_transportation_mode', 'partner_transportation_mode', 'victims'],

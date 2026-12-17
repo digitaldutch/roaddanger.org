@@ -1,5 +1,8 @@
 # Changelog
 
+17 december 2026 v911:
+- Research, year overview: new part 3 "Crash locations", a map with a dot for each crash (red: people killed), like figure 3 of the UvA paper. Click a dot to open the crash. With a CSV download. The parts after it moved up one number.
+
 17 december 2026 v910:
 - Menu: the year overview is now called "Year overview" (it did not fit). The text key research_uva_2026 is now year_overview.
   - install/rename_translation_research_uva_2026.sql: on existing websites run step 1, upload this version, then run step 2 (both done on the live database).

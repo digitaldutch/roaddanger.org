@@ -669,6 +669,22 @@ SQL;
       'injured' => $this->getCrashPartnerMatrix($crashes, 2),
     ];
 
+    // Crash locations for the map
+    $sqlWhereMap = $sqlWhere;
+    addSQLWhere($sqlWhereMap, 'c.latitude IS NOT NULL AND c.longitude IS NOT NULL');
+    $sql = <<<SQL
+SELECT
+  c.id,
+  c.date,
+  ROUND(c.latitude, 5)  AS lat,
+  ROUND(c.longitude, 5) AS lng,
+  (SELECT COUNT(*) FROM crashpersons cp WHERE cp.crashid = c.id AND cp.health = 3) AS dead,
+  (SELECT COUNT(*) FROM crashpersons cp WHERE cp.crashid = c.id AND cp.health = 2) AS injured
+FROM crashes c
+$sqlWhereMap;
+SQL;
+    $locations = $this->database->fetchAll($sql, $params);
+
     // Questionnaire results. Months are crash months, like the paper.
     require_once 'Research.php';
     $filterQuestionnaire = $filter;
@@ -694,6 +710,7 @@ SQL;
       'sources'       => $sources,
       'persons'       => $persons,
       'crashPartners' => $crashPartners,
+      'locations'     => $locations,
       'bechdel' => [
         'total'     => $totalResults,
         'months'    => $months['bechdelResults'],

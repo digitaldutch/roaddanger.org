@@ -34,6 +34,7 @@ if ($pageType === PageType::questionnaireSetup) {
   $mainHTML = HtmlResearch::page_AI_tasks();
 } else if ($pageType === PageType::research_uva_2026) {
   $head .= "\n<script src='/scripts/d3.v7.js?v=$VERSION'></script>";
+  $head .= "\n<script src='" . MAPBOX_GL_JS . "'></script><link href='" . MAPBOX_GL_CSS . "' type='text/css' rel='stylesheet'>";
   $mainHTML = HtmlResearch::pageResearch_UVA_2026();
 }
 
