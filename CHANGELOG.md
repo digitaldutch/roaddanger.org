@@ -1,5 +1,9 @@
 # Changelog
 
+17 december 2026 v909:
+- Research, year overview: loads at once when you change a filter. The Load data button is gone. A custom period loads when both dates are filled in.
+- Menu: "Research UVA 2026" is now "Media humanization · year overview" (key research_uva_2026, all languages; done on the live database). install/init_data.sql has the new texts.
+
 17 december 2026 v908:
 - Research: the page research_uva_2026 is now a year overview of a public media humanization questionnaire, in the order of the UvA paper about 2024: key figures, articles per outlet, people per transportation mode, collision matrix, scores, and scores per crash month, outlet and crash type (motorized vs non-motorized, killed or not). Crash date, the country of the questionnaire, no unilateral crashes. A CSV download for each part. Visible to everyone.
 - Questionnaire results: a question that is in more than one questionnaire no longer counts twice. A questionnaire that is not public can only be loaded by administrators (the check never worked).

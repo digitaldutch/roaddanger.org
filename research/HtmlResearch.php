@@ -806,11 +806,11 @@ HTML;
 
     <div id="groupPeriodCustom" style="display: none;">
       <div class="toolbarItem">
-        <input id="searchDateFrom" class="filterItem active" type="date" data-tippy-content="Start date">
+        <input id="searchDateFrom" class="filterItem active" type="date" onchange="changeFilterUVA2026();" data-tippy-content="Start date">
       </div>
 
       <div class="toolbarItem">
-        <input id="searchDateTo" class="filterItem active" type="date" data-tippy-content="End date">
+        <input id="searchDateTo" class="filterItem active" type="date" onchange="changeFilterUVA2026();" data-tippy-content="End date">
       </div>
     </div>
 
@@ -821,10 +821,6 @@ HTML;
         <option value="25" selected>Outlets: min. 25 articles</option>
         <option value="50">Outlets: min. 50 articles</option>
       </select>
-    </div>
-
-    <div class="toolbarItem">
-      <div class="button buttonMobileSmall buttonImportant" style="margin-left: 0;" onclick="loadResearch_UVA_2026()">Load data</div>
     </div>
 
   </div>

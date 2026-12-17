@@ -506,10 +506,20 @@ function questionnaireResultsFilterChange() {
   document.getElementById('questionnaireResults').style.display = 'none';
 }
 
+// Loads at once on every change. A custom period loads when both dates are filled in.
 function changeFilterUVA2026() {
   updateFilterPeriodCustomGUI();
 
-  document.getElementById('uvaReport').innerHTML = '';
+  if (document.getElementById('filterResearchPeriod').value === 'custom') {
+    const dateFrom = document.getElementById('searchDateFrom').value;
+    const dateTo = document.getElementById('searchDateTo').value;
+    if ((! dateFrom) || (! dateTo)) {
+      document.getElementById('uvaReport').innerHTML = '';
+      return;
+    }
+  }
+
+  loadResearch_UVA_2026();
 }
 
 function getBarSegment(widthPercentage, backgroundColor, textColor, text='', tooltip='') {
@@ -1327,8 +1337,11 @@ function initResearch_UVA_2026(url) {
   loadResearch_UVA_2026();
 }
 
+let uvaLoadCounter = 0;
+
 async function loadResearch_UVA_2026() {
   const report = document.getElementById('uvaReport');
+  const loadNumber = ++uvaLoadCounter;
 
   try {
     spinnerLoad.style.display = 'block';
@@ -1357,6 +1370,9 @@ async function loadResearch_UVA_2026() {
 
     const response = await fetchFromServer('/research/ajaxResearch.php?function=getResearch_UVA_2026', {filter: filter});
 
+    // The user changed the filter again while this was loading
+    if (loadNumber !== uvaLoadCounter) return;
+
     if (response.user) updateLoginGUI(response.user);
 
     if (response.error) {
@@ -1371,7 +1387,7 @@ async function loadResearch_UVA_2026() {
   } catch (error) {
     showError(error.message);
   } finally {
-    spinnerLoad.style.display = 'none';
+    if (loadNumber === uvaLoadCounter) spinnerLoad.style.display = 'none';
   }
 }
 
