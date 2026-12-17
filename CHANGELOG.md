@@ -1,5 +1,8 @@
 # Changelog
 
+17 december 2026 v913:
+- install/import_lexisnexis_scores.php: imports the scores of the UvA paper about 2024 (q1–q3 of analysis_corpus_2024.csv) as answers to questions 10, 11 and 12, as AI answers of "openai/gpt-5.1 (UvA paper 2024)". Existing answers are not overwritten. Done on the live database.
+
 17 december 2026 v912:
 - Research, year overview: new part 9 "Scores for online and print", like figure 9 of the UvA paper, with the words per headline. Print: articles from a newspaper archive without a link whose outlet name is not a website (like "De Stentor"). With a CSV download.
 - Research, year overview: the header of the outlet list no longer shows the rows through it. More space between the killed and injured collision matrix.
