@@ -1,5 +1,8 @@
 # Changelog
 
+17 december 2026 v914:
+- Research, year overview: the key figures show who scored the articles ("Scored by"): the number of articles per AI model, or human, from the answer to question 1. Also in the CSV.
+
 17 december 2026 v913:
 - install/import_lexisnexis_scores.php: imports the scores of the UvA paper about 2024 (q1–q3 of analysis_corpus_2024.csv) as answers to questions 10, 11 and 12, as AI answers of "openai/gpt-5.1 (UvA paper 2024)". Existing answers are not overwritten. Done on the live database.
 

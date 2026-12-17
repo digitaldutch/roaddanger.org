@@ -685,6 +685,27 @@ $sqlWhereMap;
 SQL;
     $locations = $this->database->fetchAll($sql, $params);
 
+    // Who scored the articles: the answer to the first question of the questionnaire, as stored with the answer
+    $sqlWhereScored = $sqlWhere;
+    addSQLWhere($sqlWhereScored, 'qq.question_order = (SELECT MIN(qq2.question_order) FROM questionnaire_questions qq2 WHERE qq2.questionnaire_id = :questionnaire_id2)');
+    $sql = <<<SQL
+SELECT
+  a.answered_by_type,
+  a.ai_info,
+  COUNT(*) AS articles
+FROM answers a
+JOIN articles ar ON ar.id = a.articleid
+JOIN crashes c   ON c.id = ar.crashid
+JOIN questionnaire_questions qq ON qq.question_id = a.questionid AND qq.questionnaire_id = :questionnaire_id
+$sqlWhereScored
+GROUP BY a.answered_by_type, a.ai_info
+ORDER BY articles DESC;
+SQL;
+    $scoredBy = $this->database->fetchAll($sql, array_merge($params, [
+      ':questionnaire_id'  => $filter['questionnaireId'],
+      ':questionnaire_id2' => $filter['questionnaireId'],
+    ]));
+
     // Questionnaire results. Months are crash months, like the paper.
     require_once 'Research.php';
     $filterQuestionnaire = $filter;
@@ -712,6 +733,7 @@ SQL;
       'persons'       => $persons,
       'crashPartners' => $crashPartners,
       'locations'     => $locations,
+      'scoredBy'      => $scoredBy,
       'bechdel' => [
         'total'     => $totalResults,
         'months'    => $months['bechdelResults'],
