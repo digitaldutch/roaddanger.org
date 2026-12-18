@@ -253,6 +253,33 @@ create table answers
       on update cascade on delete cascade
 );
 
+create table answers_log
+(
+  id               int auto_increment
+    primary key,
+  articleid        int                                   not null,
+  questionid       int                                   not null,
+  answer           tinyint(1)                            null,
+  explanation      varchar(200)                          null,
+  answered_by_type smallint                              not null comment '1: human; 2: AI',
+  userid           int                                   null comment 'the person who answered',
+  ai_info          varchar(100)                          null comment 'the AI model',
+  source           varchar(20)                           not null comment 'form, ai, import or initial (copied from answers when the log was made)',
+  answered_at      timestamp default current_timestamp() not null,
+  constraint answers_log_articles_id_fk
+    foreign key (articleid) references articles (id)
+      on update cascade on delete cascade,
+  constraint answers_log_questions_id_fk
+    foreign key (questionid) references questions (id)
+      on update cascade on delete cascade,
+  constraint answers_log_users_id_fk
+    foreign key (userid) references users (id)
+      on update cascade on delete set null
+) comment 'every answer ever given, also the ones that were overwritten in answers';
+
+create index answers_log__index_article_question
+  on answers_log (articleid, questionid);
+
 create index articles__index_crashid
   on articles (crashid);
 

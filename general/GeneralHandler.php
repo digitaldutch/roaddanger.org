@@ -760,6 +760,7 @@ SQL;
       $this->input['questionId'],
       $this->input['answer'],
       $this->input['justification'],
+      userId: $this->user->id,
     );
 
     return [];
@@ -774,6 +775,9 @@ SQL;
     ];
     $sql = "UPDATE answers SET explanation= :justification WHERE articleid=:articleid AND questionid=:questionid;";
     $this->database->execute($sql, $params);
+
+    $this->database->logAnswerExplanation($this->input['articleId'], $this->input['questionId'],
+      $this->input['justification'], $this->user->id);
 
     return [];
   }

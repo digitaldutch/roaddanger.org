@@ -15,6 +15,8 @@
  * The answers are saved as AI answers with the model below. An article that already has an answer to one of the
  * questions is skipped: answers are never overwritten. To undo the import:
  *   DELETE FROM answers WHERE ai_info = 'openai/gpt-5.1 (UvA paper 2024)';
+ *   DELETE FROM answers_log WHERE ai_info = 'openai/gpt-5.1 (UvA paper 2024)' AND source = 'import';
+ * The answers are also added to answers_log (if the website has that table).
  */
 
 if (php_sapi_name() !== 'cli') die('Script may only run from command line');
@@ -104,6 +106,9 @@ INSERT INTO answers (articleid, questionid, answer, explanation, answered_by_typ
 VALUES (:articleid, :questionid, :answer, :explanation, 2, :ai_info, NOW());
 SQL;
 
+$hasLog = (bool)$database->fetchSingleValue(
+  "SELECT count(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'answers_log'");
+
 if ($apply) {
   $database->beginTransaction();
   try {
@@ -117,6 +122,7 @@ if ($apply) {
           ':explanation' => $score['reason'] === '' ? null : $score['reason'],
           ':ai_info'     => AI_INFO,
         ]);
+        if ($hasLog) $database->logAnswer($articleId, $questionId, $answer, $score['reason'], 2, AI_INFO, null, 'import');
       }
     }
     $database->commit();

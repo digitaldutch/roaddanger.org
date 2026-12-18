@@ -111,7 +111,7 @@ class OpenRouterAIClient {
         $question->ai_info = $AIResults['model'];
 
         $database->saveAnswer($articleId, $question->id, $question->answer_id,
-          $question->justification, true, $question->ai_info);
+          $question->justification, true, $question->ai_info, source: 'ai');
       }
     }
 

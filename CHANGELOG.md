@@ -1,5 +1,11 @@
 # Changelog
 
+18 december 2026 v915:
+- New table answers_log: every answer to a question, by a person or an AI, also when it is overwritten later in answers. With who answered (user or AI model), the explanation, the source (form, ai, import or initial) and the time. answers keeps one answer per article and question and works as before.
+  - install/add_table_answers_log.sql: on existing websites run it once before uploading this version. It copies the current answers into the log as source initial. Also in install/createdatabase.sql.
+  - The explanation that a person types after the answer is added to their last answer in the log.
+  - install/import_lexisnexis_scores.php also adds its answers to the log.
+
 17 december 2026 v914:
 - Research, year overview: the key figures show who scored the articles ("Scored by"): the number of articles per AI model, or human, from the answer to question 1. Also in the CSV.
 

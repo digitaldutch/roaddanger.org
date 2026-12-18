@@ -257,7 +257,12 @@ class Database {
     return $this->fetchAllValues("SELECT DISTINCT country_id FROM questionnaires WHERE active=1 ORDER BY country_id;");
   }
 
-  public function saveAnswer($articleId, $questionId, $answer, $answerJustification=null, $answeredWithAI=false, $aiInfo=null): void {
+  /**
+   * Saves the answer in answers (one per article and question) and adds it to answers_log, which keeps every answer.
+   * $source: form (a person), ai or import.
+   */
+  public function saveAnswer($articleId, $questionId, $answer, $answerJustification=null, $answeredWithAI=false, $aiInfo=null,
+                             ?int $userId=null, string $source='form'): void {
     $params = [
       ':articleid' => $articleId,
       ':questionid' => $questionId,
@@ -291,6 +296,54 @@ SQL;
       $sql = "UPDATE answers SET explanation=:justification WHERE articleid=:articleid AND questionid=:questionid;";
       $this->execute($sql, $params);
     }
+
+    $this->logAnswer($articleId, $questionId, $answer, $answerJustification, $answeredWithAI? 2 : 1,
+      $answeredWithAI? $aiInfo : null, $userId, $source);
+  }
+
+  /**
+   * Adds an answer to answers_log. An empty explanation is saved as NULL.
+   */
+  public function logAnswer($articleId, $questionId, $answer, ?string $explanation, int $answeredByType, ?string $aiInfo,
+                            ?int $userId, string $source): void {
+    $explanation = trim($explanation ?? '');
+
+    $sql = <<<SQL
+INSERT INTO answers_log (articleid, questionid, answer, explanation, answered_by_type, userid, ai_info, source)
+VALUES (:articleid, :questionid, :answer, :explanation, :answered_by_type, :userid, :ai_info, :source);
+SQL;
+
+    $this->execute($sql, [
+      ':articleid'        => $articleId,
+      ':questionid'       => $questionId,
+      ':answer'           => $answer,
+      ':explanation'      => $explanation === '' ? null : mb_substr($explanation, 0, 200),
+      ':answered_by_type' => $answeredByType,
+      ':userid'           => $userId,
+      ':ai_info'          => $aiInfo === null ? null : mb_substr($aiInfo, 0, 100),
+      ':source'           => $source,
+    ]);
+  }
+
+  /**
+   * A person types the explanation after choosing the answer: it is added to their last answer in answers_log.
+   */
+  public function logAnswerExplanation($articleId, $questionId, ?string $explanation, int $userId): void {
+    $explanation = trim($explanation ?? '');
+
+    $sql = <<<SQL
+UPDATE answers_log SET explanation = :explanation
+WHERE articleid = :articleid AND questionid = :questionid AND answered_by_type = 1 AND userid = :userid
+ORDER BY id DESC
+LIMIT 1;
+SQL;
+
+    $this->execute($sql, [
+      ':explanation' => $explanation === '' ? null : mb_substr($explanation, 0, 200),
+      ':articleid'   => $articleId,
+      ':questionid'  => $questionId,
+      ':userid'      => $userId,
+    ]);
   }
 
 }
