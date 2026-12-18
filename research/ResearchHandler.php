@@ -1,6 +1,7 @@
 <?php
 
 require_once '../general/AjaxHandler.php';
+require_once '../general/AiCrashAnalysis.php';
 class ResearchHandler extends AjaxHandler {
 
   public function handleRequest(): void {
@@ -32,8 +33,14 @@ class ResearchHandler extends AjaxHandler {
           'aiDeletePrompt' => $this->aiDeletePrompt(),
           'loadArticlesToAnswer' => $this->loadArticlesToAnswer(),
           'loadAITasks' => $this->loadAITasks(),
-          'findArticlesForAITasks' => $this->findArticlesForAITasks(),
-          'addAITasks' => $this->addAITasks(),
+          'loadAIBatches' => $this->loadAIBatches(),
+          'countAIBatchItems' => $this->countAIBatchItems(),
+          'createAIBatch' => $this->createAIBatch(),
+          'setAIBatchStatus' => $this->setAIBatchStatus(),
+          'retryAIBatchErrors' => $this->retryAIBatchErrors(),
+          'deleteAIBatch' => $this->deleteAIBatch(),
+          'stopAITaskWorker' => $this->stopAITaskWorker(),
+          'loadAITaskModels' => $this->loadAITaskModels(),
           'deleteTask' => $this->deleteTask(),
           'getTaskWorkerStatus' => $this->getTaskWorkerStatus(),
           'loadQuestionnairesData' => $this->database->loadQuestionnairesData(),
@@ -376,8 +383,8 @@ SQL;
    * @throws DateMalformedStringException
    */
   private function loadAITasks(): array {
-    $offset = $this->input['offset'];
-    $count = $this->input['count'];
+    $offset = (int)$this->input['offset'];
+    $count = (int)$this->input['count'];
     $filter = $this->input['filter'];
 
     $params = [
@@ -392,14 +399,16 @@ SQL;
       addSQLWhere($SQLWhere, 't.task_status = :status');
     }
 
-    if (! empty($filter['questionnaire_id'])){
-      $params[':questionnaire_id'] = $filter['questionnaire_id'];
-      addSQLWhere($SQLWhere, 't.questionnaire_id = :questionnaire_id');
+    if (! empty($filter['batch_id'])){
+      $params[':batch_id'] = $filter['batch_id'];
+      addSQLWhere($SQLWhere, 't.batch_id = :batch_id');
     }
 
     $sql = <<<SQL
 SELECT
   t.id,
+  t.batch_id,
+  t.task_type,
   t.task_status,
   COALESCE(t.ai_model, '') AS ai_model,
   t.created_at,
@@ -407,11 +416,16 @@ SELECT
   t.questionnaire_id,
   q.title AS questionnaire_title,
   t.article_id,
-  a.title AS article_title,
-  COALESCE(info, '') AS info
+  t.crash_id,
+  COALESCE(a.title, c.title) AS article_title,
+  t.attempts,
+  t.cost,
+  t.seconds,
+  COALESCE(t.info, '') AS info
 FROM ai_tasks t
 LEFT JOIN questionnaires q ON t.questionnaire_id = q.id
 LEFT JOIN articles a ON t.article_id = a.id
+LEFT JOIN crashes c ON t.crash_id = c.id
 $SQLWhere
 ORDER BY t.id DESC
 LIMIT :offset, :count
@@ -443,111 +457,304 @@ order by question_order
 LIMIT 1;
 SQL;
 
-    return $this->database->fetchSingleValue($sql, $params);
+    $questionId = $this->database->fetchSingleValue($sql, $params);
+
+    return $questionId === false ? null : (int)$questionId;
   }
 
   /**
+   * The batches with their progress, newest first.
+   */
+  private function loadAIBatches(): array {
+    $sql = <<<SQL
+SELECT
+  b.id,
+  b.task_type,
+  b.questionnaire_id,
+  q.title AS questionnaire_title,
+  COALESCE(b.model_id, '') AS model_id,
+  b.selection,
+  b.fill_crashes,
+  b.filter,
+  b.status,
+  b.created_at,
+  TRIM(CONCAT(COALESCE(u.firstname, ''), ' ', COALESCE(u.lastname, ''))) AS user_name,
+  COUNT(t.id) AS total,
+  COALESCE(SUM(t.task_status = 1), 0) AS pending,
+  COALESCE(SUM(t.task_status = 2), 0) AS completed,
+  COALESCE(SUM(t.task_status = 3), 0) AS errors,
+  COALESCE(SUM(t.cost), 0) AS cost,
+  AVG(CASE WHEN t.task_status = 2 THEN t.seconds END) AS avg_seconds,
+  GROUP_CONCAT(DISTINCT t.ai_model SEPARATOR ', ') AS models_used,
+  MAX(t.processed_at) AS last_processed
+FROM ai_batches b
+LEFT JOIN ai_tasks t ON t.batch_id = b.id
+LEFT JOIN questionnaires q ON q.id = b.questionnaire_id
+LEFT JOIN users u ON u.id = b.userid
+GROUP BY b.id
+ORDER BY b.id DESC
+LIMIT :offset, :count
+SQL;
+
+    $batches = $this->database->fetchAll($sql, [
+      ':offset' => (int)($this->input['offset'] ?? 0),
+      ':count' => (int)($this->input['count'] ?? 50),
+    ]);
+
+    foreach ($batches as &$batch) {
+      $batch['created_at'] = datetimeDBToISO8601($batch['created_at'] ?? '');
+      $batch['last_processed'] = datetimeDBToISO8601($batch['last_processed'] ?? '');
+      $batch['filter'] = $batch['filter'] ? json_decode($batch['filter'], true) : null;
+      foreach (['total', 'pending', 'completed', 'errors', 'fill_crashes'] as $key) $batch[$key] = (int)$batch[$key];
+      $batch['cost'] = (float)$batch['cost'];
+      $batch['avg_seconds'] = $batch['avg_seconds'] === null ? null : (float)$batch['avg_seconds'];
+    }
+
+    return ['batches' => $batches];
+  }
+
+  /**
+   * The input of the new batch window, checked.
    * @throws Exception
    */
-  private function findArticlesForAITasks(): array {
-    $questionnaire_id = $this->input['questionnaire_id'];
-    $filter = $this->input['filter'];
+  private function aiBatchInput(): array {
+    $type = $this->input['task_type'] ?? '';
+    if (! in_array($type, ['questionnaire', 'crash_analysis'], true)) throw new \Exception('Choose a task type');
 
-    $exclude_unilateral = $this->database->fetchSingleValue("SELECT exclude_unilateral FROM questionnaires WHERE id = :questionnaire_id", [':questionnaire_id' => $questionnaire_id]);
-
-    $first_question_id = $this->getFirstQuestionOfQuestionnaire( $questionnaire_id);
-
-    if ($first_question_id === false) {
-      throw new \Exception("No questions found for questionnaire $questionnaire_id");
+    $questionnaireId = null;
+    if ($type === 'questionnaire') {
+      $questionnaireId = (int)($this->input['questionnaire_id'] ?? 0);
+      if (! $questionnaireId) throw new \Exception('Choose a questionnaire');
     }
 
-    $sqlWhereAnd = ' '; // Keeps space as we want to start with AND not WHERE
-    $params = [];
-    if ($exclude_unilateral === 1) {
-      $sqlWhereAnd .= " AND c.unilateral !=1 ";
+    $selection = null;
+    if ($type === 'crash_analysis') {
+      $selection = $this->input['selection'] ?? '';
+      if (! in_array($selection, ['no_persons', 'no_place', 'all'], true)) throw new \Exception('Choose which crashes');
     }
 
-    [$sqlWhereAnd, $params] = getCrashesWhere($filter, $sqlWhereAnd, $params);
+    $modelId = trim($this->input['model_id'] ?? '');
+    if ($modelId !== '' && ! $this->database->fetchSingleValue('SELECT 1 FROM ai_models WHERE id = :id', [':id' => $modelId])) {
+      throw new \Exception("Unknown model: $modelId");
+    }
 
-    $sql = <<<SQL
-SELECT
-  count(*)
-FROM articles a
-LEFT JOIN crashes c ON a.crashid = c.id
-WHERE ((a.alltext IS NOT NULL) AND (a.alltext != ''))
-$sqlWhereAnd
-SQL;
-
-    $total = $this->database->fetchSingleValue($sql, $params);
-
-    // Get number of articles for which the first question has not been answered
-    // Only for articles with full text available
-    $sql = <<<SQL
-SELECT
-  count(*)
-FROM articles a
-LEFT JOIN crashes c ON a.crashid = c.id
-WHERE ((a.alltext IS NOT NULL) AND (a.alltext != ''))
-   $sqlWhereAnd
-AND EXISTS(SELECT 1 FROM answers WHERE articleid = a.id AND questionid = :question_id);
-SQL;
-
-    $params[':question_id'] = $first_question_id;
-    $answered = $this->database->fetchSingleValue($sql, $params);
+    $filter = [];
+    $inputFilter = $this->input['filter'] ?? [];
+    if (! empty($inputFilter['country'])) $filter['country'] = (string)$inputFilter['country'];
+    if (! empty($inputFilter['siteName'])) $filter['siteName'] = mb_strtolower(trim((string)$inputFilter['siteName']));
+    if (! empty($inputFilter['dateFrom']) || ! empty($inputFilter['dateTo'])) {
+      $filter['period'] = 'custom';
+      $filter['dateFrom'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $inputFilter['dateFrom'] ?? '') ? $inputFilter['dateFrom'] : '';
+      $filter['dateTo'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $inputFilter['dateTo'] ?? '') ? $inputFilter['dateTo'] : '';
+    }
+    if (! empty($inputFilter['persons']) && is_array($inputFilter['persons'])) $filter['persons'] = $inputFilter['persons'];
 
     return [
-      'total' => $total,
-      'answered' => $answered,
+      'task_type' => $type,
+      'questionnaire_id' => $questionnaireId,
+      'selection' => $selection,
+      'model_id' => $modelId === '' ? null : $modelId,
+      'fill_crashes' => ($type === 'crash_analysis') && ! empty($this->input['fill_crashes']),
+      'skip_done' => ! isset($this->input['skip_done']) || ! empty($this->input['skip_done']),
+      'filter' => $filter,
     ];
   }
 
   /**
+   * The SQL that selects the articles (questionnaire) or crashes (crash_analysis) of a batch: [select, from where, params].
    * @throws Exception
    */
-  private function addAITasks(): array {
-    $questionnaire_id = (int)$this->input['questionnaire_id'];
-    $tasks_count = (int)$this->input['tasks_count'];
-    $filter = $this->input['filter'];
-
-    if (is_nan($questionnaire_id)) throw new \Exception("Invalid questionnaire_id");
-    if (is_nan($tasks_count)) throw new \Exception("Invalid count");
-
-    $first_question_id = $this->getFirstQuestionOfQuestionnaire( $questionnaire_id);
-    if ($first_question_id === false) throw new \Exception("No questions found for questionnaire $questionnaire_id");
-
-    $exclude_unilateral = $this->database->fetchSingleValue("SELECT exclude_unilateral FROM questionnaires WHERE id = :questionnaire_id", [':questionnaire_id' => $questionnaire_id]);
-
-    $sqlWhereAnd = ' '; // Keeps space as we want to start with AND not WHERE
+  private function aiBatchSelectSql(array $batch): array {
+    $where = '';
     $params = [];
-    if ($exclude_unilateral === 1) {
-      $sqlWhereAnd .= " AND c.unilateral !=1 ";
+
+    if ($batch['task_type'] === 'questionnaire') {
+      $questionnaire = $this->database->fetchObject('SELECT exclude_unilateral FROM questionnaires WHERE id = :id', [':id' => $batch['questionnaire_id']]);
+      if (! $questionnaire) throw new \Exception('Questionnaire not found');
+
+      addSQLWhere($where, "a.alltext IS NOT NULL AND a.alltext != ''");
+      if ((int)$questionnaire->exclude_unilateral === 1) addSQLWhere($where, '(c.unilateral IS NULL OR c.unilateral != 1)');
+
+      // An article counts as answered if the first question of the questionnaire has an answer
+      if ($batch['skip_done']) {
+        $firstQuestionId = $this->getFirstQuestionOfQuestionnaire($batch['questionnaire_id']);
+        if ($firstQuestionId === null) throw new \Exception('The questionnaire has no questions');
+        addSQLWhere($where, 'NOT EXISTS (SELECT 1 FROM answers an WHERE an.articleid = a.id AND an.questionid = :first_question_id)');
+        $params[':first_question_id'] = $firstQuestionId;
+      }
+
+      // Not twice in the queue
+      addSQLWhere($where, 'NOT EXISTS (SELECT 1 FROM ai_tasks tq WHERE tq.article_id = a.id AND tq.questionnaire_id = :questionnaire_id AND tq.task_status = 1)');
+      $params[':questionnaire_id'] = $batch['questionnaire_id'];
+
+      [$where, $params] = getCrashesWhere($batch['filter'], $where, $params);
+
+      return ['a.id AS article_id, a.crashid AS crash_id', "FROM articles a LEFT JOIN crashes c ON a.crashid = c.id $where", $params, 'a.id DESC'];
     }
 
-    [$sqlWhereAnd, $params] = getCrashesWhere($filter, $sqlWhereAnd, $params);
+    addSQLWhere($where, 'EXISTS (SELECT 1 FROM articles at WHERE at.crashid = c.id AND CHAR_LENGTH(at.alltext) >= ' . AiCrashAnalysis::MIN_TEXT_LENGTH . ')');
+    if ($batch['selection'] === 'no_persons') addSQLWhere($where, 'NOT EXISTS (SELECT 1 FROM crashpersons cp WHERE cp.crashid = c.id)');
+    if ($batch['selection'] === 'no_place') addSQLWhere($where, 'c.latitude IS NULL');
+
+    $doneStatus = $batch['skip_done'] ? '1, 2' : '1';
+    addSQLWhere($where, "NOT EXISTS (SELECT 1 FROM ai_tasks tc WHERE tc.crash_id = c.id AND tc.task_type = 'crash_analysis' AND tc.task_status IN ($doneStatus))");
+
+    [$where, $params] = getCrashesWhere($batch['filter'], $where, $params);
+
+    return ['NULL AS article_id, c.id AS crash_id', "FROM crashes c $where", $params, 'c.id DESC'];
+  }
+
+  /**
+   * The model a batch uses, and the cost and time of one task: the average of the last tasks with this model, or a
+   * guess from the price of the model.
+   */
+  private function aiBatchEstimate(array $batch): array {
+    $promptFunction = $batch['task_type'] === 'questionnaire' ? 'questionnaire_answerer' : 'article_analyst';
+    $modelId = $batch['model_id'] ?? $this->database->fetchSingleValue('SELECT model_id FROM ai_prompts WHERE `function` = :f', [':f' => $promptFunction]);
 
     $sql = <<<SQL
-INSERT INTO ai_tasks (article_id, questionnaire_id, task_status)
-SELECT
-  a.ID,
-  :questionnaire_id,
-  1
-FROM articles a
-LEFT JOIN crashes c ON a.crashid = c.id
-WHERE a.alltext IS NOT NULL AND a.alltext != ''
-  $sqlWhereAnd
-  AND NOT EXISTS (SELECT 1 FROM answers WHERE articleid = a.id AND questionid = :question_id
-)
-ORDER BY ID DESC
-LIMIT :tasks_count;
+SELECT COUNT(*) AS n, AVG(cost) AS cost, AVG(seconds) AS seconds FROM (
+  SELECT cost, seconds FROM ai_tasks
+  WHERE task_type = :type AND task_status = 2 AND cost IS NOT NULL AND ai_model = :model
+  ORDER BY id DESC LIMIT 100
+) last
 SQL;
+    $history = $this->database->fetchObject($sql, [':type' => $batch['task_type'], ':model' => $modelId]);
+    if ($history && (int)$history->n >= 3) {
+      return ['model_id' => $modelId, 'cost' => (float)$history->cost, 'seconds' => (float)$history->seconds, 'based_on' => "the last {$history->n} tasks"];
+    }
 
-    $params[':question_id'] = $first_question_id;
-    $params[':questionnaire_id'] = $questionnaire_id;
-    $params[':tasks_count'] = $tasks_count;
+    // Rough number of tokens of one task
+    [$tokensIn, $tokensOut] = $batch['task_type'] === 'questionnaire' ? [3500, 600] : [2500, 500];
+    $price = $this->database->fetchObject('SELECT cost_input, cost_output FROM ai_models WHERE id = :id', [':id' => $modelId]);
 
-    $this->database->execute($sql, $params);
+    return [
+      'model_id' => $modelId,
+      'cost' => $price ? $tokensIn * (float)$price->cost_input + $tokensOut * (float)$price->cost_output : null,
+      'seconds' => null,
+      'based_on' => 'the price of the model',
+    ];
+  }
+
+  /**
+   * How many articles or crashes a new batch can get, and what it would cost.
+   * @throws Exception
+   */
+  private function countAIBatchItems(): array {
+    $batch = $this->aiBatchInput();
+    [, $fromWhere, $params] = $this->aiBatchSelectSql($batch);
+
+    return [
+      'available' => (int)$this->database->fetchSingleValue("SELECT COUNT(*) $fromWhere", $params),
+      'estimate' => $this->aiBatchEstimate($batch),
+    ];
+  }
+
+  /**
+   * Makes a batch with its tasks and starts the worker.
+   * @throws Exception
+   */
+  private function createAIBatch(): array {
+    $batch = $this->aiBatchInput();
+    $count = (int)($this->input['count'] ?? 0);
+    if ($count < 1 || $count > 50000) throw new \Exception('Choose a number of articles (1 to 50000)');
+
+    [$select, $fromWhere, $params, $order] = $this->aiBatchSelectSql($batch);
+
+    $this->database->beginTransaction();
+    try {
+      $this->database->execute(<<<SQL
+INSERT INTO ai_batches (task_type, questionnaire_id, model_id, selection, fill_crashes, filter, userid)
+VALUES (:task_type, :questionnaire_id, :model_id, :selection, :fill_crashes, :filter, :userid)
+SQL, [
+        ':task_type' => $batch['task_type'], ':questionnaire_id' => $batch['questionnaire_id'], ':model_id' => $batch['model_id'],
+        ':selection' => $batch['selection'], ':fill_crashes' => (int)$batch['fill_crashes'],
+        ':filter' => json_encode($batch['filter'] + ['skip_done' => $batch['skip_done']], JSON_UNESCAPED_UNICODE),
+        ':userid' => $this->user->id,
+      ]);
+      $batchId = (int)$this->database->lastInsertID();
+
+      $params[':batch_id'] = $batchId;
+      $params[':task_type'] = $batch['task_type'];
+      $params[':task_questionnaire_id'] = $batch['questionnaire_id'];
+      $this->database->execute(<<<SQL
+INSERT INTO ai_tasks (batch_id, task_type, article_id, crash_id, questionnaire_id, task_status)
+SELECT :batch_id, :task_type, $select, :task_questionnaire_id, 1
+$fromWhere
+ORDER BY $order
+LIMIT $count
+SQL, $params, true);
+      $added = $this->database->rowCount;
+
+      if ($added === 0) throw new \Exception('No articles found for this batch');
+
+      $this->database->commit();
+    } catch (\Throwable $e) {
+      $this->database->rollback();
+      throw $e;
+    }
+
+    $this->startAITaskWorker();
+
+    return ['batch_id' => $batchId, 'tasks' => $added];
+  }
+
+  /**
+   * Pause (the worker skips the batch) or continue a batch.
+   * @throws Exception
+   */
+  private function setAIBatchStatus(): array {
+    $status = $this->input['status'] ?? '';
+    if (! in_array($status, ['active', 'paused'], true)) throw new \Exception('Invalid status');
+
+    $this->database->execute('UPDATE ai_batches SET status = :status WHERE id = :id', [':status' => $status, ':id' => (int)$this->input['batch_id']]);
+    if ($status === 'active') $this->startAITaskWorker();
 
     return [];
+  }
+
+  /**
+   * The failed tasks of a batch are done again.
+   */
+  private function retryAIBatchErrors(): array {
+    $this->database->execute(
+      'UPDATE ai_tasks SET task_status = 1, attempts = 0, info = NULL WHERE batch_id = :id AND task_status = 3',
+      [':id' => (int)$this->input['batch_id']], true);
+    $count = $this->database->rowCount;
+
+    if ($count > 0) $this->startAITaskWorker();
+
+    return ['tasks' => $count];
+  }
+
+  /**
+   * Deletes a batch and its tasks. Answers and crash data that the tasks saved stay.
+   */
+  private function deleteAIBatch(): array {
+    $this->database->execute('DELETE FROM ai_batches WHERE id = :id', [':id' => (int)$this->input['batch_id']]);
+
+    return [];
+  }
+
+  private function stopAITaskWorker(): array {
+    require_once __DIR__ . '/../workers/task_worker.php';
+    if (! TaskWorker::isRunning()) throw new \Exception('The worker is not running');
+    TaskWorker::requestStop();
+
+    return [];
+  }
+
+  /**
+   * The models that can answer in a fixed format (structured outputs), and the models of the prompts.
+   */
+  private function loadAITaskModels(): array {
+    return [
+      'models' => $this->database->fetchAll('SELECT id, name, cost_input, cost_output FROM ai_models WHERE structured_outputs = 1 ORDER BY name'),
+      'prompt_models' => [
+        'questionnaire' => $this->database->fetchSingleValue("SELECT model_id FROM ai_prompts WHERE `function` = 'questionnaire_answerer'") ?: null,
+        'crash_analysis' => $this->database->fetchSingleValue("SELECT model_id FROM ai_prompts WHERE `function` = 'article_analyst'") ?: null,
+      ],
+    ];
   }
 
   /**
@@ -823,7 +1030,10 @@ SELECT
   task_status, 
   processed_at, 
   COALESCE(ai_model, '') AS ai_model, 
-  COALESCE(info, '') AS info 
+  COALESCE(info, '') AS info,
+  attempts,
+  cost,
+  seconds
 FROM ai_tasks 
 WHERE id IN ($placeholders);
 SQL;

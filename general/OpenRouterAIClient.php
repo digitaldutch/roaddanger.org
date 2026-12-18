@@ -20,6 +20,9 @@ class OpenRouterAIClient {
     ]);
 
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    // A request that hangs would stop the task worker
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 180);
 
     if (isset($postData)) {
       curl_setopt($ch, CURLOPT_POST, true);
@@ -29,7 +32,10 @@ class OpenRouterAIClient {
     $response = curl_exec($ch);
 
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
     curl_close($ch);
+
+    if ($response === false) throw new \Exception('Error calling openrouter.ai API: ' . ($curlError ?: 'no response'));
 
     $response = json_decode($response, true);
 
@@ -48,7 +54,7 @@ class OpenRouterAIClient {
       throw new \Exception($errorMsg, $response['error']['code'] ?? 0);
     }
     if ($httpCode !== 200 || !$response) {
-      throw new \Exception('Error calling openrouter.ai API: ' . $response);
+      throw new \Exception("Error calling openrouter.ai API: HTTP $httpCode");
     }
 
     return $response;
@@ -58,6 +64,14 @@ class OpenRouterAIClient {
    * @throws Exception
    */
   public function chatAboutArticle(string $promptFunction, object $article): string {
+    return $this->chatAboutArticleWithMeta($promptFunction, $article)['response'];
+  }
+
+  /**
+   * Like chatAboutArticle, with the cost, tokens and time (see chatWithMeta). $modelId replaces the model of the prompt.
+   * @throws Exception
+   */
+  public function chatAboutArticleWithMeta(string $promptFunction, object $article, ?string $modelId = null): array {
     if (empty($article->title)) throw new \Exception('Article title is empty');
     if (empty($article->text)) throw new \Exception('Article text is empty');
 
@@ -71,15 +85,14 @@ class OpenRouterAIClient {
 
     $prompt->user_prompt = replaceArticleTags($prompt->user_prompt, $article);
 
-    $response = $this->chat($prompt->user_prompt, $prompt->system_prompt, $prompt->model_id, $prompt->response_format);
-
-    return $response;
+    return $this->chatWithMeta($prompt->user_prompt, $prompt->system_prompt ?? '', $modelId ?: $prompt->model_id,
+      $prompt->response_format ?? '');
   }
 
   /**
    * @throws Exception
    */
-  public function chatAnswerArticleQuestionnaires($articleId, $questionnaire_id=null): array {
+  public function chatAnswerArticleQuestionnaires($articleId, $questionnaire_id=null, ?string $modelId=null): array {
     global $database;
 
     $sql = "SELECT title, alltext AS text, publishedtime FROM articles WHERE id = :id";
@@ -90,6 +103,7 @@ class OpenRouterAIClient {
     if (strlen($article->text) > 7000) $article->text = substr($article->text, 0, 7000);
 
     $prompt = $database->fetchObject("SELECT model_id, user_prompt, system_prompt, response_format FROM ai_prompts WHERE `function`='questionnaire_answerer';");
+    if ($modelId) $prompt->model_id = $modelId;
 
     $prompt->user_prompt = replaceArticleTags($prompt->user_prompt, $article);
 
@@ -118,6 +132,10 @@ class OpenRouterAIClient {
     return [
       'questionnaires' => $questionnairesData,
       'model_id' => $prompt->model_id,
+      'cost' => $AIResults['cost'],
+      'tokens_prompt' => $AIResults['tokens_prompt'],
+      'tokens_completion' => $AIResults['tokens_completion'],
+      'latency_ms' => $AIResults['latency_ms'],
     ];
   }
 
@@ -150,6 +168,8 @@ class OpenRouterAIClient {
     $start = microtime(true);
     $responseOpenRouter = $this->chatFromOpenRouter($user_prompt, $systemPrompt, $model, $responseFormat, true);
     $latencyMs = (int)round((microtime(true) - $start) * 1000);
+
+    if (! isset($responseOpenRouter['choices'][0]['message']['content'])) throw new \Exception('Invalid openrouter response');
 
     return [
       'response' => $responseOpenRouter['choices'][0]['message']['content'],

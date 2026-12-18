@@ -599,9 +599,6 @@ HTML;
   }
 
   public static function page_AI_tasks(): string {
-
-    $texts = translateArray(['Show_results']);
-
     global $database;
 
     $optionsQuestionnaires = '<option value=""></option>';
@@ -615,7 +612,7 @@ HTML;
       if ($questionnaire['exclude_unilateral'] === 1) $extraInfoParts[] = 'exclude_unilateral';
       $text .= !empty($extraInfoParts) ? ' (' . implode(', ', $extraInfoParts) . ')' : '';
 
-      $optionsQuestionnaires .= '<option value="' . $questionnaire['id'] . '">' . $text . '</option>';
+      $optionsQuestionnaires .= '<option value="' . $questionnaire['id'] . '">' . htmlspecialchars($text) . '</option>';
     }
 
     $htmlFilterCountry = HtmlBuilder::getSearchLocationHtml('filterAddTasksCountry', 'UN');
@@ -623,137 +620,154 @@ HTML;
 
     return <<<HTML
 <div id="pageMain">
-  
-  <div class="pageSubTitle">AI tasks</div>
-  
-  <div id="groupAIService" class="pageInner" style="display:none;">
-    <div style="background: #333333; padding: 5px; border-radius: 5px;">
-    
-      <div style="font-weight: bold; text-align: center;">AI Tasks Worker</div>
-        
-      <div style="text-align: center; margin: 10px 0;">  
-        <button class="button" onclick="showAddAITasksForm()">Add questionnaire tasks</button>
-        <button class="button buttonImportant" onclick="startAITaskWorker()">Start tasks</button>
-      </div>
+<div class="pbPage">
 
-      <div>Status: 
-        <span id="ai_questionnaire_worker_status"></span>
-        <div id="spinnerTasksStatus" class="spinnerInline"><img src="/images/spinner.svg"></div>
+  <div class="pbTitleRow">
+    <div class="pageSubTitle">AI tasks</div>
+    <div class="pbButtons">
+      <button class="pbBtn pbBtnPrimary" onclick="showNewAIBatchForm()">New batch</button>
+      <button class="pbBtn" onclick="startAITaskWorker()">Start worker</button>
+      <button class="pbBtn" onclick="stopAITaskWorker()">Stop worker</button>
+    </div>
+  </div>
+
+  <div id="aiWorkerStatus" class="pbStatus">Worker: <span id="ai_questionnaire_worker_status"></span>
+    <div id="spinnerTasksStatus" class="spinnerInline"><img src="/images/spinner.svg"></div>
+  </div>
+
+  <div class="pbPanel">
+    <div class="pbPanelHeader">Batches</div>
+    <div class="atTableScroll atBatchScroll">
+      <table class="dataTable headNotSticky atTable">
+        <thead>
+          <tr>
+            <th>Batch</th>
+            <th>Created</th>
+            <th>Task</th>
+            <th>Model</th>
+            <th>Progress</th>
+            <th>Cost</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="dataTableBatches"></tbody>
+      </table>
+    </div>
+    <div id="noBatchesFound" style="display: none; margin: 10px;">No batches yet. Click New batch.</div>
+  </div>
+
+  <div class="pbPanel" style="margin-top: 12px;">
+    <div class="pbPanelHeader">
+      <span id="aiTasksTitle">Tasks of all batches</span>
+      <div class="pbButtons">
+        <select id="filter_AI_status" class="inputSmall" oninput="filterAITasks()">
+          <option value="">All statuses</option>
+          <option value="1">Pending</option>
+          <option value="2">Completed</option>
+          <option value="3">Error</option>
+        </select>
+        <button id="buttonAllBatches" class="pbBtn" style="display: none;" onclick="selectAIBatch(null)">All batches</button>
       </div>
     </div>
 
-  </div>
- 
-  <div id="filterBar" class="filterBar filterBarTransparent" style="display: none; align-items: flex-end;">
-
-    <div class="toolbarItem">
-      <label>Questionnaire
-      <select id="filter_questionnaire" class="filterBarInput active" data-tippy-content="Questionnaire" oninput="changeFilterUVA2026();">
-        $optionsQuestionnaires
-      </select></label>
-    </div>  
-
-    <div class="toolbarItem">
-      <label>Status
-      <select id="filter_AI_status" class="filterBarInput active">
-        <option value=""></option>
-        <option value="1">Pending</option>
-        <option value="2">Completed</option>
-        <option value="3">Error</option>
-      </select></label>
-    </div>  
-
-    <div class="toolbarItem">
-      <div class="button buttonMobileSmall buttonImportant" onclick="filterAITasks()">{$texts['Show_results']}</div>
+    <div id="tableWrapper" class="atTableScroll">
+      <table class="dataTable headNotSticky atTable">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Batch</th>
+            <th>Status</th>
+            <th>Processed</th>
+            <th>Article or crash</th>
+            <th>Cost</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="dataTableTasks" onclick="aiTaskClick()"></tbody>
+      </table>
     </div>
 
-  </div>  
-
-  <div id="tableWrapper" style="display: none; width: 100%; padding: 0;">
-    <table class="dataTable headNotSticky">
-      <thead>
-        <tr>
-          <th>Task ID</th>
-          <th>Status</th>
-          <th>Created at</th>
-          <th>Processed at</th>
-          <th>AI model</th>
-          <th>Article</th>
-          <th>Questionnaire</th>
-          <th>Info</th>
-        </tr>
-      </thead>
-      <tbody id="dataTableTasks" onclick="aiTaskClick()"></tbody>
-    </table>
-  
+    <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
+    <div id="noTasksFound" style="margin: 10px; display: none;">No tasks found</div>
   </div>
 
-  <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
-    
-  <div id="noTasksFound" style="text-align: center; margin: 10px; display: none;">No tasks found</div>
-  
+</div>
 </div>
 
-<div id="formAddTasks" class="popupOuter">
+<div id="formNewAIBatch" class="popupOuter">
   <div class="formFullPage">
 
-    <div id="headerQuestion" class="popupHeader">Add AI tasks</div>
+    <div class="popupHeader">New AI batch</div>
     <div class="popupCloseCross" onclick="closePopupForm();"></div>
-    
-    <h3>Instructions</h3>
-    <ul>
-      <li>Select a questionnaire which you want to be answered by AI</li>
-      <li>Select the number of articles to process</li>
-      <li>Click "Add tasks"</li>
-      <li>Click "Start tasks" to start the AI task worker</li>
-    </ul>
-    
-    <h3>Costs</h3>
-    <div style="margin-bottom: 10px;">The AI processing costs for roaddanger.org are €1 to €5 per 1000 articles. Not a problem, but test first with a limited amount.</div>
-          
-    <label>Select questionnaire
-    <select id="tasksQuestionnaire" class="inputForm">
-    $optionsQuestionnaires
-    </select></label>
-    
-    <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex;">
 
+    <label>What should the AI do?
+    <select id="batchTaskType" class="inputForm" oninput="aiBatchFormChanged()">
+      <option value="questionnaire">Answer a questionnaire for articles</option>
+      <option value="crash_analysis">Analyse crashes: persons and place</option>
+    </select></label>
+
+    <div id="batchSectionQuestionnaire">
+      <label>Questionnaire
+      <select id="tasksQuestionnaire" class="inputForm" oninput="aiBatchFormChanged()">
+      $optionsQuestionnaires
+      </select></label>
+      <label class="atCheck"><input id="batchSkipAnswered" type="checkbox" checked oninput="aiBatchFormChanged()"> Skip articles that have an answer to the first question</label>
+    </div>
+
+    <div id="batchSectionCrashes" style="display: none;">
+      <label>Crashes
+      <select id="batchSelection" class="inputForm" oninput="aiBatchFormChanged()">
+        <option value="no_persons">Crashes without persons</option>
+        <option value="no_place">Crashes without a place</option>
+        <option value="all">All crashes (to compare the AI with the data)</option>
+      </select></label>
+      <label class="atCheck"><input id="batchSkipAnalysed" type="checkbox" checked oninput="aiBatchFormChanged()"> Skip crashes that were analysed before</label>
+      <label class="atCheck"><input id="batchFillCrashes" type="checkbox"> Add the persons to crashes without persons, and the place to crashes without a place</label>
+      <div class="atNote">Stored persons and places are never changed. Without this option the result is only saved with the task, to check first. A place is only added if the geocoder is exact to 3 km.</div>
+    </div>
+
+    <label>AI model
+    <select id="batchModel" class="inputForm" oninput="aiBatchFormChanged()"></select></label>
+
+    <h3>Which articles</h3>
+    <div class="filterBar filterBarTransparent" style="display: flex; flex-wrap: wrap; align-items: flex-end;">
       <div class="toolbarItem">
         <label>Country
         $htmlFilterCountry</label>
       </div>
-      
+      <div class="toolbarItem">
+        <label>Crash date from
+        <input id="batchDateFrom" type="date" class="inputForm" oninput="aiBatchFormChanged()"></label>
+      </div>
+      <div class="toolbarItem">
+        <label>to
+        <input id="batchDateTo" type="date" class="inputForm" oninput="aiBatchFormChanged()"></label>
+      </div>
+      <div class="toolbarItem">
+        <label>Source contains
+        <input id="batchSiteName" type="text" class="inputForm" placeholder="for example ad.nl" oninput="aiBatchFormChanged()"></label>
+      </div>
       <label>Humans
       $htmlFilterPersons</label>
-
     </div>
-    
-    
-    <div><button class="button" onclick="aiTasksFindArticles();" style="margin: 10px 0;">Find articles</button></div>
-    
-    <div id="aiTasksArticleInfo" style="margin-bottom: 10px;"></div>
-       
-    <div id="sectionAddTasks">
-      <label>Number of unanswered articles to process
-      <select id="tasksCount" class="inputForm">
-        <option value=""></option>
-        <option value="1">1</option>
-        <option value="10">10</option>
-        <option value="100">100</option>
-        <option value="1000">1000</option>
-        <option value="5000">5000</option>
-        <option value="10000">10000</option>
-      </select>
-      </label>    
-    </div>   
-       
+
+    <div><button class="button" onclick="countAIBatchItems();" style="margin: 10px 0;">Count</button></div>
+
+    <div id="batchCountInfo" class="atNote"></div>
+
+    <div id="sectionAddTasks" style="display: none;">
+      <label>Number to do (newest first)
+      <input id="tasksCount" type="number" min="1" max="50000" value="100" class="inputForm" oninput="showAIBatchEstimate()"></label>
+      <div id="batchEstimate" class="atNote"></div>
+    </div>
+
     <div id="spinnerFindTasks" class="spinner"></div>
 
     <div class="popupFooter">
-      <button id="buttonAddTasks" class="button" style="margin-left: 0;" onclick="addAITasks();">Add tasks</button>
+      <button id="buttonAddTasks" class="button" style="margin-left: 0; display: none;" onclick="createAIBatch();">Create batch and start</button>
       <button class="button buttonGray" onclick="closePopupForm();">Cancel</button>
     </div>
-    
+
   </div>
 </div>
 

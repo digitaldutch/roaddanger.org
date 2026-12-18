@@ -215,24 +215,63 @@ create table articles
       on update cascade on delete cascade
 );
 
+create table ai_batches
+(
+  id               int auto_increment
+    primary key,
+  task_type        varchar(20)                            not null comment 'questionnaire or crash_analysis',
+  questionnaire_id int                                    null,
+  model_id         varchar(100)                           null comment 'empty: the model of the prompt',
+  selection        varchar(20)                            null comment 'crash_analysis: no_persons, no_place or all',
+  fill_crashes     tinyint(1)  default 0                  not null comment 'crash_analysis: add persons or a place to crashes that have none',
+  filter           text                                   null comment 'json: the filter used to select the articles',
+  status           varchar(10) default 'active'           not null comment 'active or paused',
+  userid           int                                    null,
+  created_at       timestamp   default current_timestamp() not null,
+  constraint ai_batches_questionnaires_id_fk
+    foreign key (questionnaire_id) references questionnaires (id)
+      on update cascade on delete cascade,
+  constraint ai_batches_users_id_fk
+    foreign key (userid) references users (id)
+      on update cascade on delete set null
+);
+
 create table ai_tasks
 (
   id               int auto_increment
     primary key,
+  batch_id         int                                   null,
+  task_type        varchar(20) default 'questionnaire'   not null comment 'questionnaire or crash_analysis',
   article_id       int                                   null,
+  crash_id         int                                   null,
   questionnaire_id int                                   null,
   task_status      smallint                              null comment '1: pending; 2: completed; 3: error',
   ai_model         varchar(100)                          null,
   processed_at     timestamp                             null on update current_timestamp(),
   created_at       timestamp default current_timestamp() null,
   info             varchar(1000)                         null,
+  attempts         smallint    default 0                 not null,
+  cost             decimal(10, 6)                        null comment 'dollars',
+  tokens_in        int                                   null,
+  tokens_out       int                                   null,
+  seconds          decimal(6, 1)                         null,
+  result           text                                  null comment 'json: what the AI found and what was changed',
+  constraint ai_tasks_ai_batches_id_fk
+    foreign key (batch_id) references ai_batches (id)
+      on update cascade on delete cascade,
   constraint ai_tasks_articles_id_fk
     foreign key (article_id) references articles (id)
+      on update cascade on delete cascade,
+  constraint ai_tasks_crashes_id_fk
+    foreign key (crash_id) references crashes (id)
       on update cascade on delete cascade,
   constraint ai_tasks_questionnaires_id_fk
     foreign key (questionnaire_id) references questionnaires (id)
       on update cascade on delete cascade
 );
+
+create index ai_tasks__index_batch_status
+  on ai_tasks (batch_id, task_status);
 
 create table answers
 (

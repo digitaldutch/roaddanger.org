@@ -1,5 +1,12 @@
 # Changelog
 
+18 december 2026 v916:
+- AI tasks page in batches. New batch: choose what the AI does, the model (default: the model of the prompt), filters (country, crash dates, source, humans) and the number. Count shows how many articles there are and an estimate of the cost and time. The page shows each batch with progress, errors, cost and the time left, with Pause, Continue, Retry errors, Tasks and Delete. The tasks show cost, seconds and the result.
+  - New task type: analyse crashes (prompt article_analyst) without persons, without a place, or all. The result is compared with the crash (persons, distance to the place) and saved with the task. With the option to fill, persons are added to crashes without persons and a place (exact to 3 km) to crashes without a place. Stored data is never changed; what is added is saved in the task result.
+  - Worker: Stop worker button, skips paused batches, tries a task again after a temporary error (busy, rate limit, time-out), saves cost, tokens and seconds per task. An AI request stops after 3 minutes.
+  - New table ai_batches and new columns in ai_tasks: run install/add_ai_batches.sql once before uploading this version. The old tasks get one batch per questionnaire and day. Also in install/createdatabase.sql.
+  - New file general/AiCrashAnalysis.php. The import uses its conversion of the AI answer too.
+
 18 december 2026 v915:
 - New table answers_log: every answer to a question, by a person or an AI, also when it is overwritten later in answers. With who answered (user or AI model), the explanation, the source (form, ai, import or initial) and the time. answers keeps one answer per article and question and works as before.
   - install/add_table_answers_log.sql: on existing websites run it once before uploading this version. It copies the current answers into the log as source initial. Also in install/createdatabase.sql.

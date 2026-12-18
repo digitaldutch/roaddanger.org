@@ -114,3 +114,21 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaMatrixHead { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: normal; }
 .uvaBars { display: grid; grid-template-columns: minmax(80px, 1fr) 4fr; gap: 2px; margin-top: 8px; white-space: nowrap; }
 .uvaBars > div:nth-child(2n-1) { overflow: hidden; text-overflow: ellipsis; text-align: right; padding-right: 4px; }
+
+/* AI tasks page. Uses the panels and buttons of the AI prompt builder (pb*). */
+.atTableScroll { overflow-x: auto; }
+.atTable { width: 100%; }
+.atTable td { vertical-align: top; }
+.atTable tr.atSelected td { background: rgba(242, 183, 5, 0.18); }
+.atTable .buttonTiny { margin: 1px 2px 1px 0; }
+.atProgress { position: relative; width: 160px; height: 8px; margin: 3px 0; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.atProgress > div { position: absolute; top: 0; bottom: 0; left: 0; }
+.atProgressDone { background: #6fcf6f; }
+.atProgressError { background: #ff8a80; }
+.atSmall { font-size: 12px; color: #d9ccc7; }
+.atNote { margin: 4px 0 8px; font-size: 13px; color: #d9ccc7; }
+.atResult { min-width: 200px; max-width: 420px; font-size: 12px; }
+.atAdded { color: #f2b705; font-weight: bold; }
+.popupOuter .atNote { color: var(--popup-muted-color); }
+.atCheck { display: block; margin: 4px 0; }
+.atBatchScroll { max-height: 45vh; overflow-y: auto; }

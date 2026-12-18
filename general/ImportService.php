@@ -3,6 +3,7 @@
 require_once __DIR__ . '/utils.php';
 require_once __DIR__ . '/SimilarCrashes.php';
 require_once __DIR__ . '/ArticleTextCleaner.php';
+require_once __DIR__ . '/AiCrashAnalysis.php';
 
 /**
  * Imports articles from other sources (api/import.php, install/import_lexisnexis_csv.php).
@@ -245,43 +246,7 @@ class ImportService {
     ]));
     if (! $response || empty($response->location)) throw new \Exception('The AI gave no usable answer');
 
-    $geocoded = geocodeAiLocation($response->location);
-    if ($geocoded) {
-      $latitude = $geocoded['latitude'];
-      $longitude = $geocoded['longitude'];
-      $accuracy = $geocoded['accuracyMeters'] ?? null;
-    } else {
-      // The place of the AI itself is not exact
-      $latitude = $response->location->coordinates->latitude ?? null;
-      $longitude = $response->location->coordinates->longitude ?? null;
-      $accuracy = null;
-    }
-
-    $persons = [];
-    foreach ($response->transportation_modes ?? [] as $mode) {
-      foreach ($mode->humans ?? [] as $human) {
-        $persons[] = [
-          'transportationmode' => $mode->transportation_mode,
-          'health' => $human->health ?? 'unknown',
-          'child' => $human->child ?? false,
-          'underinfluence' => $human->intoxicated ?? false,
-          'hitrun' => $human->fled_scene ?? false,
-        ];
-      }
-    }
-
-    return [
-      'date' => $response->crash_date ?? null,
-      'countryid' => $response->location->country_code ?? null,
-      'latitude' => $latitude,
-      'longitude' => $longitude,
-      'locationaccuracy' => $accuracy,
-      'locationdescription' => $response->location->description ?? null,
-      'unilateral' => $response->single_party_incident ?? false,
-      'pet' => $response->animals_mentioned ?? false,
-      'trafficjam' => $response->traffic_congestion ?? false,
-      'persons' => $persons,
-    ];
+    return AiCrashAnalysis::crashFromAiResponse($response);
   }
 
   /**

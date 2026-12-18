@@ -39,10 +39,7 @@ async function initResearch(){
   } else if (url.pathname.startsWith('/research/ai_tasks')) {
     if (! user.admin) {showError('Permission error: Not a administrator'); return;}
 
-    initObserver(loadAITasks);
-    updateTaskWorkerStatus();
-
-    await loadAITasks();
+    await initAITasks();
   } else if (url.pathname.startsWith('/research/research_uva_2026')) {
     initResearch_UVA_2026(url);
   }
@@ -193,12 +190,148 @@ async function loadQuestionnaireAnswers() {
   }
 }
 
+let aiBatches = [];
+let aiBatchSelectedId = null;
+let aiTaskModels = null;
+let aiBatchCount = null;
+let aiWorkerRunning = false;
+
+async function initAITasks() {
+  initObserver(loadAITasks);
+
+  await loadAIBatches();
+  updateTaskWorkerStatus();
+  await loadAITasks();
+}
+
 function filterAITasks() {
   tableData[0] = [];
 
   document.getElementById('dataTableTasks').innerHTML = '';
 
   loadAITasks();
+}
+
+function selectAIBatch(batchId) {
+  aiBatchSelectedId = batchId;
+
+  document.getElementById('aiTasksTitle').textContent = batchId ? `Tasks of batch ${batchId}` : 'Tasks of all batches';
+  document.getElementById('buttonAllBatches').style.display = batchId ? 'inline-flex' : 'none';
+
+  renderAIBatches();
+  filterAITasks();
+}
+
+async function loadAIBatches() {
+  const response = await fetchFromServer('/research/ajaxResearch.php?function=loadAIBatches', {offset: 0, count: 100});
+
+  if (response.error) {
+    showError(response.error);
+    return;
+  }
+
+  aiBatches = response.batches;
+  renderAIBatches();
+}
+
+function renderAIBatches() {
+  document.getElementById('dataTableBatches').innerHTML = aiBatches.map(getHtmlRowAIBatch).join('');
+  document.getElementById('noBatchesFound').style.display = aiBatches.length === 0 ? 'block' : 'none';
+}
+
+function aiBatchDescription(batch) {
+  let text;
+  if (batch.task_type === 'crash_analysis') {
+    const selections = {no_persons: 'crashes without persons', no_place: 'crashes without a place', all: 'all crashes'};
+    text = 'Analyse ' + (selections[batch.selection] ?? batch.selection);
+    if (batch.fill_crashes) text += ', fills crashes';
+  } else {
+    text = `Questionnaire ${batch.questionnaire_id} ${batch.questionnaire_title ?? ''}`;
+  }
+
+  const filter = batch.filter ?? {};
+  const parts = [];
+  if (filter.country && filter.country !== 'UN') parts.push(filter.country);
+  if (filter.dateFrom || filter.dateTo) parts.push((filter.dateFrom || '…') + ' to ' + (filter.dateTo || '…'));
+  if (filter.siteName) parts.push('source ' + filter.siteName);
+  if (filter.persons && filter.persons.length) parts.push('humans filter');
+  if (filter.skip_done === false) parts.push('also done before');
+
+  return {text: text, filter: parts.join(' · ')};
+}
+
+function aiDurationText(seconds) {
+  if (seconds < 90) return Math.round(seconds) + ' s';
+  if (seconds < 5400) return Math.round(seconds / 60) + ' min';
+  return (seconds / 3600).toFixed(1) + ' h';
+}
+
+function getHtmlRowAIBatch(batch) {
+  const description = aiBatchDescription(batch);
+  const total = batch.total || 0;
+  const donePercent = total ? batch.completed / total * 100 : 0;
+  const errorPercent = total ? batch.errors / total * 100 : 0;
+
+  let status;
+  if (batch.pending === 0) status = total ? 'Done' : 'Empty';
+  else if (batch.status === 'paused') status = 'Paused';
+  else {
+    status = 'To do: ' + batch.pending;
+    if (! aiWorkerRunning) status += '<div class="atSmall">waits for the worker</div>';
+    else if (batch.avg_seconds) status += '<div class="atSmall">± ' + aiDurationText(batch.pending * batch.avg_seconds) + ' left</div>';
+  }
+
+  let buttons = '';
+  if (batch.pending > 0) {
+    buttons += batch.status === 'paused'
+      ? `<button class="buttonTiny" onclick="aiBatchAction(${batch.id}, 'continue')">Continue</button>`
+      : `<button class="buttonTiny" onclick="aiBatchAction(${batch.id}, 'pause')">Pause</button>`;
+  }
+  if (batch.errors > 0) buttons += `<button class="buttonTiny" onclick="aiBatchAction(${batch.id}, 'retry')">Retry errors</button>`;
+  buttons += `<button class="buttonTiny" onclick="selectAIBatch(${batch.id})">Tasks</button>`;
+  buttons += `<button class="buttonTiny" onclick="aiBatchAction(${batch.id}, 'delete')">Delete</button>`;
+
+  const created = batch.created_at ? new Date(batch.created_at).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'}) : '';
+  const model = batch.models_used || batch.model_id || 'model of the prompt';
+
+  return `
+<tr class="${batch.id === aiBatchSelectedId ? 'atSelected' : ''}">
+  <td>${batch.id}</td>
+  <td class="noWrap">${created}<div class="atSmall">${escapeHtml(batch.user_name ?? '')}</div></td>
+  <td>${escapeHtml(description.text)}<div class="atSmall">${escapeHtml(description.filter)}</div></td>
+  <td class="atSmall">${escapeHtml(model)}</td>
+  <td class="noWrap">
+    <div class="atProgress"><div class="atProgressDone" style="width: ${donePercent}%;"></div><div class="atProgressError" style="left: ${donePercent}%; width: ${errorPercent}%;"></div></div>
+    <div class="atSmall">${batch.completed} of ${total} done${batch.errors ? ', ' + batch.errors + ' errors' : ''}</div>
+  </td>
+  <td class="noWrap">$${Number(batch.cost).toFixed(3)}</td>
+  <td>${status}<div>${buttons}</div></td>
+</tr>`;
+}
+
+async function aiBatchAction(batchId, action) {
+  const run = async () => {
+    let url, data = {batch_id: batchId};
+    switch (action) {
+      case 'pause': url = 'setAIBatchStatus'; data.status = 'paused'; break;
+      case 'continue': url = 'setAIBatchStatus'; data.status = 'active'; break;
+      case 'retry': url = 'retryAIBatchErrors'; break;
+      case 'delete': url = 'deleteAIBatch'; break;
+    }
+
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=' + url, data);
+    if (response.error) {
+      showError(response.error);
+      return;
+    }
+
+    if (action === 'delete' && aiBatchSelectedId === batchId) selectAIBatch(null);
+    await loadAIBatches();
+    if (action !== 'pause' && action !== 'continue') filterAITasks();
+  }
+
+  if (action === 'delete') confirmMessage(`Delete batch ${batchId} and its tasks? The answers and crash data that the tasks saved stay.`, run, 'Delete', true);
+  else await run();
 }
 
 async function loadAITasks() {
@@ -219,7 +352,7 @@ async function loadAITasks() {
       offset: tableData[0].length,
       filter: {
         status: document.getElementById('filter_AI_status').value,
-        questionnaire_id: parseInt(document.getElementById('filter_questionnaire').value),
+        batch_id: aiBatchSelectedId,
       },
     }
     const url = '/research/ajaxResearch.php?function=loadAITasks';
@@ -244,10 +377,6 @@ async function loadAITasks() {
 
     elNoTasks.style.display = tableData[0].length === 0? 'block' : 'none';
 
-    document.getElementById('tableWrapper').style.display = 'block';
-    document.getElementById('groupAIService').style.display = 'block';
-    document.getElementById('filterBar').style.display = 'flex';
-
     if (response.tasks.length >= serverData.count) observerSpinner.observe(spinnerLoad);
   } catch (error) {
     showError(error.message);
@@ -259,25 +388,22 @@ async function loadAITasks() {
 async function updateTaskWorkerStatus(){
   const spinner = document.getElementById('spinnerTasksStatus');
   const elStatus= document.getElementById('ai_questionnaire_worker_status');
+  let running = false;
 
   try {
     spinner.style.display = 'inline-block';
 
-    // Get ID of all tasks
+    // The tasks in the table that are not finished
     let task_ids = [];
-    if (tableData[0]) {
-      task_ids = tableData[0].map(task => task.id);
-    }
-
-    const serverData = {
-      task_ids: task_ids,
-    }
+    if (tableData[0]) task_ids = tableData[0].filter(task => task.task_status === Task_status.pending).map(task => task.id);
 
     const url = '/research/ajaxResearch.php?function=getTaskWorkerStatus';
-    const response = await fetchFromServer(url, serverData);
+    const response = await fetchFromServer(url, {task_ids: task_ids});
 
     let html = '';
-    if (response) {
+    if (response && ! response.error) {
+      running = response.running;
+      aiWorkerRunning = running;
       html = response.running? 'running' : 'idle';
 
       if (response.running) {
@@ -290,30 +416,31 @@ async function updateTaskWorkerStatus(){
         html += ' | Finished: ' + datetimeToISO(end_time, true);
       }
 
-      html += ' ' + response.info;
+      html += ' | ' + escapeHtml(response.info ?? '');
+
+      // Update task rows in table with new status and processed_at
+      for (const taskServer of response.tasks) {
+        const task = tableData[0].find(t => t.id === taskServer.id);
+
+        if (task) {
+          Object.assign(task, taskServer);
+          task.processed_at = taskServer.processed_at? new Date(taskServer.processed_at) : null;
+
+          document.getElementById('task' + task.id).outerHTML = getHtmlRowAITask(task);
+        }
+      }
     }
 
     elStatus.innerHTML = html;
+    document.getElementById('aiWorkerStatus').classList.toggle('pbStatusLive', running);
 
-    // Update task rows in table with new status and processed_at
-    for (const taskServer of response.tasks) {
-      const task = tableData[0].find(t => t.id === taskServer.id);
-
-      if (task) {
-        task.task_status = taskServer.task_status;
-        task.info = taskServer.info;
-        task.ai_model = taskServer.ai_model;
-        task.processed_at = taskServer.processed_at? new Date(taskServer.processed_at) : null;
-
-        document.getElementById('task' + task.id).innerHTML = getHtmlRowAITask(task);
-      }
-    }
+    if (running || aiBatches.some(batch => batch.pending > 0 && batch.status === 'active')) await loadAIBatches();
 
   } finally {
     spinner.style.display = 'none';
   }
 
-  setTimeout(updateTaskWorkerStatus, 2000);
+  setTimeout(updateTaskWorkerStatus, running ? 2000 : 5000);
 }
 
 function getHtmlRowAnswerQuestionnaire(article, crash) {
@@ -338,129 +465,182 @@ function getHtmlRowAnswerQuestionnaire(article, crash) {
 }
 
 function getHtmlRowAITask(task) {
-  const htmlProcessedAt = task.processed_at ? task.processed_at.toLocaleString() : '';
-  const htmlCreatedAt = task.created_at.toLocaleString();
+  const htmlProcessedAt = task.processed_at ? task.processed_at.toLocaleString([], {dateStyle: 'short', timeStyle: 'medium'}) : '';
+
+  let subject;
+  if (task.task_type === 'crash_analysis') {
+    subject = `Crash <a href="/${task.crash_id}" target="_blank">${task.crash_id}</a> ${escapeHtml(task.article_title ?? '')}`;
+  } else {
+    subject = `${task.article_id} ${escapeHtml(task.article_title ?? '')}<div class="atSmall">${task.questionnaire_id} ${escapeHtml(task.questionnaire_title ?? '')}</div>`;
+  }
+
+  let info = escapeHtml(task.info ?? '');
+  info = info.replace(/\| ADDED: (.*)$/, '| <span class="atAdded">ADDED: $1</span>');
+
+  const attempts = task.attempts > 1 ? `<div class="atSmall">${task.attempts} attempts</div>` : '';
 
   return `
 <tr id="task${task.id}">
 <td>${task.id}</td>
-<td>${task_status_to_text(task.task_status)}<button class="buttonTiny">Delete</button></td>
-<td>${htmlCreatedAt}</td>
-<td>${htmlProcessedAt}</td>
-<td class="td200">${escapeHtml(task.ai_model?? '')}</td>
-<td class="">${task.article_id} ${escapeHtml(task.article_title)}</td>
-<td class="td200">${task.questionnaire_id} ${escapeHtml(task.questionnaire_title)}</td>
-<td>${escapeHtml(task.info)}</td>
+<td>${task.batch_id ?? ''}</td>
+<td class="noWrap">${task_status_to_text(task.task_status)}${attempts}<button class="buttonTiny">Delete</button></td>
+<td>${htmlProcessedAt}<div class="atSmall">${escapeHtml(task.ai_model ?? '')}</div></td>
+<td>${subject}</td>
+<td class="noWrap">${task.cost !== null && task.cost !== undefined ? '$' + Number(task.cost).toFixed(4) : ''}<div class="atSmall">${task.seconds !== null && task.seconds !== undefined ? task.seconds + ' s' : ''}</div></td>
+<td class="atResult">${info}</td>
 </tr>`;
 }
 
 async function startAITaskWorker() {
-  const url = '/research/ajaxResearch.php?function=startAITaskWorker';
-
-  const response = await fetchFromServer(url);
+  const response = await fetchFromServer('/research/ajaxResearch.php?function=startAITaskWorker');
 
   if (response.error) {
     showError(response.error);
     return;
   }
 
-  showMessage('Started AI answerer');
+  showMessage('Worker started');
 }
 
-function showAddAITasksForm() {
-  document.getElementById('formAddTasks').style.display = 'flex';
+async function stopAITaskWorker() {
+  const response = await fetchFromServer('/research/ajaxResearch.php?function=stopAITaskWorker');
 
+  if (response.error) {
+    showError(response.error);
+    return;
+  }
+
+  showMessage('The worker stops after the task it is doing');
+}
+
+async function showNewAIBatchForm() {
+  if (! aiTaskModels) {
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=loadAITaskModels');
+    if (response.error) {
+      showError(response.error);
+      return;
+    }
+    aiTaskModels = response;
+  }
+
+  document.getElementById('formNewAIBatch').style.display = 'flex';
+  aiBatchFormChanged();
+}
+
+function aiBatchFormChanged() {
+  const type = document.getElementById('batchTaskType').value;
+
+  document.getElementById('batchSectionQuestionnaire').style.display = type === 'questionnaire' ? 'block' : 'none';
+  document.getElementById('batchSectionCrashes').style.display = type === 'crash_analysis' ? 'block' : 'none';
+
+  // The first option is the model of the prompt of this task type
+  const select = document.getElementById('batchModel');
+  const selected = select.value;
+  const promptModel = aiTaskModels?.prompt_models[type] ?? '';
+  if (select.dataset.type !== type) {
+    select.innerHTML = `<option value="">Model of the prompt: ${escapeHtml(promptModel)}</option>` +
+      (aiTaskModels?.models ?? []).map(model => `<option value="${escapeHtml(model.id)}">${escapeHtml(model.name)}</option>`).join('');
+    select.value = (aiTaskModels?.models ?? []).some(model => model.id === selected) ? selected : '';
+    select.dataset.type = type;
+  }
+
+  // The count is not valid anymore
+  aiBatchCount = null;
+  document.getElementById('batchCountInfo').textContent = '';
   document.getElementById('sectionAddTasks').style.display = 'none';
   document.getElementById('buttonAddTasks').style.display = 'none';
 }
 
-async function aiTasksFindArticles() {
+function getAIBatchServerData() {
+  const type = document.getElementById('batchTaskType').value;
 
-  const questionnaire_id = document.getElementById('tasksQuestionnaire').value;
-
-  if (! questionnaire_id) {
-    showError('Select a questionnaire');
-    return;
-  }
-
-  const serverData = {
-    questionnaire_id: questionnaire_id,
+  return {
+    task_type: type,
+    questionnaire_id: parseInt(document.getElementById('tasksQuestionnaire').value) || null,
+    selection: document.getElementById('batchSelection').value,
+    skip_done: type === 'questionnaire' ? document.getElementById('batchSkipAnswered').checked : document.getElementById('batchSkipAnalysed').checked,
+    fill_crashes: document.getElementById('batchFillCrashes').checked,
+    model_id: document.getElementById('batchModel').value,
     filter: {
       country: document.getElementById('filterAddTasksCountry').value,
+      dateFrom: document.getElementById('batchDateFrom').value,
+      dateTo: document.getElementById('batchDateTo').value,
+      siteName: document.getElementById('batchSiteName').value.trim(),
       persons: getPersonsFromFilter(),
-    }
-  }
+    },
+  };
+}
 
+async function countAIBatchItems() {
   const spinner = document.getElementById('spinnerFindTasks');
 
   try {
     spinner.style.display = 'block';
 
-    const url = '/research/ajaxResearch.php?function=findArticlesForAITasks';
-
-    const response = await fetchFromServer(url, serverData);
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=countAIBatchItems', getAIBatchServerData());
 
     if (response.error) {
       showError(response.error);
       return;
     }
 
-    const answeredPercent = response.answered / response.total * 100;
-    document.getElementById('aiTasksArticleInfo').innerHTML =
-      `Articles answered: ${response.answered} of ${response.total} (${answeredPercent.toFixed(1)}%)`;
+    aiBatchCount = response;
+    const what = document.getElementById('batchTaskType').value === 'questionnaire' ? 'articles' : 'crashes';
+    document.getElementById('batchCountInfo').textContent = `${response.available.toLocaleString()} ${what} found. Model: ${response.estimate.model_id}.`;
 
-    // Show add tasks section
-    document.getElementById('sectionAddTasks').style.display = 'block';
-    document.getElementById('buttonAddTasks').style.display = 'flex';
+    const elCount = document.getElementById('tasksCount');
+    elCount.max = response.available;
+    if (parseInt(elCount.value) > response.available) elCount.value = response.available;
 
+    document.getElementById('sectionAddTasks').style.display = response.available > 0 ? 'block' : 'none';
+    document.getElementById('buttonAddTasks').style.display = response.available > 0 ? 'flex' : 'none';
+    showAIBatchEstimate();
   } finally {
     spinner.style.display = 'none';
   }
-
 }
 
-async function addAITasks() {
+function showAIBatchEstimate() {
+  if (! aiBatchCount) return;
 
-  const questionnaire_id = document.getElementById('tasksQuestionnaire').value;
-  const tasksCount = document.getElementById('tasksCount').value;
+  const count = Math.min(parseInt(document.getElementById('tasksCount').value) || 0, aiBatchCount.available);
+  const estimate = aiBatchCount.estimate;
 
-  if (! questionnaire_id) {
-    showError('Select a questionnaire');
+  let text = '';
+  if (estimate.cost !== null) text += `Cost ± $${(count * estimate.cost).toFixed(count * estimate.cost < 1 ? 3 : 2)} ($${estimate.cost.toFixed(4)} per task)`;
+  if (estimate.seconds) text += `, time ± ${aiDurationText(count * estimate.seconds)}`;
+  if (text) text += `. Based on ${estimate.based_on}.`;
+  else text = 'No estimate: the price of the model is not known.';
+
+  document.getElementById('batchEstimate').textContent = text;
+}
+
+async function createAIBatch() {
+  const data = getAIBatchServerData();
+  data.count = parseInt(document.getElementById('tasksCount').value);
+
+  if (! data.count || data.count < 1) {
+    showError('Choose a number');
     return;
   }
 
-  if (! tasksCount) {
-    showError('Select a number of articles');
-    return;
-  }
+  const what = data.task_type === 'questionnaire' ? 'articles' : 'crashes';
+  const fill = data.task_type === 'crash_analysis' && data.fill_crashes ? ' Crashes without persons or place get them.' : '';
 
-  confirmMessage(`Add ${tasksCount} tasks for questionnaire ${questionnaire_id}?`, async () => {
-
-    const serverData = {
-      questionnaire_id: questionnaire_id,
-      tasks_count: tasksCount,
-      filter: {
-        country: document.getElementById('filterAddTasksCountry').value,
-        persons: getPersonsFromFilter(),
-      }
-    }
-
-    const url = '/research/ajaxResearch.php?function=addAITasks';
-
-    const response = await fetchFromServer(url, serverData);
+  confirmMessage(`Create a batch of ${data.count} ${what} and start the worker?${fill}`, async () => {
+    const response = await fetchFromServer('/research/ajaxResearch.php?function=createAIBatch', data);
 
     if (response.error) {
       showError(response.error);
       return;
     }
 
-    document.getElementById('formAddTasks').style.display = 'none';
+    document.getElementById('formNewAIBatch').style.display = 'none';
+    showMessage(`Batch ${response.batch_id} with ${response.tasks} tasks created`);
 
-    showMessage(`Added ${tasksCount} tasks for questionnaire ${questionnaire_id}`);
-
-    filterAITasks();
+    await loadAIBatches();
+    selectAIBatch(response.batch_id);
   });
-
 }
 
 function aiTaskClick() {
@@ -489,7 +669,8 @@ async function deleteAiTask(task_id) {
 
   tableData[0] = tableData[0].filter(task => task.id !== task_id);
 
-  document.getElementById('task' + task_id).innerHTML = '';
+  document.getElementById('task' + task_id).remove();
+  loadAIBatches();
 }
 
 function answerQuestionnairesDblClick() {
