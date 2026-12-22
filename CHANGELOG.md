@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v923:
+- Year overview, crash locations: the dot with the tear (people injured) is orange, so crashes with people killed stand out.
+
 22 december 2026 v922:
 - Year overview, crash locations: crashes with people injured have a white tear in a red dot, like on the map page. Blue dots are crashes without people killed or injured.
 

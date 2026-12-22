@@ -1539,7 +1539,8 @@ let uvaMap = null;
 // The tear of images/person_injured_white.svg (50 x 50)
 const uvaTearPath = 'M25,45.92c-3.05,0-6.1-1.15-8.48-3.45-.01-.01-.03-.03-.04-.04-3.52-3.42-4.65-8.58-2.89-13.16L22.66,5.68c.37-.97,1.3-1.6,2.33-1.6s1.97.64,2.34,1.6l9.08,23.59c1.76,4.58.63,9.74-2.89,13.16h0c-2.39,2.32-5.46,3.49-8.53,3.49ZM19.93,38.82s.02.02.04.03c2.83,2.75,7.25,2.74,10.08,0,0,0,0,0,0,0,2.08-2.02,2.75-5.07,1.71-7.78l-6.75-17.54-6.75,17.54c-1.04,2.69-.38,5.73,1.68,7.75Z';
 
-// The markers of the map page: a red dot with a white cross (people killed) or a white tear (people injured).
+// The markers of the map page: a dot with a white cross (people killed) or a white tear (people injured).
+// The tear is orange here, not red: this map shows a whole country, and people killed must stand out.
 // Drawn as an image, because thousands of HTML markers are too slow.
 function getUvaCrashIcon(dead) {
   const size = 40;
@@ -1549,7 +1550,7 @@ function getUvaCrashIcon(dead) {
 
   context.beginPath();
   context.arc(size / 2, size / 2, size / 2 - 2, 0, 2 * Math.PI);
-  context.fillStyle = '#d32f2f';
+  context.fillStyle = dead? '#d32f2f' : '#e06c00';
   context.fill();
   context.lineWidth = 3;
   context.strokeStyle = '#ffffff';
