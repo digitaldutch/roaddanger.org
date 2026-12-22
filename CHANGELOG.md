@@ -1,5 +1,9 @@
 # Changelog
 
+22 december 2026 v929:
+- The link to the about page in the introduction text no longer goes to the old address nl.roaddanger.org.
+  - Run install/fix_about_link.sql once.
+
 22 december 2026 v928:
 - The country is no longer a subdomain but part of the address: roaddanger.org/map?country=nl instead of nl.roaddanger.org/map. A new country needs no certificate or DNS anymore.
   - The website remembers the last country in a cookie. Pages with a country show it in the address bar, so a copied link shows the same to somebody else.
