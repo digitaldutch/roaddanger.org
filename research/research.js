@@ -1685,6 +1685,16 @@ function getUvaMonthLabel(row) {
   return new Date(year, month - 1, 1).toLocaleString('default', {month: 'short', year: 'numeric'});
 }
 
+function toggleUvaOutlets() {
+  const more = document.getElementById('uvaOutletsMore');
+  const show = more.style.display === 'none';
+  more.style.display = show? '' : 'none';
+  document.getElementById('uvaOutletsButton').innerText = show? 'Show fewer outlets' : `Show all ${uvaData.sources.length.toLocaleString()} outlets`;
+
+  // The button moved up a lot: go back to the start of the list
+  if (! show) document.getElementById('uvaOutlets').closest('.uvaSection').scrollIntoView();
+}
+
 function getUvaReportHtml(response) {
   const questionnaire = response.questionnaire;
   const questions = questionnaire.questions;
@@ -1722,14 +1732,18 @@ function getUvaReportHtml(response) {
 </table>`);
 
   // 2. Articles per outlet
-  let htmlSources = '';
+  // No scroll box: that catches the scrolling of the page. The first outlets are shown, a button shows the others.
+  const outletsShown = 15;
+  const htmlSources = ['', ''];
   const maxSource = response.sources.length > 0? response.sources[0].articles : 0;
-  for (const source of response.sources) {
+  response.sources.forEach((source, i) => {
     const width = maxSource > 0? source.articles / maxSource * 100 : 0;
-    htmlSources += `<tr><td>${escapeHtml(source.sitename ?? '')}</td><td class="number">${source.articles.toLocaleString()}</td><td class="uvaBarCell"><div style="width: ${width}%;"></div></td></tr>`;
-  }
+    htmlSources[i < outletsShown? 0 : 1] += `<tr><td>${escapeHtml(source.sitename ?? '')}</td><td class="number">${source.articles.toLocaleString()}</td><td class="uvaBarCell"><div style="width: ${width}%;"></div></td></tr>`;
+  });
+  const htmlButtonOutlets = htmlSources[1]? `<div id="uvaOutletsButton" class="button buttonGray uvaMoreButton" onclick="toggleUvaOutlets();">Show all ${response.sources.length.toLocaleString()} outlets</div>` : '';
   html += uvaSection('sources', '2. Articles per outlet', `${response.sources.length} outlets.`, `
-<div class="uvaScroll"><table class="dataTable uvaTable"><tr><th>Outlet</th><th>Articles</th><th></th></tr>${htmlSources}</table></div>`);
+<table id="uvaOutlets" class="dataTable uvaTable"><tbody><tr><th>Outlet</th><th>Articles</th><th></th></tr>${htmlSources[0]}</tbody><tbody id="uvaOutletsMore" style="display: none;">${htmlSources[1]}</tbody></table>
+${htmlButtonOutlets}`);
 
   // 3. Crash locations
   const crashesWithoutLocation = stats.crashes - response.locations.length;

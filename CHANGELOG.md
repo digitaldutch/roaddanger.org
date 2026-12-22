@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v919:
+- Year overview, articles per outlet: the list no longer has its own scroll box, which caught the scrolling of the page. It shows the first 15 outlets, with a button to show all.
+
 22 december 2026 v918:
 - Menu: the year overview moved from Research to Graphs and statistics. Its address is now /statistics/year_overview. Links to the old address still work.
 
