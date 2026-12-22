@@ -836,7 +836,9 @@ SQL, $params, true);
     $sql = <<<SQL
 SELECT
   COALESCE(SUM(cp.health=3), 0) AS dead,
-  COALESCE(SUM(cp.health=2), 0) AS injured
+  COALESCE(SUM(cp.health=2), 0) AS injured,
+  COALESCE(SUM(cp.health=3 AND cp.child=1), 0) AS childDead,
+  COALESCE(SUM(cp.health=2 AND cp.child=1), 0) AS childInjured
 FROM crashpersons cp
 JOIN crashes c ON cp.crashid = c.id
 $sqlWhere;

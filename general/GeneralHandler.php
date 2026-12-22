@@ -1516,6 +1516,11 @@ SQL;
     $sql = "SELECT COUNT(*) FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhereChildDead";
     $stats['childDead'] = $this->database->fetchSingleValue($sql, $params);
 
+    $SQLWhereChildInjured = $SQLWhereInjured;
+    addSQLWhere($SQLWhereChildInjured, 'cp.child=1');
+    $sql = "SELECT COUNT(*) FROM crashes c JOIN crashpersons cp ON c.id = cp.crashid $SQLWhereChildInjured";
+    $stats['childInjured'] = $this->database->fetchSingleValue($sql, $params);
+
     // Per month, the front end makes years of it. Crashes without a valid date are left out.
     $SQLWhereDate = $SQLWhere;
     addSQLWhere($SQLWhereDate, "c.date >= '1900-01-01'");

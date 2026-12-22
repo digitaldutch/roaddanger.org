@@ -508,7 +508,7 @@ function statsNiceMax(value) {
   return 10 * magnitude;
 }
 
-// Cards with a number, also used by the year overview. The icons of people have the colors of the map.
+// Cards with a number, also used by the year overview: 3 about crashes and articles, then 4 about people. The icons of people have the colors of the map.
 function getStatsCardsHtml(cards) {
   return cards.map(([value, label, icon, iconClass = '']) =>
     `<div class="statsCard"><img class="statsCardIcon ${iconClass}" src="/images/${icon}" alt=""><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`).join('');
@@ -703,10 +703,11 @@ async function loadStatistics() {
     const cards = [
       [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
       [dbStats.articles.toLocaleString(), translate('Articles'), 'article_white.svg'],
+      [perCrash, translate('stats_articles_per_crash'), 'articles_white.svg'],
       [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')', 'persondead_white.svg', 'statsCardIconDead'],
       [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')', 'person_injured_white.svg', 'statsCardIconInjured'],
       [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
-      [perCrash, translate('stats_articles_per_crash'), 'articles_white.svg'],
+      [dbStats.childInjured.toLocaleString(), translate('Children') + ' (' + translate('injured') + ')', 'child_white.svg', 'statsCardIconInjured'],
     ];
 
     document.getElementById('statsCards').innerHTML = getStatsCardsHtml(cards);

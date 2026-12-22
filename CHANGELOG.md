@@ -1,5 +1,8 @@
 # Changelog
 
+23 december 2026 v940:
+- Statistics and year overview: cards with the number of children killed and injured.
+
 23 december 2026 v939:
 - Year overview: the key figures are cards with icons, like on the statistics page.
 

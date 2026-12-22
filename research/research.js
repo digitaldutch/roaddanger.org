@@ -1925,6 +1925,8 @@ function getUvaReportHtml(response) {
     [stats.articlesAnswered.toLocaleString(), `Articles with a score (${answeredPercentage})`, 'article_score_white.svg'],
     [Number(stats.dead).toLocaleString(), 'People killed', 'persondead_white.svg', 'statsCardIconDead'],
     [Number(stats.injured).toLocaleString(), 'People injured', 'person_injured_white.svg', 'statsCardIconInjured'],
+    [Number(stats.childDead).toLocaleString(), 'Children killed', 'child_white.svg', 'statsCardIconDead'],
+    [Number(stats.childInjured).toLocaleString(), 'Children injured', 'child_white.svg', 'statsCardIconInjured'],
   ];
   html += uvaSection('keyFigures', '1. Key figures', '', `<div class="statsCards">${getStatsCardsHtml(cards)}</div>`);
 
@@ -2070,7 +2072,8 @@ function getUvaCsvRows(id) {
 
   switch (id) {
     case 'keyFigures': return [['figure', 'value'], ['crashes', data.stats.crashes], ['articles', data.stats.articles],
-      ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured]];
+      ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured],
+      ['children_killed', data.stats.childDead], ['children_injured', data.stats.childInjured]];
     case 'scoredBy': return [['scored_by', 'articles', 'share'],
       ...(data.scoredBy ?? []).map(row => [uvaScoredByText(row), row.articles, uvaPercentage(row.articles, uvaScoredByTotal(data))])];
     case 'sources': return [['outlet', 'articles'], ...data.sources.map(row => [row.sitename, row.articles])];
