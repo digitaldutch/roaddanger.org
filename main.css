@@ -2191,8 +2191,9 @@ h3, .pageSubTitleFont {
   cursor: pointer;
 }
 
+/* No one killed or injured: blue, like on the map of the year overview */
 .crashDot--normal {
-  background-color: #f59e0b;
+  background-color: #1e64c8;
   z-index: 1;
 }
 
@@ -2218,7 +2219,7 @@ h3, .pageSubTitleFont {
 }
 
 .crashDot--normal.otherCountry {
-  background-color: #d6b98a;
+  background-color: #9db6da;
 }
 
 .binMarker {
@@ -2245,6 +2246,131 @@ h3, .pageSubTitleFont {
 
 .binMarker.otherCountry {
   background-color: #cf958d;
+}
+
+/* Tooltip and popup of a crash on a map */
+.mapTooltip, .mapPopup {
+  z-index: 5;
+}
+
+.mapTooltip {
+  pointer-events: none;
+}
+
+.mapTooltip .mapboxgl-popup-content, .mapPopup .mapboxgl-popup-content {
+  background-color: var(--popup-bgcolor);
+  color: var(--popup-color);
+  border-radius: var(--popup-radius);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.mapTooltip .mapboxgl-popup-content {
+  padding: 6px 9px;
+  pointer-events: none;
+}
+
+.mapPopup .mapboxgl-popup-content {
+  padding: 12px;
+}
+
+#mapPopup {
+  width: 270px;
+}
+
+#mapPopup .popupCloseCross {
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+}
+
+.mapTooltipTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mapTooltipTitle {
+  font-weight: bold;
+}
+
+.mapVictims {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mapSamePlace, .mapPopupMuted {
+  color: var(--popup-muted-color);
+}
+
+.mapPopupSteps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 30px 6px -4px;
+  line-height: 1.2;
+  user-select: none;
+}
+
+.mapPopupCount {
+  white-space: nowrap;
+}
+
+.mapPopupStep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--popup-card-bgcolor);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.mapPopupStep:hover {
+  background-color: var(--popup-card-hover-bgcolor);
+}
+
+.mapPopupTop {
+  margin-right: 30px;
+}
+
+.mapPopupTitle {
+  display: block;
+  margin: 3px 0;
+  font-size: 15px;
+  font-weight: bold;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mapPopupTitle:hover {
+  text-decoration: underline;
+}
+
+.mapPopupPersons {
+  margin: 6px 0;
+}
+
+.mapPopupImage {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.mapPopupButton {
+  width: 100%;
+  margin: 10px 0 0 0;
+  text-decoration: none;
 }
 
 #mapCountryStats {

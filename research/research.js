@@ -1571,7 +1571,27 @@ function getUvaCrashIcon(dead) {
   return context.getImageData(0, 0, size, size);
 }
 
+// The crashes of one place on the map, from the server. Remembered, because the mouse passes the same dots often.
+const uvaSpotCache = new Map();
+
+function loadUvaSpot(ids) {
+  const key = ids.join();
+  if (! uvaSpotCache.has(key)) {
+    const promise = fetchFromServer('/general/ajaxGeneral.php?function=loadMapSpot', {ids: ids}).then(response => {
+      if (response.error) throw new Error(response.error);
+      prepareCrashesServerData(response);
+      return sortMapSpot(response.crashes.map(crash => ({crash: crash, articles: getCrashArticles(crash.id, response.articles)})));
+    });
+    promise.catch(() => uvaSpotCache.delete(key));
+    uvaSpotCache.set(key, promise);
+  }
+  return uvaSpotCache.get(key);
+}
+
 function showUvaMap(response) {
+  closeMapPopup();
+  hideMapTooltip();
+
   if (uvaMap) {
     uvaMap.remove();
     uvaMap = null;
@@ -1641,16 +1661,64 @@ function showUvaMap(response) {
     addIconLayer('crashesDead', true, ['>', ['get', 'dead'], 0], [2, 0.25, 6, 0.5, 10, 0.8, 14, 1]);
 
     const layers = ['crashes', 'crashesInjured', 'crashesDead'];
-    uvaMap.on('mousemove', event => {
-      const onCrash = uvaMap.queryRenderedFeatures(event.point, {layers: layers}).length > 0;
-      uvaMap.getCanvas().style.cursor = onCrash? 'pointer' : '';
-    });
-    uvaMap.on('click', event => {
-      // The first one is the crash on top
-      const [feature] = uvaMap.queryRenderedFeatures(event.point, {layers: layers});
-      if (! feature) return;
-      const crashId = parseInt(feature.properties.id);
-      if (crashId > 0) window.open('/' + crashId, '_blank');
+    const map = uvaMap;
+
+    // Crashes at exactly the same place
+    const spots = new Map();
+    for (const crash of response.locations) {
+      const key = mapSpotKey(crash.lat, crash.lng);
+      if (spots.has(key)) spots.get(key).ids.push(crash.id);
+      else spots.set(key, {ids: [crash.id], lngLat: [Number(crash.lng), Number(crash.lat)]});
+    }
+    const spotOfCrash = new Map();
+    for (const spot of spots.values()) spot.ids.forEach(id => spotOfCrash.set(Number(id), spot));
+
+    // The first one is the crash on top
+    const getSpot = event => {
+      const [feature] = map.queryRenderedFeatures(event.point, {layers: layers});
+      return feature? spotOfCrash.get(Number(feature.properties.id)) : null;
+    };
+
+    let hoverSpot = null;
+    let hoverTimeout = null;
+    const setHoverSpot = spot => {
+      if (spot === hoverSpot) return;
+      hoverSpot = spot;
+      clearTimeout(hoverTimeout);
+      hideMapTooltip();
+      map.getCanvas().style.cursor = spot? 'pointer' : '';
+      if (! spot || ! deviceHasHover()) return;
+
+      // A short wait: moving over the map must not ask the server about every dot
+      hoverTimeout = setTimeout(async () => {
+        try {
+          const items = await loadUvaSpot(spot.ids);
+          if ((hoverSpot === spot) && (map === uvaMap) && (items.length > 0)) showMapTooltip(map, spot.lngLat, getMapSpotTooltipHtml(items));
+        } catch (error) {
+          console.error(error);
+        }
+      }, 120);
+    };
+    map.on('mousemove', event => setHoverSpot(getSpot(event)));
+    map.on('mouseout', () => setHoverSpot(null));
+
+    let clickCount = 0;
+    map.on('click', async event => {
+      const clickNumber = ++clickCount;
+      const spot = getSpot(event);
+      closeMapPopup();
+      if (! spot) return;
+
+      try {
+        const items = await loadUvaSpot(spot.ids);
+        if ((clickNumber !== clickCount) || (map !== uvaMap)) return;
+
+        // Stop a tooltip that is still waiting
+        clearTimeout(hoverTimeout);
+        showMapPopup(map, spot.lngLat, items, true);
+      } catch (error) {
+        showError(error.message);
+      }
     });
   });
 }
@@ -1805,7 +1873,7 @@ ${htmlButtonOutlets}`);
   // 3. Crash locations
   const crashesWithoutLocation = stats.crashes - response.locations.length;
   const locationIntro = `${response.locations.length.toLocaleString()} crashes with a location` +
-    (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot to open the crash.';
+    (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot for more about the crash.';
   html += uvaSection('locations', '3. Crash locations', locationIntro, `
 <div id="uvaMap" class="uvaMap"></div>
 <div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"><img src="/images/persondead_white.svg" alt=""></span>People killed<span class="uvaMapDot uvaMapDotInjured"><img src="/images/person_injured_white.svg" alt=""></span>People injured<span class="uvaMapDot uvaMapDotOther"></span>No one killed or injured</div>`);

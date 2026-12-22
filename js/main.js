@@ -983,7 +983,165 @@ function delayedLoadMapData(){
   delayedLoadMapData.timeout = setTimeout(loadMapDataFromServer, 1000);
 }
 
+// ***** Tooltip and popup of a crash on a map. Used by the map page and the map of the year overview. *****
+// A spot is a list of items {crash, articles}: many crashes have exactly the same place, for example a crossing.
+
+let mapTooltip = null;
+let mapPopup = null;
+let mapPopupState = null;
+
+function mapSpotKey(latitude, longitude) {
+  // 5 decimals is about one meter
+  return Number(latitude).toFixed(5) + ',' + Number(longitude).toFixed(5);
+}
+
+function sortMapSpot(items) {
+  return items.sort((a, b) => (b.crash.date - a.crash.date) || (b.crash.id - a.crash.id));
+}
+
+function deviceHasHover() {
+  return window.matchMedia('(hover: hover)').matches;
+}
+
+function hideMapTooltip() {
+  if (mapTooltip) mapTooltip.remove();
+  mapTooltip = null;
+}
+
+function showMapTooltip(map, lngLat, html) {
+  hideMapTooltip();
+
+  mapTooltip = new mapboxgl.Popup({closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: '260px', className: 'mapTooltip'})
+    .setLngLat(lngLat)
+    .setHTML(html)
+    .addTo(map);
+}
+
+function getMapVictimsHtml(dead, injured) {
+  const icon = (health, amount) => amount > 0? `<span class="mapVictims"><span class="iconSmall ${healthImageClassName(health)}"></span>${amount}</span>` : '';
+  return icon(Health.dead, dead) + icon(Health.injured, injured);
+}
+
+function getMapCrashTitle(item) {
+  return item.articles[0]?.title || item.crash.title || '';
+}
+
+function getMapSpotTooltipHtml(items) {
+  const crash = items[0].crash;
+  const amount = health => crash.persons.filter(person => person.health === health).length;
+  const htmlSamePlace = items.length > 1? `<div class="mapSamePlace">${escapeHtml(translate('Map_crashes_same_place').replace('{n}', items.length))}</div>` : '';
+
+  return `${htmlSamePlace}
+<div class="mapTooltipTop">${crash.date.toLocaleDateString()} ${getMapVictimsHtml(amount(Health.dead), amount(Health.injured))}</div>
+<div class="mapTooltipTitle">${escapeHtml(getMapCrashTitle(items[0]))}</div>`;
+}
+
+function closeMapPopup() {
+  if (mapPopup) mapPopup.remove();
+  mapPopup = null;
+  mapPopupState = null;
+}
+
+// newTab: open the crash in a new tab. The map page opens it in its own window over the map.
+function showMapPopup(map, lngLat, items, newTab=false) {
+  hideMapTooltip();
+  closeMapPopup();
+  if (items.length === 0) return;
+
+  mapPopupState = {map: map, items: items, index: 0, newTab: newTab};
+
+  const element = document.createElement('div');
+  element.id = 'mapPopup';
+
+  // The map does not close the popup itself: a click on a crash is also a click on the map
+  mapPopup = new mapboxgl.Popup({closeOnClick: false, closeButton: false, focusAfterOpen: false, offset: 12, maxWidth: 'none', className: 'mapPopup'})
+    .setLngLat(lngLat)
+    .setDOMContent(element);
+  renderMapPopup(element);
+  mapPopup.addTo(map);
+  keepMapPopupInView();
+}
+
+// Moves the map a bit if a part of the popup is outside the map, for example on a phone
+function keepMapPopupInView() {
+  requestAnimationFrame(() => {
+    if (! mapPopup) return;
+    const map = mapPopupState.map;
+    const popup = mapPopup.getElement().getBoundingClientRect();
+    const container = map.getContainer().getBoundingClientRect();
+    const margin = 10;
+
+    let y = Math.max(0, popup.bottom + margin - container.bottom);
+    if (popup.top - y < container.top + margin) y = popup.top - container.top - margin;
+    const x = Math.max(0, popup.right + margin - container.right) || Math.min(0, popup.left - margin - container.left);
+
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) map.panBy([x, y]);
+  });
+}
+
+function stepMapPopup(step) {
+  const total = mapPopupState.items.length;
+  mapPopupState.index = (mapPopupState.index + step + total) % total;
+  renderMapPopup(document.getElementById('mapPopup'));
+  keepMapPopupInView();
+}
+
+function renderMapPopup(element) {
+  const {items, index, newTab} = mapPopupState;
+  const {crash, articles: crashArticles} = items[index];
+  const article = crashArticles[0];
+  const articleWithImage = crashArticles.find(a => a.urlimage);
+
+  const htmlSteps = items.length > 1? `
+<div class="mapPopupSteps">
+  <span class="mapPopupStep" onclick="stepMapPopup(-1);">&#8249;</span>
+  <span class="mapPopupCount">${index + 1} / ${items.length}</span>
+  <span class="mapPopupStep" onclick="stepMapPopup(1);">&#8250;</span>
+  <span class="mapPopupMuted">${escapeHtml(translate('Map_crashes_same_place').replace('{n}', items.length))}</span>
+</div>` : '';
+
+  const htmlPlace = crash.locationdescription? ` | ${escapeHtml(crash.locationdescription)}` : '';
+  const htmlImage = articleWithImage? `<img class="mapPopupImage" src="${safeUrl(articleWithImage.urlimage)}" alt="" onerror="this.style.display='none';">` : '';
+  const link = `href="/${crash.id}" ` + (newTab? 'target="_blank"' : `onclick="openMapPopupCrash(event);"`);
+
+  element.innerHTML = `
+<div class="popupCloseCross" onclick="closeMapPopup();"></div>
+${htmlSteps}
+<div class="mapPopupTop">${crash.date.toLocaleDateString()}${htmlPlace}</div>
+<a class="mapPopupTitle" ${link}>${escapeHtml(getMapCrashTitle(items[index]))}</a>
+${article?.sitename? `<div class="mapPopupMuted">${escapeHtml(article.sitename)}</div>` : ''}
+<div class="mapPopupPersons">${getCrashHumansIcons(crash, false)}</div>
+${htmlImage}
+<a class="button buttonImportant mapPopupButton" ${link}>${translate('Open_crash')}</a>`;
+
+  tippy(element.querySelectorAll('[data-tippy-content]'));
+}
+
+function openMapPopupCrash(event) {
+  // Ctrl or middle click: the browser opens the link in a new tab
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+
+  // After moving the map the crash can be gone from the list of the map
+  const item = mapPopupState.items[mapPopupState.index];
+  if (! crashByID(item.crash.id)) {
+    crashes.push(item.crash);
+    articles = articles.concat(item.articles);
+  }
+
+  showCrashDetails(item.crash.id);
+}
+
+function getMapPageSpot(crash) {
+  const key = mapSpotKey(crash.latitude, crash.longitude);
+  return sortMapSpot(crashes
+    .filter(c => c.latitude && (mapSpotKey(c.latitude, c.longitude) === key))
+    .map(c => ({crash: c, articles: getCrashArticles(c.id, articles)})));
+}
 function clearMapMarkers() {
+  // The popup stays open when the map moves. The marker under the tooltip is gone.
+  hideMapTooltip();
+
   // Remove crash markers
   for (const crash of crashes) {
     if (crash.marker) {
@@ -1007,8 +1165,14 @@ function drawCrashMapBins(bins) {
     el.className = 'binMarker' + (bin.otherCountry ? ' otherCountry' : '');
     el.textContent = bin.count;
 
+    if (deviceHasHover()) {
+      el.onmouseenter = () => showMapTooltip(mapMain, [bin.longitude, bin.latitude], escapeHtml(translate('Map_click_to_zoom').replace('{n}', bin.count.toLocaleString())));
+      el.onmouseleave = hideMapTooltip;
+    }
+
     // Optional: zoom in when clicking a bin
     el.onclick = () => {
+      hideMapTooltip();
       mapMain.easeTo({
         center: [bin.longitude, bin.latitude],
         zoom: Math.min(mapMain.getZoom() + 2, 18)
@@ -1045,7 +1209,12 @@ function showCrashesOnMap(response) {
       el.innerHTML = '<img src="/images/person_injured_white.svg">';
     }
 
-    el.onclick = () => showCrashDetails(crash.id);
+    const lngLat = [crash.longitude, crash.latitude];
+    if (deviceHasHover()) {
+      el.onmouseenter = () => showMapTooltip(mapMain, lngLat, getMapSpotTooltipHtml(getMapPageSpot(crash)));
+      el.onmouseleave = hideMapTooltip;
+    }
+    el.onclick = () => showMapPopup(mapMain, lngLat, getMapPageSpot(crash));
 
     crash.marker = new mapboxgl.Marker(el)
       .setLngLat([crash.longitude, crash.latitude])
@@ -1189,6 +1358,10 @@ async function loadMap() {
       })
     )
     .on('load', loadMapDataFromServer)
+    .on('click', event => {
+      // A click on a crash is also a click on the map
+      if (! event.originalEvent.target.closest('.crashDot, .binMarker')) closeMapPopup();
+    })
     .on('moveend', () => {
        updateBrowserUrl(false);
        delayedLoadMapData();
@@ -2988,6 +3161,7 @@ async function deleteCrashDirect(crashID) {
 
 function reloadCrashes(){
   if (pageType === PageType.map) {
+    closeMapPopup();
     clearMapMarkers();
 
     loadMapDataFromServer();

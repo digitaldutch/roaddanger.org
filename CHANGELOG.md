@@ -1,5 +1,12 @@
 # Changelog
 
+22 december 2026 v933:
+- Map and year overview: a tooltip when the mouse is on a crash, and a click opens a small popup with the headline, people and photo. The button in it opens the crash.
+  - Several crashes at exactly the same place: the popup has arrows to go through them. Before, only the top one could be opened.
+  - Map: a circle with a number says how many crashes it has and that a click zooms in.
+- Map: crashes without people killed or injured are blue, like on the year overview.
+  - New texts: run install/add_translation_map_popup.sql once before uploading this version.
+
 22 december 2026 v932:
 - Fixed: the year overview showed an error for a country without scored articles in that year. Without crashes it now says so.
   - The same error is fixed on the questionnaires page.

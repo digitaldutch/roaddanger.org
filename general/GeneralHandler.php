@@ -25,6 +25,7 @@ class GeneralHandler extends AjaxHandler {
         'loadCountryMapOptions' => $this->loadCountryMapOptions(),
         'loadCrashes' => $this->loadCrashes(),
         'loadMapCrashes' => $this->loadMapCrashes(),
+        'loadMapSpot' => $this->loadMapSpot(),
         'loadMapCountryStats' => $this->loadMapCountryStats(),
         'getArticleText' => $this->getArticleText(),
         'saveArticleCrash' => $this->saveArticleCrash(),
@@ -1108,6 +1109,17 @@ SQL;
       $binResults['crash_count'] = count($binResults['crashes']);
       return $binResults;
     }
+  }
+
+  /**
+   * The crashes and articles of one place on the map of the year overview, for the tooltip and the popup.
+   */
+  private function loadMapSpot(): array {
+    $ids = $this->input['ids'] ?? null;
+    if (! is_array($ids) || (count($ids) === 0) || (count($ids) > 100)) throw new \Exception('Invalid crash ids');
+
+    $this->input = ['filter' => []];
+    return $this->loadCrashes(array_map('intval', array_values($ids)));
   }
 
   /**
