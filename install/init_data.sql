@@ -18,11 +18,14 @@ INSERT INTO `countries` VALUES
 ('FR','France','{\"map\":{\"latitude\": 46.91,\"longitude\": 2.33,\"zoom\": 5.3}}','fr'),
 ('GB','Great Britain','{\"map\":{\"latitude\": 54.83,\"longitude\": -2.55,\"zoom\": 4.9}}','en'),
 ('IL','Israel','{\"map\":{\"latitude\": 31.56,\"longitude\": 35.39,\"zoom\": 6.48}}','en'),
+('IT','Italia','{\"map\":{\"latitude\": 41.90,\"longitude\": 12.60,\"zoom\": 5.2}}','en'),
 ('NL','Nederland','{\"map\":{\"latitude\": 52.16,\"longitude\": 5.32,\"zoom\": 6.6}}','nl'),
 ('NO','Norge','{\"map\":{\"latitude\": 65.60,\"longitude\": 14.14,\"zoom\": 5.1}}','en'),
+('NZ','New Zealand','{\"map\":{\"latitude\": -41.20,\"longitude\": 173.00,\"zoom\": 4.7}}','en'),
 ('PL','Polska','{\"map\":{\"latitude\": 51.84,\"longitude\": 19.06,\"zoom\": 6}}','en'),
 ('PT','Portugal','{\"map\":{\"latitude\": 39.77,\"longitude\": -7.72,\"zoom\": 6.5}}','en'),
 ('SE','Sverige','{\"map\":{\"latitude\": 62.04,\"longitude\": 16.05,\"zoom\": 4.8}}','en'),
+('SK','Slovensko','{\"map\":{\"latitude\": 48.70,\"longitude\": 19.50,\"zoom\": 6.8}}','en'),
 ('UN','World','{\"map\":{\"latitude\": 0,\"longitude\": 0,\"zoom\": 1.5}}','en'),
 ('US','United States','{\"map\":{\"latitude\": 50.01,\"longitude\": -106.64,\"zoom\": 3}}','en');
 

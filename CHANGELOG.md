@@ -1,5 +1,9 @@
 # Changelog
 
+22 december 2026 v927:
+- Three new countries: Italy, New Zealand and Slovakia. Their crashes were stored with the country World.
+  - Run install/add_countries_it_nz_sk.sql once, after the certificate of the website has the subdomains it, nz and sk.
+
 22 december 2026 v926:
 - Map: the bar above the map shows the dead and injured with the icons of the map. The injured are now also visible on a phone.
 
