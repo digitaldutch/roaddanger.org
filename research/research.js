@@ -1773,6 +1773,10 @@ function getUvaReportHtml(response) {
   <table class="uvaQuestions">${htmlQuestions}</table>
 </div>`;
 
+  if (Number(stats.crashes) === 0) {
+    return html + `<div class="notice" style="text-align: center;">No crashes found for ${escapeHtml(response.country)} in ${escapeHtml(response.filter.period)}. Choose another year or country.</div>`;
+  }
+
   // 1. Key figures
   const answeredPercentage = uvaPercentage(stats.articlesAnswered, stats.articles);
   html += uvaSection('keyFigures', '1. Key figures', '', `

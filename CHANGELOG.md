@@ -1,5 +1,9 @@
 # Changelog
 
+22 december 2026 v932:
+- Fixed: the year overview showed an error for a country without scored articles in that year. Without crashes it now says so.
+  - The same error is fixed on the questionnaires page.
+
 22 december 2026 v931:
 - Fixed: the filter for unilateral crashes on the questionnaires page was saved the wrong way round in the address, so it changed when the page was loaded again.
 

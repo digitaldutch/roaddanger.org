@@ -393,28 +393,28 @@ SQL;
 
       if ($group === 'year') {
         $resultsArray = [];
-        foreach ($bechdelResults as $year => $bechdelResult) {
+        foreach ($bechdelResults ?? [] as $year => $bechdelResult) {
           $bechdelResult['year'] = $year;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
       } else if (($group === 'month') || ($group === 'crash_month')) {
         $resultsArray = [];
-        foreach ($bechdelResults as $yearMonth => $bechdelResult) {
+        foreach ($bechdelResults ?? [] as $yearMonth => $bechdelResult) {
           $bechdelResult['yearmonth'] = (string)$yearMonth;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
       } else if ($group === 'source') {
         $resultsArray = [];
-        foreach ($bechdelResults as $source => $bechdelResult) {
+        foreach ($bechdelResults ?? [] as $source => $bechdelResult) {
           $bechdelResult['sitename'] = $source;
           $resultsArray[] = $bechdelResult;
         }
         $result['bechdelResults'] = $resultsArray;
       } else if ($group === 'country') {
         $resultsArray = [];
-        foreach ($bechdelResults as $countryId => $bechdelResult) {
+        foreach ($bechdelResults ?? [] as $countryId => $bechdelResult) {
           $bechdelResult['countryid'] = $countryId;
           $resultsArray[] = $bechdelResult;
         }
@@ -427,7 +427,8 @@ SQL;
         }
         $result['bechdelResults'] = $resultsArray;
       } else {
-        $result['bechdelResults'][] = $bechdelResults;
+        // Without articles there is no result: an empty list, like the groups above
+        $result['bechdelResults'] = isset($bechdelResults) ? [$bechdelResults] : [];
       }
 
       if (! empty($filter['minArticles'])) {
