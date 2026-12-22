@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v934:
+- Year overview, crash locations: click the legend to show or hide the crashes with people killed, people injured, or no one killed or injured. The legend also has the number of crashes.
+
 22 december 2026 v933:
 - Map and year overview: a tooltip when the mouse is on a crash, and a click opens a small popup with the headline, people and photo. The button in it opens the crash.
   - Several crashes at exactly the same place: the popup has arrows to go through them. Before, only the top one could be opened.

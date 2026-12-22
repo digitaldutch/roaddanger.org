@@ -1571,6 +1571,46 @@ function getUvaCrashIcon(dead) {
   return context.getImageData(0, 0, size, size);
 }
 
+// The categories in the legend of the map. The id is also the id of the map layer. A crash is in one category.
+const uvaMapCategories = [
+  {id: 'crashesDead', text: 'People killed', dotClass: 'uvaMapDotDead', icon: 'persondead_white.svg'},
+  {id: 'crashesInjured', text: 'People injured', dotClass: 'uvaMapDotInjured', icon: 'person_injured_white.svg'},
+  {id: 'crashes', text: 'No one killed or injured', dotClass: 'uvaMapDotOther', icon: null},
+];
+
+// Categories that are switched off in the legend. Stays the same when another year is chosen.
+const uvaMapHidden = new Set();
+
+function uvaMapCategory(crash) {
+  if (Number(crash.dead) > 0) return 'crashesDead';
+  return Number(crash.injured) > 0? 'crashesInjured' : 'crashes';
+}
+
+function getUvaMapLegendHtml(locations) {
+  return uvaMapCategories.map(category => {
+    const amount = locations.filter(crash => uvaMapCategory(crash) === category.id).length;
+    const icon = category.icon? `<img src="/images/${category.icon}" alt="">` : '';
+    return `<button type="button" class="uvaMapToggle" aria-pressed="${! uvaMapHidden.has(category.id)}" onclick="toggleUvaMapCategory(this, '${category.id}');"><span class="uvaMapDot ${category.dotClass}">${icon}</span>${category.text} (${amount.toLocaleString()})</button>`;
+  }).join('');
+}
+
+function toggleUvaMapCategory(button, id) {
+  if (uvaMapHidden.has(id)) uvaMapHidden.delete(id);
+  else uvaMapHidden.add(id);
+
+  button.setAttribute('aria-pressed', String(! uvaMapHidden.has(id)));
+  closeMapPopup();
+  hideMapTooltip();
+  showUvaMapCategories();
+}
+
+function showUvaMapCategories() {
+  for (const category of uvaMapCategories) {
+    // The layers are not there yet while the map is loading
+    if (uvaMap?.getLayer(category.id)) uvaMap.setLayoutProperty(category.id, 'visibility', uvaMapHidden.has(category.id)? 'none' : 'visible');
+  }
+}
+
 // The crashes of one place on the map, from the server. Remembered, because the mouse passes the same dots often.
 const uvaSpotCache = new Map();
 
@@ -1660,6 +1700,8 @@ function showUvaMap(response) {
     addIconLayer('crashesInjured', false, ['all', ['==', ['get', 'dead'], 0], ['>', ['get', 'injured'], 0]], [2, 0.15, 6, 0.3, 8, 0.5, 10, 0.75, 14, 1]);
     addIconLayer('crashesDead', true, ['>', ['get', 'dead'], 0], [2, 0.25, 6, 0.5, 10, 0.8, 14, 1]);
 
+    showUvaMapCategories();
+
     const layers = ['crashes', 'crashesInjured', 'crashesDead'];
     const map = uvaMap;
 
@@ -1667,11 +1709,14 @@ function showUvaMap(response) {
     const spots = new Map();
     for (const crash of response.locations) {
       const key = mapSpotKey(crash.lat, crash.lng);
-      if (spots.has(key)) spots.get(key).ids.push(crash.id);
-      else spots.set(key, {ids: [crash.id], lngLat: [Number(crash.lng), Number(crash.lat)]});
+      if (! spots.has(key)) spots.set(key, {crashes: [], lngLat: [Number(crash.lng), Number(crash.lat)]});
+      spots.get(key).crashes.push(crash);
     }
     const spotOfCrash = new Map();
-    for (const spot of spots.values()) spot.ids.forEach(id => spotOfCrash.set(Number(id), spot));
+    for (const spot of spots.values()) spot.crashes.forEach(crash => spotOfCrash.set(Number(crash.id), spot));
+
+    // Without the categories that are switched off in the legend
+    const getVisibleIds = spot => spot.crashes.filter(crash => ! uvaMapHidden.has(uvaMapCategory(crash))).map(crash => crash.id);
 
     // The first one is the crash on top
     const getSpot = event => {
@@ -1692,7 +1737,7 @@ function showUvaMap(response) {
       // A short wait: moving over the map must not ask the server about every dot
       hoverTimeout = setTimeout(async () => {
         try {
-          const items = await loadUvaSpot(spot.ids);
+          const items = await loadUvaSpot(getVisibleIds(spot));
           if ((hoverSpot === spot) && (map === uvaMap) && (items.length > 0)) showMapTooltip(map, spot.lngLat, getMapSpotTooltipHtml(items));
         } catch (error) {
           console.error(error);
@@ -1710,7 +1755,7 @@ function showUvaMap(response) {
       if (! spot) return;
 
       try {
-        const items = await loadUvaSpot(spot.ids);
+        const items = await loadUvaSpot(getVisibleIds(spot));
         if ((clickNumber !== clickCount) || (map !== uvaMap)) return;
 
         // Stop a tooltip that is still waiting
@@ -1873,10 +1918,10 @@ ${htmlButtonOutlets}`);
   // 3. Crash locations
   const crashesWithoutLocation = stats.crashes - response.locations.length;
   const locationIntro = `${response.locations.length.toLocaleString()} crashes with a location` +
-    (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot for more about the crash.';
+    (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot for more about the crash. Click the legend to show or hide crashes.';
   html += uvaSection('locations', '3. Crash locations', locationIntro, `
 <div id="uvaMap" class="uvaMap"></div>
-<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"><img src="/images/persondead_white.svg" alt=""></span>People killed<span class="uvaMapDot uvaMapDotInjured"><img src="/images/person_injured_white.svg" alt=""></span>People injured<span class="uvaMapDot uvaMapDotOther"></span>No one killed or injured</div>`);
+<div class="uvaMapLegend">${getUvaMapLegendHtml(response.locations)}</div>`);
 
   // 3. People per transportation mode
   let htmlPersons = '';
