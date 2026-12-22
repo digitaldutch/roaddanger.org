@@ -513,7 +513,7 @@ function statsLegend(items) {
     `<span><i style="background:${color}"></i>${text}</span>`).join('') + '</div>';
 }
 
-const STATS_COLOR_DEAD = '#ffc20e';
+const STATS_COLOR_DEAD = '#f23825'; // the red of people killed on the map
 const STATS_COLOR_OTHER = 'rgba(255, 255, 255, 0.6)';
 
 // Crashes and dead people per year or per month, as grouped bars in SVG.

@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v937:
+- Statistics: people killed are red in the charts, like on the map. The charts have a dark background, like on the year overview.
+
 22 december 2026 v936:
 - Crash window: logged-in users see the full text of the articles right away. Visitors still get the summary with the button "Show full text".
 
