@@ -2256,10 +2256,30 @@ h3, .pageSubTitleFont {
   text-decoration: none;
 }
 
-#mapCountryStats img {
+#mapCountryStats > img {
   width: 15px;
   height: 15px;
   margin-right: -7px;
+}
+
+.mapCountryStatsItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* The country name is hidden here, it is in the header right above the bar */
+@media (max-width: 750px) {
+  #mapCountryStats {
+    column-gap: 9px;
+    margin-left: 9px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  #mapCountryStats > img {
+    margin-right: -4px;
+  }
 }
 
 #mapCountryStats:hover .mapCountryStatsLink {

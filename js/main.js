@@ -1125,13 +1125,13 @@ async function loadMapCountryStats() {
     element.href = url.toString();
 
     element.innerHTML = `<img src="${flagIconPath(user.countryid)}" alt="">
-<b>${escapeHtml(country?.name ?? '')}</b>
+<b class="hideOnMobile">${escapeHtml(country?.name ?? '')}</b>
 <span>${stats.crashes.toLocaleString()} ${escapeHtml(translate('crashes'))}</span>
-<span>${stats.dead.toLocaleString()} ${escapeHtml(translate('stats_dead'))}</span>
-<span class="hideOnMobile">${stats.injured.toLocaleString()} ${escapeHtml(translate('stats_injured'))}</span>
+<span class="mapCountryStatsItem"><span class="crashDot crashDot--dead"><img src="/images/persondead_white.svg" alt="${escapeHtml(translate('stats_dead'))}"></span>${stats.dead.toLocaleString()}</span>
+<span class="mapCountryStatsItem"><span class="crashDot crashDot--injured"><img src="/images/person_injured_white.svg" alt="${escapeHtml(translate('stats_injured'))}"></span>${stats.injured.toLocaleString()}</span>
 <span class="hideOnMobile mapCountryStatsLink">${escapeHtml(translate('Statistics'))} ›</span>`;
 
-    let info = translate('Map_country_stats_info');
+    let info = `${stats.dead.toLocaleString()} ${translate('stats_dead')}, ${stats.injured.toLocaleString()} ${translate('stats_injured')}. ` + translate('Map_country_stats_info');
     if (! isWorld) info += ' ' + translate('Map_other_countries_info');
     if (element._tippy) element._tippy.setContent(info);
     else tippy(element, {content: info});

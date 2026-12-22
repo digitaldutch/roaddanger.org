@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v926:
+- Map: the bar above the map shows the dead and injured with the icons of the map. The injured are now also visible on a phone.
+
 22 december 2026 v925:
 - Map: a bar above the map with the crashes, dead and injured of the selected country, with the filters of the map. A click opens the statistics.
 - Map: crashes outside the selected country have a softer color. A circle with a number no longer mixes crashes in and outside that country.
