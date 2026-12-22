@@ -94,6 +94,7 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaSectionHeader h2 { margin: 0; font-size: 18px; font-weight: normal; }
 .uvaSection h3 { margin: 10px 0 4px; font-size: 15px; font-weight: normal; }
 .uvaScrollX + h3 { margin-top: 32px; }
+.uvaSection .statsCards { max-width: none; margin: 10px 0 4px; }
 .uvaTable { margin-top: 6px; }
 .uvaTable td.number { text-align: right; }
 /* The page scrolls, not the tables: their headers do not stick */

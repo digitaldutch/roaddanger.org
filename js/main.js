@@ -508,6 +508,12 @@ function statsNiceMax(value) {
   return 10 * magnitude;
 }
 
+// Cards with a number, also used by the year overview. The icons of people have the colors of the map.
+function getStatsCardsHtml(cards) {
+  return cards.map(([value, label, icon, iconClass = '']) =>
+    `<div class="statsCard"><img class="statsCardIcon ${iconClass}" src="/images/${icon}" alt=""><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`).join('');
+}
+
 function statsLegend(items) {
   return '<div class="statsLegend">' + items.map(([color, text]) =>
     `<span><i style="background:${color}"></i>${text}</span>`).join('') + '</div>';
@@ -694,7 +700,6 @@ async function loadStatistics() {
     statsGeneralData = dbStats;
 
     const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
-    // The icons of people have the colors of the map
     const cards = [
       [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
       [dbStats.articles.toLocaleString(), translate('Articles'), 'article_white.svg'],
@@ -704,11 +709,7 @@ async function loadStatistics() {
       [perCrash, translate('stats_articles_per_crash'), 'articles_white.svg'],
     ];
 
-    let html = '';
-    for (const [value, label, icon, iconClass = ''] of cards) {
-      html += `<div class="statsCard"><img class="statsCardIcon ${iconClass}" src="/images/${icon}" alt=""><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`;
-    }
-    document.getElementById('statsCards').innerHTML = html;
+    document.getElementById('statsCards').innerHTML = getStatsCardsHtml(cards);
 
     showStatsTimeline();
     showStatsTransportation();

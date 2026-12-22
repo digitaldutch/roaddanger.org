@@ -1919,14 +1919,14 @@ function getUvaReportHtml(response) {
 
   // 1. Key figures
   const answeredPercentage = uvaPercentage(stats.articlesAnswered, stats.articles);
-  html += uvaSection('keyFigures', '1. Key figures', '', `
-<table class="dataTable uvaTable">
-  <tr><td>Crashes</td><td class="number">${stats.crashes.toLocaleString()}</td></tr>
-  <tr><td>Articles</td><td class="number">${stats.articles.toLocaleString()}</td></tr>
-  <tr><td>Articles with a score</td><td class="number">${stats.articlesAnswered.toLocaleString()} (${answeredPercentage})</td></tr>
-  <tr><td>People killed</td><td class="number">${Number(stats.dead).toLocaleString()}</td></tr>
-  <tr><td>People injured</td><td class="number">${Number(stats.injured).toLocaleString()}</td></tr>
-</table>`);
+  const cards = [
+    [stats.crashes.toLocaleString(), 'Crashes', 'crash_white.svg'],
+    [stats.articles.toLocaleString(), 'Articles', 'article_white.svg'],
+    [stats.articlesAnswered.toLocaleString(), `Articles with a score (${answeredPercentage})`, 'article_score_white.svg'],
+    [Number(stats.dead).toLocaleString(), 'People killed', 'persondead_white.svg', 'statsCardIconDead'],
+    [Number(stats.injured).toLocaleString(), 'People injured', 'person_injured_white.svg', 'statsCardIconInjured'],
+  ];
+  html += uvaSection('keyFigures', '1. Key figures', '', `<div class="statsCards">${getStatsCardsHtml(cards)}</div>`);
 
   // 2. Articles per outlet
   // No scroll box: that catches the scrolling of the page. The first outlets are shown, a button shows the others.
