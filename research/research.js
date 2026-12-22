@@ -1536,9 +1536,12 @@ async function loadResearch_UVA_2026() {
 
 let uvaMap = null;
 
-// The marker for a crash with people killed, like on the map page: a red dot with a white cross.
+// The tear of images/person_injured_white.svg (50 x 50)
+const uvaTearPath = 'M25,45.92c-3.05,0-6.1-1.15-8.48-3.45-.01-.01-.03-.03-.04-.04-3.52-3.42-4.65-8.58-2.89-13.16L22.66,5.68c.37-.97,1.3-1.6,2.33-1.6s1.97.64,2.34,1.6l9.08,23.59c1.76,4.58.63,9.74-2.89,13.16h0c-2.39,2.32-5.46,3.49-8.53,3.49ZM19.93,38.82s.02.02.04.03c2.83,2.75,7.25,2.74,10.08,0,0,0,0,0,0,0,2.08-2.02,2.75-5.07,1.71-7.78l-6.75-17.54-6.75,17.54c-1.04,2.69-.38,5.73,1.68,7.75Z';
+
+// The markers of the map page: a red dot with a white cross (people killed) or a white tear (people injured).
 // Drawn as an image, because thousands of HTML markers are too slow.
-function getUvaDeadIcon() {
+function getUvaCrashIcon(dead) {
   const size = 40;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -1553,8 +1556,15 @@ function getUvaDeadIcon() {
   context.stroke();
 
   context.fillStyle = '#ffffff';
-  context.fillRect(18, 8, 4, 24);
-  context.fillRect(12, 14, 16, 4);
+  if (dead) {
+    context.fillRect(18, 8, 4, 24);
+    context.fillRect(12, 14, 16, 4);
+  } else {
+    const scale = 0.62;
+    context.translate(size / 2 - 25 * scale, size / 2 - 25 * scale);
+    context.scale(scale, scale);
+    context.fill(new Path2D(uvaTearPath));
+  }
 
   return context.getImageData(0, 0, size, size);
 }
@@ -1599,7 +1609,7 @@ function showUvaMap(response) {
       id: 'crashes',
       type: 'circle',
       source: 'crashes',
-      filter: ['==', ['get', 'dead'], 0],
+      filter: ['all', ['==', ['get', 'dead'], 0], ['==', ['get', 'injured'], 0]],
       paint: {
         'circle-color': '#1e64c8',
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 4, 14, 7],
@@ -1609,22 +1619,26 @@ function showUvaMap(response) {
       },
     });
 
-    // Crashes with people killed on top
-    uvaMap.addImage('crashDead', getUvaDeadIcon(), {pixelRatio: 2});
-    uvaMap.addLayer({
-      id: 'crashesDead',
-      type: 'symbol',
-      source: 'crashes',
-      filter: ['>', ['get', 'dead'], 0],
-      layout: {
-        'icon-image': 'crashDead',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.25, 6, 0.5, 10, 0.8, 14, 1],
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
-      },
-    });
+    // Crashes with people injured, and on top those with people killed
+    const addIconLayer = (id, dead, filter, iconSize) => {
+      uvaMap.addImage(id, getUvaCrashIcon(dead), {pixelRatio: 2});
+      uvaMap.addLayer({
+        id: id,
+        type: 'symbol',
+        source: 'crashes',
+        filter: filter,
+        layout: {
+          'icon-image': id,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], ...iconSize],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      });
+    };
+    addIconLayer('crashesInjured', false, ['all', ['==', ['get', 'dead'], 0], ['>', ['get', 'injured'], 0]], [2, 0.15, 6, 0.3, 8, 0.5, 10, 0.75, 14, 1]);
+    addIconLayer('crashesDead', true, ['>', ['get', 'dead'], 0], [2, 0.25, 6, 0.5, 10, 0.8, 14, 1]);
 
-    const layers = ['crashes', 'crashesDead'];
+    const layers = ['crashes', 'crashesInjured', 'crashesDead'];
     uvaMap.on('mousemove', event => {
       const onCrash = uvaMap.queryRenderedFeatures(event.point, {layers: layers}).length > 0;
       uvaMap.getCanvas().style.cursor = onCrash? 'pointer' : '';
@@ -1788,7 +1802,7 @@ ${htmlButtonOutlets}`);
     (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot to open the crash.';
   html += uvaSection('locations', '3. Crash locations', locationIntro, `
 <div id="uvaMap" class="uvaMap"></div>
-<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"><img src="/images/persondead_white.svg" alt=""></span>People killed<span class="uvaMapDot uvaMapDotOther"></span>No one killed</div>`);
+<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"><img src="/images/persondead_white.svg" alt=""></span>People killed<span class="uvaMapDot uvaMapDotInjured"><img src="/images/person_injured_white.svg" alt=""></span>People injured<span class="uvaMapDot uvaMapDotOther"></span>No one killed or injured</div>`);
 
   // 3. People per transportation mode
   let htmlPersons = '';

@@ -101,11 +101,11 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaMoreButton { width: fit-content; margin-top: 10px; }
 .uvaScrollX { overflow-x: auto; }
 .uvaMap { width: 100%; height: 600px; border-radius: 4px; }
-.uvaMapLegend { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; }
+.uvaMapLegend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; }
 .uvaMapDot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 10px; }
 .uvaMapDot:first-child { margin-left: 0; }
-.uvaMapDotDead { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; background-color: #d32f2f; }
-.uvaMapDotDead img { width: 13px; }
+.uvaMapDotDead, .uvaMapDotInjured { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; background-color: #d32f2f; }
+.uvaMapDotDead img, .uvaMapDotInjured img { width: 13px; }
 .uvaMapDotOther { background-color: #1e64c8; }
 .uvaBarCell { width: 50%; }
 .uvaBarCell > div { height: 12px; background-color: #f2b705; }
