@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v920:
+- Year overview, crash locations: crashes with people killed have a white cross in a red dot, like on the map page.
+
 22 december 2026 v919:
 - Year overview, articles per outlet: the list no longer has its own scroll box, which caught the scrolling of the page. It shows the first 15 outlets, with a button to show all.
 

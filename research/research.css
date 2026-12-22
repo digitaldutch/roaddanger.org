@@ -104,7 +104,8 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .uvaMapLegend { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; }
 .uvaMapDot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 10px; }
 .uvaMapDot:first-child { margin-left: 0; }
-.uvaMapDotDead { background-color: #d32f2f; }
+.uvaMapDotDead { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; background-color: #d32f2f; }
+.uvaMapDotDead img { width: 13px; }
 .uvaMapDotOther { background-color: #1e64c8; }
 .uvaBarCell { width: 50%; }
 .uvaBarCell > div { height: 12px; background-color: #f2b705; }

@@ -1536,6 +1536,29 @@ async function loadResearch_UVA_2026() {
 
 let uvaMap = null;
 
+// The marker for a crash with people killed, like on the map page: a red dot with a white cross.
+// Drawn as an image, because thousands of HTML markers are too slow.
+function getUvaDeadIcon() {
+  const size = 40;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+
+  context.beginPath();
+  context.arc(size / 2, size / 2, size / 2 - 2, 0, 2 * Math.PI);
+  context.fillStyle = '#d32f2f';
+  context.fill();
+  context.lineWidth = 3;
+  context.strokeStyle = '#ffffff';
+  context.stroke();
+
+  context.fillStyle = '#ffffff';
+  context.fillRect(18, 8, 4, 24);
+  context.fillRect(12, 14, 16, 4);
+
+  return context.getImageData(0, 0, size, size);
+}
+
 function showUvaMap(response) {
   if (uvaMap) {
     uvaMap.remove();
@@ -1576,21 +1599,41 @@ function showUvaMap(response) {
       id: 'crashes',
       type: 'circle',
       source: 'crashes',
+      filter: ['==', ['get', 'dead'], 0],
       paint: {
-        'circle-color': ['case', ['>', ['get', 'dead'], 0], '#d32f2f', '#1e64c8'],
+        'circle-color': '#1e64c8',
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 4, 14, 7],
         'circle-opacity': 0.7,
         'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 5, 0, 10, 0.5],
         'circle-stroke-color': '#ffffff',
       },
     });
-    // Crashes with people killed on top
-    uvaMap.setLayoutProperty('crashes', 'circle-sort-key', ['get', 'dead']);
 
-    uvaMap.on('mouseenter', 'crashes', () => uvaMap.getCanvas().style.cursor = 'pointer');
-    uvaMap.on('mouseleave', 'crashes', () => uvaMap.getCanvas().style.cursor = '');
-    uvaMap.on('click', 'crashes', event => {
-      const crashId = parseInt(event.features[0].properties.id);
+    // Crashes with people killed on top
+    uvaMap.addImage('crashDead', getUvaDeadIcon(), {pixelRatio: 2});
+    uvaMap.addLayer({
+      id: 'crashesDead',
+      type: 'symbol',
+      source: 'crashes',
+      filter: ['>', ['get', 'dead'], 0],
+      layout: {
+        'icon-image': 'crashDead',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.25, 6, 0.5, 10, 0.8, 14, 1],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+    });
+
+    const layers = ['crashes', 'crashesDead'];
+    uvaMap.on('mousemove', event => {
+      const onCrash = uvaMap.queryRenderedFeatures(event.point, {layers: layers}).length > 0;
+      uvaMap.getCanvas().style.cursor = onCrash? 'pointer' : '';
+    });
+    uvaMap.on('click', event => {
+      // The first one is the crash on top
+      const [feature] = uvaMap.queryRenderedFeatures(event.point, {layers: layers});
+      if (! feature) return;
+      const crashId = parseInt(feature.properties.id);
       if (crashId > 0) window.open('/' + crashId, '_blank');
     });
   });
@@ -1751,7 +1794,7 @@ ${htmlButtonOutlets}`);
     (crashesWithoutLocation > 0? `, ${crashesWithoutLocation.toLocaleString()} without.` : '.') + ' Click a dot to open the crash.';
   html += uvaSection('locations', '3. Crash locations', locationIntro, `
 <div id="uvaMap" class="uvaMap"></div>
-<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"></span>People killed<span class="uvaMapDot uvaMapDotOther"></span>No one killed</div>`);
+<div class="uvaMapLegend"><span class="uvaMapDot uvaMapDotDead"><img src="/images/persondead_white.svg" alt=""></span>People killed<span class="uvaMapDot uvaMapDotOther"></span>No one killed</div>`);
 
   // 3. People per transportation mode
   let htmlPersons = '';
