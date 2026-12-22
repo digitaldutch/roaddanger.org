@@ -74,7 +74,7 @@ class HtmlResearch {
 
   <div class="tabContent" id="tabContent_yearOverview" style="display: none;">
     <form class="yearOverviewSettings" onsubmit="saveYearOverviewSettings(); return false;">
-      <p>What every visitor sees on the <a href="/research/research_uva_2026">year overview</a>. Visitors choose the year, and the country in the header.</p>
+      <p>What every visitor sees on the <a href="/statistics/year_overview">year overview</a>. Visitors choose the year, and the country in the header.</p>
 
       <label for="yearOverviewQuestionnaire">Questionnaire (Bechdel, with public results)</label>
       <select id="yearOverviewQuestionnaire" class="popupInput">$yearOverviewOptions</select>

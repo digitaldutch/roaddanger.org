@@ -11,9 +11,9 @@ enum PageType {
   case statisticsGeneral;
   case statisticsHumanizationTest;
   case statisticsCrashPartners;
+  case statisticsYearOverview;
   case recent;
   case deCorrespondent;
-  case research_uva_2026;
   case mosaic;
   case export;
   case map;

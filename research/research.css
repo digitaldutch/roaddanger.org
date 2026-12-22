@@ -84,7 +84,7 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .pbCard summary { cursor: pointer; color: #555; }
 .pbArticle { max-height: 260px; margin-top: 4px; padding: 5px; overflow: auto; border-radius: 4px; background: #e6e6e3; font-size: 12px; white-space: pre-wrap; }
 
-/* Year overview (research_uva_2026) */
+/* Year overview (/statistics/year_overview) */
 .uvaReport { width: 1000px; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 10px 40px; }
 .uvaHeader h1 { margin: 15px 0 5px; font-size: 22px; font-weight: normal; }
 .uvaIntro { margin: 4px 0 8px; color: #e0d4cf; font-size: 14px; }

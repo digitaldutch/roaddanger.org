@@ -10,11 +10,17 @@ global $VERSION;
 
 $uri = urldecode($_SERVER['REQUEST_URI']);
 
+// The year overview moved to the statistics. Keep old links working.
+if (str_starts_with($uri, '/research/research_uva_2026')) {
+  $query = parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+  header('Location: /statistics/year_overview' . ($query? '?' . $query : ''), true, 301);
+  exit;
+}
+
 if (str_starts_with($uri, '/research/questionnaires/setup')) $pageType = PageType::questionnaireSetup;
 else if (str_starts_with($uri, '/research/questionnaires/answer')) $pageType = PageType::answerQuestionnaires;
 else if (str_starts_with($uri, '/research/questionnaires')) $pageType = PageType::questionnaireResults;
 else if (str_starts_with($uri, '/research/ai_prompt_builder')) $pageType = PageType::ai_prompt_builder;
-else if (str_starts_with($uri, '/research/research_uva_2026')) $pageType = PageType::research_uva_2026;
 else if (str_starts_with($uri, '/research/ai_tasks')) $pageType = PageType::ai_tasks;
 else die('Internal error: Unknown page type');
 
@@ -32,10 +38,6 @@ if ($pageType === PageType::questionnaireSetup) {
   $mainHTML = $user->isModerator()? HtmlResearch::pageAIPromptBuilder() : HtmlBuilder::pageNotModerator();
 } else if ($pageType === PageType::ai_tasks) {
   $mainHTML = HtmlResearch::page_AI_tasks();
-} else if ($pageType === PageType::research_uva_2026) {
-  $head .= "\n<script src='/scripts/d3.v7.js?v=$VERSION'></script>";
-  $head .= "\n<script src='" . MAPBOX_GL_JS . "'></script><link href='" . MAPBOX_GL_CSS . "' type='text/css' rel='stylesheet'>";
-  $mainHTML = HtmlResearch::pageResearch_UVA_2026();
 }
 
 $html =

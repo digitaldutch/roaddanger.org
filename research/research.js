@@ -41,7 +41,7 @@ async function initResearch(){
     if (! user.admin) {showError('Permission error: Not a administrator'); return;}
 
     await initAITasks();
-  } else if (url.pathname.startsWith('/research/research_uva_2026')) {
+  } else if (url.pathname.startsWith('/statistics/year_overview')) {
     initResearch_UVA_2026(url);
   }
 }

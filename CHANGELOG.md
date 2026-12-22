@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v918:
+- Menu: the year overview moved from Research to Graphs and statistics. Its address is now /statistics/year_overview. Links to the old address still work.
+
 22 december 2026 v917:
 - Research, year overview: visitors only choose the year. The country is chosen in the header, like on other pages. The custom period, the questionnaire and the minimum number of articles per outlet are no longer on the page. The current year is shown as "so far".
   - Questionnaires, Setup: new tab Year overview, where administrators choose the questionnaire and the minimum number of articles per outlet for all visitors.

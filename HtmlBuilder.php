@@ -233,6 +233,7 @@ HTML;
     <div class="navigationSection">
       <div class="navigationSectionHeader">{$texts['Graphs_and_statistics']}</div>
       <a href="/statistics/media_humanization" class="navItem">{$texts['Media_humanization_test']}</a>
+      <a href="/statistics/year_overview" class="navItem">{$texts['Year_overview']}</a>
       <a href="/statistics/counterparty" class="navItem">{$texts['Counterparty_in_crashes']}</a>
       <a href="/statistics/transportation_modes" class="navItem">{$texts['Transportation_modes']}</a>
       <a href="/statistics/general" class="navItem">{$texts['General']}</a>
@@ -242,8 +243,6 @@ HTML;
       <div class="navigationSectionHeader">{$texts['Research']}</div>
       <a href="/research/questionnaires/setup" class="navItem" data-admin>{$texts['Questionnaires']} · {$texts['Setup']}</a>
       <a href="/research/questionnaires/" class="navItem">{$texts['Questionnaires']} · {$texts['Results']}</a>
-      <a href="/research/research_uva_2026" class="navItem">{$texts['Year_overview']}</a>
-
     </div>
 
     <div class="navigationSection">

@@ -2,6 +2,7 @@
 
 require_once 'initialize.php';
 require_once 'HtmlBuilder.php';
+require_once 'research/HtmlResearch.php';
 
 global $VERSION;
 global $database;
@@ -18,12 +19,15 @@ else if (str_starts_with($uri, '/statistics/general'))              $pageType = 
 else if (str_starts_with($uri, '/statistics/media_humanization'))   $pageType = PageType::statisticsHumanizationTest;
 else if (str_starts_with($uri, '/statistics/counterparty'))         $pageType = PageType::statisticsCrashPartners;
 else if (str_starts_with($uri, '/statistics/transportation_modes')) $pageType = PageType::statisticsTransportationModes;
+else if (str_starts_with($uri, '/statistics/year_overview'))        $pageType = PageType::statisticsYearOverview;
 else if (str_starts_with($uri, '/statistics'))                      $pageType = PageType::statisticsGeneral;
 else if (str_starts_with($uri, '/export'))                          $pageType = PageType::export;
 else $pageType = PageType::recent;
 
 $searchFunction = '';
 $showButtonAdd = false;
+$pageTitle = '';
+$initFunction = 'initMain';
 $head = "<script src='/js/main.js?v=$VERSION'></script>" .
   "<script src='/js/Filter.js?v=$VERSION'></script>";
 
@@ -33,6 +37,15 @@ if ($pageType === PageType::statisticsCrashPartners) {
 } elseif (in_array($pageType, [PageType::recent, PageType::statisticsHumanizationTest])) {
   $head .= "<script src='/scripts/d3.v7.js?v=$VERSION'></script>
 <script src='/scripts/plot.js?v=$VERSION'></script>";
+} elseif ($pageType === PageType::statisticsYearOverview) {
+  // The code of this page is in the research folder, with the questionnaires it is based on
+  $pageTitle = 'Year overview';
+  $initFunction = 'initResearch';
+  $head = "<script src='/js/main.js?v=$VERSION'></script>
+<script src='/research/research.js?v=$VERSION'></script>
+<link href='/research/research.css?v=$VERSION' rel='stylesheet' type='text/css'>
+<script src='/scripts/d3.v7.js?v=$VERSION'></script>
+";
 }
 
 // Open streetmap
@@ -44,7 +57,7 @@ if ($pageType === PageType::statisticsCrashPartners) {
 //  <script src="https://cdn.maptiler.com/ol-mapbox-style/v4.3.1/olms.js"></script>
 //  <link rel="stylesheet" href="https://cdn.maptiler.com/ol/v5.3.0/ol.css">
 
-if (pageWithMap($pageType)) {
+if (pageWithMap($pageType) || ($pageType === PageType::statisticsYearOverview)) {
   $mapbox_js = MAPBOX_GL_JS;
   $mapbox_css = MAPBOX_GL_CSS;
   $head .= <<<HTML
@@ -71,6 +84,7 @@ HTML;
   PageType::statisticsHumanizationTest => [HtmlBuilder::pageHumanizationTest(), false, $head],
   PageType::statisticsCrashPartners => [HtmlBuilder::pageStatsCrashPartners(), false, $head],
   PageType::statisticsTransportationModes => [HtmlBuilder::pageStatsTransportationModes(), false, $head],
+  PageType::statisticsYearOverview => [HtmlResearch::pageResearch_UVA_2026(), false, $head],
   PageType::export => [HtmlBuilder::pageExport(), false, $head],
   PageType::recent,
   PageType::lastChanged,
@@ -84,7 +98,7 @@ HTML;
 };
 
 $html =
-  HtmlBuilder::getHTMLBeginMain('', $head, 'initMain', $showButtonAdd) .
+  HtmlBuilder::getHTMLBeginMain($pageTitle, $head, $initFunction, $showButtonAdd) .
   $mainHTML .
   HtmlBuilder::getHTMLEnd();
 
