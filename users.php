@@ -64,25 +64,62 @@ class User {
     $this->permission = UserPermission::newuser;
   }
 
+  /**
+   * The country of the page, in this order:
+   * - Ajax requests: the header X-Country. The page sends its own country (see fetchFromServer in utils.js), so two
+   *   tabs with different countries do not disturb each other.
+   * - Pages: country= in the url. The country is remembered in a cookie for links without it.
+   * - The cookie, and otherwise the whole world.
+   * Until v927 each country had a subdomain (nl.roaddanger.org). Those addresses are redirected.
+   */
   private function loadCountryFromUrl(): void {
-    $this->countryId = DEFAULT_COUNTRY_ID; // Default
+    $isAjax = str_starts_with(strtolower(basename($_SERVER['SCRIPT_NAME'] ?? '')), 'ajax') || (($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') === 'empty');
+    $subdomainCountryId = $this->countryIdFromSubdomain();
 
-    if (isset($_SERVER['SERVER_NAME'])) {
+    if ($isAjax) {
+      // Without the header it is a page that was opened before v928
+      $countryId = $this->validCountryId($_SERVER['HTTP_X_COUNTRY'] ?? null) ?? $subdomainCountryId;
+    } else {
+      // The questionnaire pages use country= for a filter of their own
+      $isResearch = str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/research');
+      $countryId = $isResearch ? null : $this->validCountryId($_GET['country'] ?? null);
 
-      // Country is extracted from the subdomain
-      $host = parse_url('http://' . $_SERVER['SERVER_NAME'], PHP_URL_HOST);
-      $parts = explode('.', $host);
-      if (count($parts) > 2) {
-        $subdomain = $parts[0];
-        $countryId = $subdomain;
+      $cookieCountryId = $countryId ?? $subdomainCountryId;
+      if ($cookieCountryId && ($cookieCountryId !== ($_COOKIE['country_id'] ?? ''))) set_site_cookie('country_id', $cookieCountryId, 365);
 
-        $country = $this->database->getCountryFromId($countryId);
-        if (isset($country)) {
-          $this->countryId = $country['id'];
-        }
-      }
-
+      if ($subdomainCountryId) $this->redirectSubdomain($subdomainCountryId, addCountry: ! $isResearch && ! $countryId);
     }
+
+    $this->countryId = $countryId ?? $this->validCountryId($_COOKIE['country_id'] ?? null) ?? DEFAULT_COUNTRY_ID;
+  }
+
+  private function validCountryId(mixed $countryId): ?string {
+    if (! is_string($countryId) || $countryId === '') return null;
+
+    return $this->database->getCountryFromId($countryId)['id'] ?? null;
+  }
+
+  private function countryIdFromSubdomain(): ?string {
+    $parts = explode('.', $_SERVER['SERVER_NAME'] ?? '');
+
+    return count($parts) > 2 ? $this->validCountryId($parts[0]) : null;
+  }
+
+  /**
+   * Sends nl.roaddanger.org/map to roaddanger.org/map?country=nl
+   */
+  private function redirectSubdomain(string $countryId, bool $addCountry): never {
+    $https = (! empty($_SERVER['HTTPS'])) && ($_SERVER['HTTPS'] !== 'off');
+    $host = substr($_SERVER['SERVER_NAME'], strpos($_SERVER['SERVER_NAME'], '.') + 1);
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $isGet = in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true);
+
+    if ($addCountry && $isGet) $uri .= (str_contains($uri, '?') ? '&' : '?') . 'country=' . strtolower($countryId);
+
+    // 307 keeps the data of a POST: bookmarks of quickadd/ that were made on a country address send the article this way
+    header('Cache-Control: max-age=86400');
+    header('Location: ' . ($https ? 'https' : 'http') . '://' . $host . $uri, true, $isGet ? 301 : 307);
+    exit;
   }
 
   private function loadDefaultLanguageIfNoneSet(): void {

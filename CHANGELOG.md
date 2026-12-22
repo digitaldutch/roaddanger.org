@@ -1,5 +1,10 @@
 # Changelog
 
+22 december 2026 v928:
+- The country is no longer a subdomain but part of the address: roaddanger.org/map?country=nl instead of nl.roaddanger.org/map. A new country needs no certificate or DNS anymore.
+  - The website remembers the last country in a cookie. Pages with a country show it in the address bar, so a copied link shows the same to somebody else.
+  - The old addresses are redirected. Bookmarks for adding an article that were made on an old address still work.
+
 22 december 2026 v927:
 - Three new countries: Italy, New Zealand and Slovakia. Their crashes were stored with the country World.
   - Run install/add_countries_it_nz_sk.sql once, after the certificate of the website has the subdomains it, nz and sk.

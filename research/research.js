@@ -1509,6 +1509,7 @@ async function loadResearch_UVA_2026() {
     url.search = '';
     url.searchParams.set('period', filter.period);
     window.history.replaceState(null, null, url.toString());
+    showCountryInUrl();
 
     const response = await fetchFromServer('/research/ajaxResearch.php?function=getResearch_UVA_2026', {filter: filter});
 

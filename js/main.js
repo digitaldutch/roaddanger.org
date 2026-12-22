@@ -83,6 +83,8 @@ function initializeFilter(pageType) {
 }
 
 function initChildVictims(url) {
+  showCountryInUrl();
+
   initObserver(loadChildVictims);
 
   const searchHealthDead = parseInt(url.searchParams.get('hd') ?? 0);

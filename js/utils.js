@@ -58,6 +58,10 @@ async function fetchFromServer(url, data={}, parseJSON=true){
     credentials: 'same-origin',
   };
 
+  // The country of this page. Another tab can have another country, so the cookie is not enough.
+  const pageCountry = document.documentElement.dataset.country;
+  if (pageCountry) optionsFetch.headers['X-Country'] = pageCountry;
+
   const response = await fetch(url, optionsFetch);
   const responseText = await response.text();
   if (! responseText) throw new Error('Internal error: No response from server');
@@ -433,11 +437,18 @@ async function setLanguage(languageId){
   window.location.reload();
 }
 
+// Puts the country in the address bar, so a copied link shows the same country to somebody else
+function showCountryInUrl() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('country') || (user.countryid === 'UN')) return;
+
+  url.searchParams.set('country', user.countryid.toLowerCase());
+  window.history.replaceState(window.history.state, '', url.toString());
+}
+
 async function selectLocation(countryId){
-  const hostname = window.location.hostname;
-  const baseHostname = hostname.split('.').slice(-2).join('.');
-  const newHostname = countryId.toUpperCase() === 'UN' ? baseHostname : countryId.toLowerCase() + '.' + baseHostname;
-  const url = new URL(window.location.protocol + '//' + newHostname + window.location.pathname + window.location.search);
+  const url = new URL(window.location.href);
+  url.searchParams.set('country', countryId.toLowerCase());
 
   // The map must open at the chosen country, not at the place that was in view
   if (url.pathname.startsWith('/map')) ['lat', 'lng', 'zoom'].forEach(param => url.searchParams.delete(param));

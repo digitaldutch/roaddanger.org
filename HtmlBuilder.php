@@ -70,7 +70,7 @@ HTML;
 
     return <<<HTML
 <!DOCTYPE html>
-<html lang="$user->languageId">
+<html lang="$user->languageId" data-country="$user->countryId">
 <head>
 <link href="/main.css?v=$VERSION" rel="stylesheet" type="text/css">
 <link rel="shortcut icon" type="image/png" href="/images/favicon.svg">

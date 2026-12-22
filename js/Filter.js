@@ -51,6 +51,7 @@ class Filter {
 
     this.filters.country = user.countryid;
     setFilterCountry(this.filters.country);
+    showCountryInUrl();
 
     this.filters.healthDead = url.searchParams.get('hd')? parseInt(url.searchParams.get('hd')) : 0;
     this.filters.healthInjured = url.searchParams.get('hi')? parseInt(url.searchParams.get('hi')) : 0;
@@ -71,6 +72,8 @@ class Filter {
 
   addSearchParams(url) {
     this.getFromGUI();
+
+    if (this.filters.country) url.searchParams.set('country', this.filters.country.toLowerCase());
 
     if (this.filters.healthDead) url.searchParams.set('hd', 1);
     if (this.filters.healthInjured) url.searchParams.set('hi', 1);
