@@ -13,6 +13,15 @@ class HtmlResearch {
       $countryOptions .= "<option value='" . htmlspecialchars($country['id'], ENT_QUOTES) . "'>" . htmlspecialchars($country['name'], ENT_QUOTES) . "</option>";
     }
 
+    // Year overview: only public Bechdel questionnaires
+    $yearOverview = $database->getYearOverviewSettings();
+    $yearOverviewOptions = '';
+    foreach ($database->getQuestionnaires(true) as $questionnaire) {
+      if ($questionnaire['type'] !== 1) continue;
+      $selected = $questionnaire['id'] === $yearOverview['questionnaireId']? ' selected' : '';
+      $yearOverviewOptions .= "<option value='{$questionnaire['id']}'$selected>" . htmlspecialchars("{$questionnaire['title']} (id {$questionnaire['id']})") . "</option>";
+    }
+
     return <<<HTML
 <div id="pageMain">
 <div id="main" class="pageInner pageInnerWide">
@@ -22,6 +31,7 @@ class HtmlResearch {
   <div class="tabBar" onclick="tabBarClick();">
     <div id="tab_questionnaires" class="tabSelected">Questionnaires</div>
     <div id="tab_questions">Questions</div>
+    <div id="tab_yearOverview">Year overview</div>
   </div>
 
   <div class="tabContent" id="tabContent_questionnaires">
@@ -60,6 +70,20 @@ class HtmlResearch {
     </table>  
     
     <div id="spinnerLoad"><img alt="Spinner" src="/images/spinner.svg"></div>
+  </div>
+
+  <div class="tabContent" id="tabContent_yearOverview" style="display: none;">
+    <form class="yearOverviewSettings" onsubmit="saveYearOverviewSettings(); return false;">
+      <p>What every visitor sees on the <a href="/research/research_uva_2026">year overview</a>. Visitors choose the year, and the country in the header.</p>
+
+      <label for="yearOverviewQuestionnaire">Questionnaire (Bechdel, with public results)</label>
+      <select id="yearOverviewQuestionnaire" class="popupInput">$yearOverviewOptions</select>
+
+      <label for="yearOverviewMinArticles">Scores per outlet: minimum number of articles with a score</label>
+      <input id="yearOverviewMinArticles" class="popupInput" type="number" min="1" max="1000" required value="{$yearOverview['minArticles']}">
+
+      <div><input type="submit" class="button" style="margin-left: 0;" value="{$texts['Save']}" data-inline-admin></div>
+    </form>
   </div>
 
 </div>
@@ -775,27 +799,14 @@ HTML;
   }
 
   public static function pageResearch_UVA_2026(): string {
-    $texts = translateArray(['Custom_period']);
-
-    global $database;
-
-    // Only public Bechdel questionnaires
-    $optionsQuestionnaires = '';
-    $questionnaires = $database->getQuestionnaires(true);
-    foreach ($questionnaires as $questionnaire) {
-      if ($questionnaire['type'] == 1) {
-        $title = htmlspecialchars($questionnaire['title'] . ' (' . $questionnaire['country_id'] . ')');
-        $optionsQuestionnaires .= "<option value=\"{$questionnaire['id']}\">$title</option>";
-      }
-    }
-
     // Default: the last full year
     $lastYears = array_reverse(getLastYears(10));
     $defaultYear = (int)date('Y') - 1;
     $optionsYears = '';
     foreach ($lastYears as $year) {
       $selected = $year === $defaultYear? ' selected' : '';
-      $optionsYears .= "<option value='{$year}'$selected>{$year}</option>";
+      $text = $year === (int)date('Y')? "$year (so far)" : $year;
+      $optionsYears .= "<option value='{$year}'$selected>{$text}</option>";
     }
 
     return <<<HTML
@@ -806,34 +817,8 @@ HTML;
   <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex;">
 
     <div class="toolbarItem">
-      <select id="filterQuestionnaire" class="filterBarInput active" data-tippy-content="Questionnaire" oninput="changeFilterUVA2026();">
-        $optionsQuestionnaires
-      </select>
-    </div>
-
-    <div class="toolbarItem">
-      <select id="filterResearchPeriod" class="filterBarInput active" data-tippy-content="Crash date" oninput="changeFilterUVA2026();">
+      <select id="filterYear" class="filterBarInput active" data-tippy-content="Year of the crashes" oninput="loadResearch_UVA_2026();">
         $optionsYears
-        <option value="custom">{$texts['Custom_period']}</option>
-      </select>
-    </div>
-
-    <div id="groupPeriodCustom" style="display: none;">
-      <div class="toolbarItem">
-        <input id="searchDateFrom" class="filterItem active" type="date" onchange="changeFilterUVA2026();" data-tippy-content="Start date">
-      </div>
-
-      <div class="toolbarItem">
-        <input id="searchDateTo" class="filterItem active" type="date" onchange="changeFilterUVA2026();" data-tippy-content="End date">
-      </div>
-    </div>
-
-    <div class="toolbarItem">
-      <select id="filterMinArticles" class="filterBarInput active" data-tippy-content="Outlets: minimum number of answered articles" oninput="changeFilterUVA2026();">
-        <option value="5">Outlets: min. 5 articles</option>
-        <option value="10">Outlets: min. 10 articles</option>
-        <option value="25" selected>Outlets: min. 25 articles</option>
-        <option value="50">Outlets: min. 50 articles</option>
       </select>
     </div>
 

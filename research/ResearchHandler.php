@@ -48,6 +48,7 @@ class ResearchHandler extends AjaxHandler {
           'deleteQuestion' => $this->deleteQuestion(),
           'saveQuestionsOrder' => $this->saveQuestionsOrder(),
           'saveQuestionnaire' => $this->saveQuestionnaire(),
+          'saveYearOverviewSettings' => $this->saveYearOverviewSettings(),
           'deleteQuestionnaire' => $this->deleteQuestionnaire(),
           'queueArticleForAIAnswering' => $this->queueArticleForAIAnswering(),
           'startAITaskWorker' => $this->startAITaskWorker(),
@@ -175,6 +176,20 @@ class ResearchHandler extends AjaxHandler {
     }
 
     return ['id' => $questionnaire['id']];
+  }
+
+  private function saveYearOverviewSettings(): array {
+    $questionnaireId = (int)($this->input['questionnaireId'] ?? 0);
+    $minArticles = (int)($this->input['minArticles'] ?? 0);
+
+    $found = $this->database->fetchSingleValue('SELECT id FROM questionnaires WHERE id=:id AND public=1 AND type=1;', [':id' => $questionnaireId]);
+    if (! $found) throw new \Exception('Select a Bechdel questionnaire with public results');
+    if (($minArticles < 1) || ($minArticles > 1000)) throw new \Exception('The minimum number of articles must be 1 to 1000');
+
+    $this->database->saveSetting('year_overview_questionnaire_id', (string)$questionnaireId);
+    $this->database->saveSetting('year_overview_min_articles', (string)$minArticles);
+
+    return $this->database->getYearOverviewSettings();
   }
 
   private function deleteQuestionnaire(): array {
@@ -776,35 +791,32 @@ SQL, $params, true);
   }
 
   /**
-   * @throws Exception
-   */
-  /**
-   * Overview of one questionnaire over one period, in the order of the UvA paper "Where are the people in road danger".
-   * Crashes are selected on crash date, the country of the questionnaire and, if the questionnaire excludes them,
-   * without unilateral crashes. The same selection is used for all parts.
+   * Overview of one year in one country, in the order of the UvA paper "Where are the people in road danger".
+   * The visitor chooses the year, and the country in the header. The questionnaire and the minimum number of articles
+   * per outlet are settings of the administrators (Questionnaires | Setup).
+   * Crashes are selected on crash date, country and, if the questionnaire excludes them, without unilateral crashes. The same selection is used for all parts.
    * @throws Exception
    */
   private function getResearch_UVA_2026(): array {
-    $input = $this->input['filter'] ?? [];
+    $year = (int)($this->input['filter']['period'] ?? 0);
+    if (($year < 1900) || ($year > (int)date('Y'))) throw new \Exception('No valid year selected');
 
+    $settings = $this->database->getYearOverviewSettings();
     $filter = [
-      'questionnaireId' => (int)($input['questionnaireId'] ?? 0),
-      'period'          => (string)($input['period'] ?? ''),
-      'dateFrom'        => (string)($input['dateFrom'] ?? ''),
-      'dateTo'          => (string)($input['dateTo'] ?? ''),
-      'minArticles'     => max(1, (int)($input['minArticles'] ?? 25)),
-      'public'          => $this->user->admin? 0 : 1,
+      'questionnaireId' => $settings['questionnaireId'],
+      'period'          => (string)$year,
+      'minArticles'     => $settings['minArticles'],
+      'country'         => $this->user->countryId,
+      'public'          => 1,
     ];
 
-    if ($filter['questionnaireId'] <= 0) throw new \Exception('No questionnaire selected');
+    if ($filter['questionnaireId'] <= 0) throw new \Exception('There is no public Bechdel questionnaire');
 
     $questionnaireInfo = $this->database->fetch(
-      'SELECT country_id, exclude_unilateral, public FROM questionnaires WHERE id=:id',
+      'SELECT exclude_unilateral FROM questionnaires WHERE id=:id',
       [':id' => $filter['questionnaireId']]);
     if (! $questionnaireInfo) throw new \Exception('Questionnaire not found');
-    if (($filter['public'] === 1) && ($questionnaireInfo['public'] !== 1)) throw new \Exception('Questionnaire is not public');
 
-    $filter['country'] = $questionnaireInfo['country_id'];
     $filter['noUnilateral'] = $questionnaireInfo['exclude_unilateral'] === 1? 1 : 0;
 
     // The crashes of this overview
@@ -935,6 +947,7 @@ SQL;
       'user'          => $this->user->info(),
       'questionnaire' => $total['questionnaire'],
       'filter'        => $filter,
+      'country'       => $this->database->getCountryFromId($filter['country'])['name'] ?? $filter['country'],
       'stats'         => $stats,
       'sources'       => $sources,
       'persons'       => $persons,

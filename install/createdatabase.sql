@@ -60,6 +60,13 @@ create table longtexts
   primary key (id, language_id)
 );
 
+create table settings
+(
+  name  varchar(50) not null
+    primary key,
+  value text        null
+) comment 'choices of the administrators for the whole website';
+
 create table questionnaires
 (
   id                 int auto_increment

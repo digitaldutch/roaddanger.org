@@ -9,7 +9,8 @@ let questionnaire = null;
 async function initResearch(){
   spinnerLoad = document.getElementById('spinnerLoad');
 
-  await loadUserData();
+  const data = await loadUserData();
+  countries = data?.countries ?? [];
 
   initPage();
 
@@ -685,22 +686,6 @@ function questionnaireResultsFilterChange() {
   updateFilterPeriodCustomGUI();
 
   document.getElementById('questionnaireResults').style.display = 'none';
-}
-
-// Loads at once on every change. A custom period loads when both dates are filled in.
-function changeFilterUVA2026() {
-  updateFilterPeriodCustomGUI();
-
-  if (document.getElementById('filterResearchPeriod').value === 'custom') {
-    const dateFrom = document.getElementById('searchDateFrom').value;
-    const dateTo = document.getElementById('searchDateTo').value;
-    if ((! dateFrom) || (! dateTo)) {
-      document.getElementById('uvaReport').innerHTML = '';
-      return;
-    }
-  }
-
-  loadResearch_UVA_2026();
 }
 
 function getBarSegment(widthPercentage, backgroundColor, textColor, text='', tooltip='') {
@@ -1497,24 +1482,12 @@ async function initAIPromptBuilder() {
 let uvaData = null;
 
 function initResearch_UVA_2026(url) {
-  const questionnaireId = url.searchParams.get('questionnaire');
+  setFilterCountry(user.countryid);
+
   const period = url.searchParams.get('period');
-  const minArticles = url.searchParams.get('minArticles');
+  const filterYear = document.getElementById('filterYear');
+  if (period && filterYear.querySelector(`option[value="${CSS.escape(period)}"]`)) filterYear.value = period;
 
-  const filterQuestionnaire = document.getElementById('filterQuestionnaire');
-  if (questionnaireId && filterQuestionnaire.querySelector(`option[value="${CSS.escape(questionnaireId)}"]`)) filterQuestionnaire.value = questionnaireId;
-
-  const filterPeriod = document.getElementById('filterResearchPeriod');
-  if (period && filterPeriod.querySelector(`option[value="${CSS.escape(period)}"]`)) filterPeriod.value = period;
-  if (period === 'custom') {
-    document.getElementById('searchDateFrom').value = url.searchParams.get('dateFrom') ?? '';
-    document.getElementById('searchDateTo').value = url.searchParams.get('dateTo') ?? '';
-  }
-
-  const filterMinArticles = document.getElementById('filterMinArticles');
-  if (minArticles && filterMinArticles.querySelector(`option[value="${CSS.escape(minArticles)}"]`)) filterMinArticles.value = minArticles;
-
-  updateFilterPeriodCustomGUI();
   loadResearch_UVA_2026();
 }
 
@@ -1529,24 +1502,12 @@ async function loadResearch_UVA_2026() {
     report.innerHTML = '';
     uvaData = null;
 
-    const filter = {
-      questionnaireId: parseInt(document.getElementById('filterQuestionnaire').value),
-      period: document.getElementById('filterResearchPeriod').value,
-      minArticles: parseInt(document.getElementById('filterMinArticles').value),
-    }
+    const filter = {period: document.getElementById('filterYear').value};
 
-    if (filter.period === 'custom') {
-      filter.dateFrom = document.getElementById('searchDateFrom').value;
-      filter.dateTo = document.getElementById('searchDateTo').value;
-    }
-
-    // Set browser URL
+    // Set browser URL. Older links also have a questionnaire and a minimum, which are settings now.
     const url = new URL(window.location);
-    url.searchParams.set('questionnaire', filter.questionnaireId);
+    url.search = '';
     url.searchParams.set('period', filter.period);
-    url.searchParams.set('minArticles', filter.minArticles);
-    if (filter.dateFrom) url.searchParams.set('dateFrom', filter.dateFrom); else url.searchParams.delete('dateFrom');
-    if (filter.dateTo) url.searchParams.set('dateTo', filter.dateTo); else url.searchParams.delete('dateTo');
     window.history.replaceState(null, null, url.toString());
 
     const response = await fetchFromServer('/research/ajaxResearch.php?function=getResearch_UVA_2026', {filter: filter});
@@ -1633,11 +1594,6 @@ function showUvaMap(response) {
       if (crashId > 0) window.open('/' + crashId, '_blank');
     });
   });
-}
-
-function uvaPeriodText(filter) {
-  if (filter.period === 'custom') return `${filter.dateFrom} – ${filter.dateTo}`;
-  return filter.period;
 }
 
 function uvaPercentage(amount, total) {
@@ -1733,7 +1689,6 @@ function getUvaReportHtml(response) {
   const questionnaire = response.questionnaire;
   const questions = questionnaire.questions;
   const stats = response.stats;
-  const periodText = uvaPeriodText(response.filter);
   let html = '';
 
   // Header and questions
@@ -1743,8 +1698,8 @@ function getUvaReportHtml(response) {
   const unilateralText = questionnaire.exclude_unilateral? 'Unilateral crashes are excluded.' : 'Unilateral crashes are included.';
   html += `
 <div class="uvaHeader">
-  <h1>${escapeHtml(questionnaire.title)} • ${escapeHtml(periodText)}</h1>
-  <div class="uvaIntro">Country: ${escapeHtml(questionnaire.country)}. Crashes are selected on crash date. ${unilateralText}
+  <h1>${escapeHtml(response.country)} • ${escapeHtml(response.filter.period)}</h1>
+  <div class="uvaIntro">Questionnaire: ${escapeHtml(questionnaire.title)}. Crashes are selected on crash date. ${unilateralText}
     The score of an article is the number of questions answered with "Yes" in sequence. It ends at the first "No".</div>
   <table class="uvaQuestions">${htmlQuestions}</table>
 </div>`;
@@ -1815,7 +1770,7 @@ function getUvaReportHtml(response) {
   // 8. Per outlet
   const outlets = (response.bechdel.outlets ?? []).slice().sort((a, b) => b.average - a.average);
   html += uvaSection('outlets', '8. Scores per outlet', `Outlets with at least ${response.filter.minArticles} articles with a score, best average score first.`,
-    getUvaBarsHtml(outlets, questions, row => row.sitename ?? ''));
+    outlets.length > 0? getUvaBarsHtml(outlets, questions, row => row.sitename ?? '') : '<div class="notice">No outlets with enough articles</div>');
 
   const order = ['online', 'print', 'motorized_non_motorized', 'motorized', 'other', 'killed', 'not_killed'];
   const sortGroups = rows => (rows ?? []).slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
@@ -1927,12 +1882,11 @@ function downloadUvaCsv(id) {
   };
   const csv = getUvaCsvRows(id).map(row => row.map(csvValue).join(',')).join('\n');
 
-  const period = uvaData.filter.period === 'custom'? `${uvaData.filter.dateFrom}_${uvaData.filter.dateTo}` : uvaData.filter.period;
   const blob = new Blob([csv], {type: 'text/csv'});
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `roaddanger_q${uvaData.filter.questionnaireId}_${period}_${id}.csv`;
+  link.download = `roaddanger_${uvaData.filter.country}_${uvaData.filter.period}_q${uvaData.filter.questionnaireId}_${id}.csv`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -1960,6 +1914,16 @@ function getQuestionnaireTableRow(questionnaire){
   <td style="text-align: center">${publicText}</td>
   <td style="text-align: center">${excludeUnilateralText}</td>
 </tr>`;
+}
+
+async function saveYearOverviewSettings() {
+  const response = await fetchFromServer('/research/ajaxResearch.php?function=saveYearOverviewSettings', {
+    questionnaireId: parseInt(document.getElementById('yearOverviewQuestionnaire').value),
+    minArticles: parseInt(document.getElementById('yearOverviewMinArticles').value),
+  });
+
+  if (response.error) showError(response.error);
+  else showMessage('Year overview saved', 1);
 }
 
 function newQuestion() {

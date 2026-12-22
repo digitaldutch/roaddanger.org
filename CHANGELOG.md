@@ -1,5 +1,10 @@
 # Changelog
 
+22 december 2026 v917:
+- Research, year overview: visitors only choose the year. The country is chosen in the header, like on other pages. The custom period, the questionnaire and the minimum number of articles per outlet are no longer on the page. The current year is shown as "so far".
+  - Questionnaires, Setup: new tab Year overview, where administrators choose the questionnaire and the minimum number of articles per outlet for all visitors.
+  - New table settings: run install/add_table_settings.sql once before uploading this version. It selects the questionnaire of the UvA paper. Also in install/createdatabase.sql.
+
 18 december 2026 v916:
 - AI tasks page in batches. New batch: choose what the AI does, the model (default: the model of the prompt), filters (country, crash dates, source, humans) and the number. Count shows how many articles there are and an estimate of the cost and time. The page shows each batch with progress, errors, cost and the time left, with Pause, Continue, Retry errors, Tasks and Delete. The tasks show cost, seconds and the result.
   - New task type: analyse crashes (prompt article_analyst) without persons, without a place, or all. The result is compared with the crash (persons, distance to the place) and saved with the task. With the option to fill, persons are added to crashes without persons and a place (exact to 3 km) to crashes without a place. Stored data is never changed; what is added is saved in the task result.

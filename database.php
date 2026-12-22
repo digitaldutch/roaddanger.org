@@ -247,6 +247,30 @@ class Database {
   }
 
 
+  public function getSetting(string $name, ?string $default=null): ?string {
+    $value = $this->fetchSingleValue('SELECT value FROM settings WHERE name=:name;', [':name' => $name]);
+    return ($value === false) || ($value === null)? $default : (string)$value;
+  }
+
+  public function saveSetting(string $name, string $value): void {
+    $sql = 'INSERT INTO settings (name, value) VALUES (:name, :value) ON DUPLICATE KEY UPDATE value=:value2;';
+    $this->execute($sql, [':name' => $name, ':value' => $value, ':value2' => $value]);
+  }
+
+  /**
+   * The choices of the administrators for the year overview. Only a public Bechdel questionnaire can be used.
+   * If the chosen one is not public anymore or is deleted, it is questionnaire 7 (the public media humanization test).
+   */
+  public function getYearOverviewSettings(): array {
+    $sql = 'SELECT id FROM questionnaires WHERE public=1 AND type=1 ORDER BY id=:id DESC, id=7 DESC, id LIMIT 1;';
+    $questionnaireId = $this->fetchSingleValue($sql, [':id' => (int)$this->getSetting('year_overview_questionnaire_id', '7')]);
+
+    return [
+      'questionnaireId' => (int)$questionnaireId,
+      'minArticles'     => max(1, (int)$this->getSetting('year_overview_min_articles', '25')),
+    ];
+  }
+
   public function getQuestionnaires($publicOnly=false): bool|array {
     $where = $publicOnly? ' WHERE public=1 ' : '';
     $sql = "SELECT id, type, title, country_id, public, active, exclude_unilateral FROM questionnaires $where ORDER BY title;";

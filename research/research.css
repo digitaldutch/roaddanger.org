@@ -132,3 +132,14 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 .popupOuter .atNote { color: var(--popup-muted-color); }
 .atCheck { display: block; margin: 4px 0; }
 .atBatchScroll { max-height: 45vh; overflow-y: auto; }
+
+/* Questionnaires | Setup: settings of the year overview */
+.yearOverviewSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 500px;
+}
+.yearOverviewSettings label { margin-top: 10px; }
+.yearOverviewSettings a { color: inherit; text-decoration: underline; }
+.yearOverviewSettings .button { margin-top: 10px; }
