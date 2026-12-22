@@ -1766,12 +1766,6 @@ function getUvaReportHtml(response) {
   <tr><td>Articles with a score</td><td class="number">${stats.articlesAnswered.toLocaleString()} (${answeredPercentage})</td></tr>
   <tr><td>People killed</td><td class="number">${Number(stats.dead).toLocaleString()}</td></tr>
   <tr><td>People injured</td><td class="number">${Number(stats.injured).toLocaleString()}</td></tr>
-</table>
-<h3>Scored by</h3>
-<div class="uvaIntro">Who answered question 1, as stored with each answer.</div>
-<table class="dataTable uvaTable">
-  <tr><th>Model</th><th>Articles</th><th>Share</th></tr>
-  ${(response.scoredBy ?? []).map(row => `<tr><td>${escapeHtml(uvaScoredByText(row))}</td><td class="number">${Number(row.articles).toLocaleString()}</td><td class="number">${uvaPercentage(row.articles, uvaScoredByTotal(response))}</td></tr>`).join('')}
 </table>`);
 
   // 2. Articles per outlet
@@ -1849,6 +1843,13 @@ ${htmlButtonOutlets}`);
   html += uvaSection('crashDead', '11. Scores for crashes with and without people killed', '',
     getUvaBarsHtml(sortGroups(response.bechdel.crashDead), questions, row => uvaCrashTypeText(row.group)));
 
+  // 12. Scored by
+  html += uvaSection('scoredBy', '12. Scored by', 'Who answered question 1, as stored with each answer.', `
+<table class="dataTable uvaTable">
+  <tr><th>Model</th><th>Articles</th><th>Share</th></tr>
+  ${(response.scoredBy ?? []).map(row => `<tr><td>${escapeHtml(uvaScoredByText(row))}</td><td class="number">${Number(row.articles).toLocaleString()}</td><td class="number">${uvaPercentage(row.articles, uvaScoredByTotal(response))}</td></tr>`).join('')}
+</table>`);
+
   return html;
 }
 
@@ -1909,8 +1910,9 @@ function getUvaCsvRows(id) {
 
   switch (id) {
     case 'keyFigures': return [['figure', 'value'], ['crashes', data.stats.crashes], ['articles', data.stats.articles],
-      ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured],
-      ...(data.scoredBy ?? []).map(row => [`scored_by: ${uvaScoredByText(row)}`, row.articles])];
+      ['articles_with_score', data.stats.articlesAnswered], ['killed', data.stats.dead], ['injured', data.stats.injured]];
+    case 'scoredBy': return [['scored_by', 'articles', 'share'],
+      ...(data.scoredBy ?? []).map(row => [uvaScoredByText(row), row.articles, uvaPercentage(row.articles, uvaScoredByTotal(data))])];
     case 'sources': return [['outlet', 'articles'], ...data.sources.map(row => [row.sitename, row.articles])];
     case 'locations': return [['crash_id', 'crash_date', 'latitude', 'longitude', 'killed', 'injured'],
       ...data.locations.map(row => [row.id, row.date, row.lat, row.lng, row.dead, row.injured])];

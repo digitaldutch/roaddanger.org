@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v921:
+- Year overview: "Scored by" moved from the key figures to a part of its own at the bottom (12), with its own CSV. It is no longer in the CSV of the key figures.
+
 22 december 2026 v920:
 - Year overview, crash locations: crashes with people killed have a white cross in a red dot, like on the map page.
 
