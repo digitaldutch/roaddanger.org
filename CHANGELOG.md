@@ -1,5 +1,10 @@
 # Changelog
 
+22 december 2026 v924:
+- Saving a crash: the website checks with HERE if the pin is in the country of the crash. If not, it asks: change the pin or the country, or save anyway. Only for a new crash or when the place or country changed. If HERE does not answer, the crash is saved as before.
+  - Import API: a crash with a place in another country is saved without the place, with a message in the answer. The AI task that fills places skips a place in another country.
+  - New texts: run install/add_translation_pin_in_other_country.sql once before uploading this version.
+
 22 december 2026 v923:
 - Year overview, crash locations: the dot with the tear (people injured) is orange, so crashes with people killed stand out.
 

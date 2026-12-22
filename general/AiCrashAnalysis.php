@@ -228,6 +228,12 @@ class AiCrashAnalysis {
    * Adds the place to a crash without a place. A place that was added since is not overwritten.
    */
   private static function addPlace(Database $database, int $crashId, array $found, object $crash): ?array {
+    // The AI found a place in another country than the country of the crash: one of the two is wrong
+    require_once __DIR__ . '/iso_country_codes.php';
+    $crashCodes = hereCountryCodes($crash->countryid);
+    $foundCodes = hereCountryCodes($found['countryid']);
+    if ($crashCodes && $foundCodes && ! array_intersect(explode(',', $crashCodes), explode(',', $foundCodes))) return null;
+
     $latitude = round((float)$found['latitude'], 6);
     $longitude = round((float)$found['longitude'], 6);
     $countryId = $crash->countryid ?: (($found['countryid'] && $database->getCountryFromId(strtoupper($found['countryid']))) ? strtoupper($found['countryid']) : null);

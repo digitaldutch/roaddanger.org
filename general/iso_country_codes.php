@@ -1,12 +1,10 @@
 <?php
 
 /**
- * Converts a two letter country code (ISO 3166-1 alpha-2, as in the countries table) to the three letter code(s) that
- * the HERE geocoder wants in its parameter in=countryCode. Returns null for an unknown code, like UN, so no filter is used.
- * Israel and Palestine are searched together, as news about the West Bank uses either country.
+ * Three letter codes (ISO 3166-1 alpha-3) by two letter code. Israel and Palestine have both codes: see hereCountryCodes().
  */
-function hereCountryCodes(?string $alpha2): ?string {
-  static $alpha3 = [
+function isoAlpha3Codes(): array {
+  return [
     'AD' => 'AND', 'AE' => 'ARE', 'AF' => 'AFG', 'AG' => 'ATG', 'AI' => 'AIA', 'AL' => 'ALB', 'AM' => 'ARM', 'AO' => 'AGO',
     'AQ' => 'ATA', 'AR' => 'ARG', 'AS' => 'ASM', 'AT' => 'AUT', 'AU' => 'AUS', 'AW' => 'ABW', 'AX' => 'ALA', 'AZ' => 'AZE',
     'BA' => 'BIH', 'BB' => 'BRB', 'BD' => 'BGD', 'BE' => 'BEL', 'BF' => 'BFA', 'BG' => 'BGR', 'BH' => 'BHR', 'BI' => 'BDI',
@@ -51,6 +49,13 @@ function hereCountryCodes(?string $alpha2): ?string {
     'YE' => 'YEM', 'YT' => 'MYT',
     'ZA' => 'ZAF', 'ZM' => 'ZMB', 'ZW' => 'ZWE',
   ];
+}
 
-  return $alpha3[strtoupper(trim((string)$alpha2))] ?? null;
+/**
+ * Converts a two letter country code (ISO 3166-1 alpha-2, as in the countries table) to the three letter code(s) that
+ * the HERE geocoder wants in its parameter in=countryCode. Returns null for an unknown code, like UN, so no filter is used.
+ * Israel and Palestine are searched together, as news about the West Bank uses either country.
+ */
+function hereCountryCodes(?string $alpha2): ?string {
+  return isoAlpha3Codes()[strtoupper(trim((string)$alpha2))] ?? null;
 }

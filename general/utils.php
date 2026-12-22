@@ -849,6 +849,50 @@ function hereAccuracyMeters(array $item): int {
 }
 
 /**
+ * Checks if a place is in the given country. Returns the two letter code of the country where the place is when that is
+ * another country, or null when the country is right or cannot be checked (HERE fails, the sea, country UN).
+ *
+ * HERE gives the nearest addresses. Near a border these can be in both countries, so one address in the given country is
+ * enough. Overseas areas have their own code at HERE: a crash on Guadeloupe can have country FR.
+ */
+function otherCountryOfPlace(float $latitude, float $longitude, ?string $countryId): ?string {
+  if (! defined('HERE_API_KEY')) return null;
+
+  require_once __DIR__ . '/iso_country_codes.php';
+  $allowed = hereCountryCodes($countryId);
+  if ($allowed === null) return null;
+
+  $overseas = [
+    'FR' => 'GLP,MTQ,GUF,REU,MYT,PYF,NCL,SPM,BLM,MAF,WLF', 'US' => 'PRI,VIR,GUM,ASM,MNP', 'NL' => 'ABW,CUW,SXM,BES',
+    'GB' => 'GGY,JEY,IMN,GIB,BMU,CYM,FLK', 'DK' => 'FRO,GRL', 'FI' => 'ALA', 'NO' => 'SJM', 'AU' => 'CXR,CCK,NFK', 'CN' => 'HKG,MAC',
+  ];
+  $allowed = explode(',', $allowed . ',' . ($overseas[strtoupper(trim((string)$countryId))] ?? ''));
+
+  $ch = curl_init('https://revgeocode.search.hereapi.com/v1/revgeocode?limit=10&at=' . $latitude . ',' . $longitude . '&apiKey=' . HERE_API_KEY);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+  $response = curl_exec($ch);
+  $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  if ($httpCode !== 200 || ! is_string($response)) return null;
+
+  $found = null;
+  foreach (json_decode($response, true)['items'] ?? [] as $item) {
+    $code = $item['address']['countryCode'] ?? null;
+    if ($code === null) continue;
+    if (in_array($code, $allowed, true)) return null;
+    $found ??= $code;
+  }
+  if ($found === null) return null;
+
+  // PS has two codes, so IL is found first for ISR and PS for PSE
+  foreach (isoAlpha3Codes() as $alpha2 => $alpha3) {
+    if (explode(',', $alpha3)[0] === $found) return $alpha2;
+  }
+  return null;
+}
+
+/**
  * @throws Exception
  */
 function aiAnswerToAnswerId (string $answer): int {

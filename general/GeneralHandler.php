@@ -348,6 +348,42 @@ SQL;
   }
 
   /**
+   * The answer for a crash with a pin in another country than the country of the crash, or null when it can be saved.
+   * A crash with a place and country that did not change is not checked. The error is for pages with older JavaScript,
+   * which would think that the crash is saved.
+   */
+  private function crashCountryMismatch(array $crash, bool $isNewCrash): ?array {
+    if (empty($crash['latitude']) || empty($crash['longitude']) || empty($crash['countryid'])) return null;
+    if (! is_numeric($crash['latitude']) || ! is_numeric($crash['longitude'])) return null;
+
+    $latitude = (float)$crash['latitude'];
+    $longitude = (float)$crash['longitude'];
+
+    if (! $isNewCrash) {
+      $stored = $this->database->fetch('SELECT countryid, latitude, longitude FROM crashes WHERE id=:id', [':id' => $crash['id']]);
+      if ($stored && $stored['countryid'] === $crash['countryid'] && $stored['latitude'] !== null && $stored['longitude'] !== null &&
+        abs((float)$stored['latitude'] - $latitude) < 0.00001 && abs((float)$stored['longitude'] - $longitude) < 0.00001) return null;
+    }
+
+    // The check costs a HERE request. Over the limit the crash is saved without the check.
+    if (! $this->user->isModerator()) {
+      if (RateLimit::fetchWaitSeconds($this->database) > 0) return null;
+      RateLimit::record($this->database, RateLimit::FETCH);
+    }
+
+    $pinCountryId = otherCountryOfPlace($latitude, $longitude, $crash['countryid']);
+    if (! $pinCountryId) return null;
+
+    $pinCountry = $this->database->getCountryFromId($pinCountryId)['name'] ?? $pinCountryId;
+    $crashCountry = $this->database->getCountryFromId($crash['countryid'])['name'] ?? $crash['countryid'];
+
+    return [
+      'countryMismatch' => ['pinCountry' => $pinCountry, 'crashCountry' => $crashCountry],
+      'error' => "Not saved: the pin is in $pinCountry, but the country of the crash is $crashCountry",
+    ];
+  }
+
+  /**
    * @throws Throwable
    */
   private function saveArticleCrash(): array {
@@ -374,6 +410,12 @@ SQL;
 
       // Only add the article to an existing crash: the data of the crash stays as it is
       $articleOnly = (! $isNewCrash) && ! empty($this->input['articleOnly']) && $article && empty($article['id']);
+
+      // A pin in another country is nearly always a mistake: ask before saving
+      if (! $articleOnly && empty($this->input['countryConfirmed'])) {
+        $mismatch = $this->crashCountryMismatch($crash, $isNewCrash);
+        if ($mismatch) return $mismatch;
+      }
 
       $this->database->beginTransaction();
 

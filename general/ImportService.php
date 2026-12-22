@@ -98,7 +98,17 @@ class ImportService {
         $crash = $this->extractCrashWithAi($article);
         $usedAi = true;
       }
+      // A place from the geocoder is always in the country of the AI. Other places are checked: a wrong place is worse than none.
+      $checkPlace = ! $usedAi || ($crash['locationsource'] ?? 'ai') === 'ai';
       $crash = $this->cleanCrash($crash, $article);
+      $placeMessage = null;
+      if ($checkPlace && ! $dryRun && $crash['latitude'] !== null) {
+        $otherCountry = otherCountryOfPlace($crash['latitude'], $crash['longitude'], $crash['countryid']);
+        if ($otherCountry) {
+          $placeMessage = "Without a place: {$crash['latitude']},{$crash['longitude']} is in $otherCountry, not in {$crash['countryid']}";
+          $crash['latitude'] = $crash['longitude'] = $crash['locationaccuracy'] = null;
+        }
+      }
 
       // The caller has an idea of the crash: if the AI disagrees, a person has to look
       $disagreement = $usedAi && isset($input['hint']) && is_array($input['hint']) ? $this->hintDisagreement($input['hint'], $crash) : null;
@@ -125,6 +135,7 @@ class ImportService {
       }
       $result['usedAi'] = $usedAi;
       $result['crash'] = $crash;
+      if ($placeMessage) $result['message'] = isset($result['message'])? "$placeMessage. {$result['message']}" : $placeMessage;
 
       if (! $dryRun && in_array($result['status'], ['attached', 'created'], true)) $result = $this->save($article, $crash, $result);
 

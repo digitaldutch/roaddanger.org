@@ -2710,7 +2710,7 @@ async function addArticleToFoundCrash(crashId, crashTitle) {
   }, translate('Add_article_to_this_crash'));
 }
 
-async function saveArticleCrash(){
+async function saveArticleCrash(countryConfirmed = false){
   let crashEdited;
 
   const articleEdited = getEditedArticle();
@@ -2759,8 +2759,18 @@ async function saveArticleCrash(){
   const serverData = {
     article: articleEdited,
     crash: crashEdited,
+    countryConfirmed: countryConfirmed,
   }
   const response = await fetchFromServer(url, serverData);
+
+  // The pin is in another country than the country of the crash: nothing is saved yet
+  if (response.countryMismatch) {
+    const text = translate('Pin_in_other_country')
+      .replace('{pin}', response.countryMismatch.pinCountry)
+      .replace('{country}', response.countryMismatch.crashCountry);
+    confirmMessage(escapeHtml(text), () => saveArticleCrash(true), translate('Save_anyway'), true);
+    return;
+  }
 
   if (response.error) {
     showError(response.error, 10);
