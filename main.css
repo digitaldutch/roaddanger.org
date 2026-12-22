@@ -2846,6 +2846,9 @@ table.tableDragging td div {
 /* Statistics - General */
 .statsCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; max-width: 800px; margin: 10px auto 20px auto; }
 .statsCard { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px 10px; text-align: center; }
+.statsCardIcon { display: block; box-sizing: border-box; width: 34px; height: 34px; margin: 0 auto 4px auto; padding: 2px; }
+.statsCardIconDead, .statsCardIconInjured { padding: 4px; border: 2px solid #fff; border-radius: 50%; background: #f23825; }
+.statsCardIconInjured { background: #e06c00; }
 .statsCardValue { font-size: 30px; font-weight: bold; }
 .statsCardLabel { font-size: 14px; opacity: 0.85; margin-top: 2px; }
 /* A dark panel, like on the year overview: the red bars stand out on it */

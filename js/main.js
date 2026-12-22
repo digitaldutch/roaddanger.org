@@ -694,18 +694,19 @@ async function loadStatistics() {
     statsGeneralData = dbStats;
 
     const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
+    // The icons of people have the colors of the map
     const cards = [
-      [dbStats.crashes.toLocaleString(), translate('Crashes')],
-      [dbStats.articles.toLocaleString(), translate('Articles')],
-      [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
-      [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')'],
-      [dbStats.childDead.toLocaleString(), translate('stats_children_dead')],
-      [perCrash, translate('stats_articles_per_crash')],
+      [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
+      [dbStats.articles.toLocaleString(), translate('Articles'), 'article_white.svg'],
+      [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')', 'persondead_white.svg', 'statsCardIconDead'],
+      [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')', 'person_injured_white.svg', 'statsCardIconInjured'],
+      [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
+      [perCrash, translate('stats_articles_per_crash'), 'articles_white.svg'],
     ];
 
     let html = '';
-    for (const [value, label] of cards) {
-      html += `<div class="statsCard"><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`;
+    for (const [value, label, icon, iconClass = ''] of cards) {
+      html += `<div class="statsCard"><img class="statsCardIcon ${iconClass}" src="/images/${icon}" alt=""><div class="statsCardValue">${value}</div><div class="statsCardLabel">${label}</div></div>`;
     }
     document.getElementById('statsCards').innerHTML = html;
 

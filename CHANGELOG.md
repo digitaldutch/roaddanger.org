@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v938:
+- Statistics: icons above the numbers. People killed and injured have the colors of the map.
+
 22 december 2026 v937:
 - Statistics: people killed are red in the charts, like on the map. The charts have a dark background, like on the year overview.
 
