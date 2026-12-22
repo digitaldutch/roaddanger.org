@@ -1,5 +1,9 @@
 # Changelog
 
+22 december 2026 v930:
+- World is the address without a country: roaddanger.org/map instead of roaddanger.org/map?country=un.
+- Fixed: the country menu did not work on the research pages since v928.
+
 22 december 2026 v929:
 - The link to the about page in the introduction text no longer goes to the old address nl.roaddanger.org.
   - Run install/fix_about_link.sql once.

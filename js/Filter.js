@@ -73,7 +73,8 @@ class Filter {
   addSearchParams(url) {
     this.getFromGUI();
 
-    if (this.filters.country) url.searchParams.set('country', this.filters.country.toLowerCase());
+    // The whole world has no country in the url
+    if (this.filters.country && this.filters.country !== 'UN') url.searchParams.set('country', this.filters.country.toLowerCase());
 
     if (this.filters.healthDead) url.searchParams.set('hd', 1);
     if (this.filters.healthInjured) url.searchParams.set('hi', 1);

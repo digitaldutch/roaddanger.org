@@ -448,7 +448,8 @@ function showCountryInUrl() {
 
 async function selectLocation(countryId){
   const url = new URL(window.location.href);
-  url.searchParams.set('country', countryId.toLowerCase());
+  // The server remembers the choice and goes on to the normal url (see loadCountryFromUrl in users.php)
+  url.searchParams.set('set_country', countryId.toLowerCase());
 
   // The map must open at the chosen country, not at the place that was in view
   if (url.pathname.startsWith('/map')) ['lat', 'lng', 'zoom'].forEach(param => url.searchParams.delete(param));

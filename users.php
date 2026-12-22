@@ -69,7 +69,8 @@ class User {
    * - Ajax requests: the header X-Country. The page sends its own country (see fetchFromServer in utils.js), so two
    *   tabs with different countries do not disturb each other.
    * - Pages: country= in the url. The country is remembered in a cookie for links without it.
-   * - The cookie, and otherwise the whole world.
+   * - The cookie, and otherwise the whole world. The world has no country= in the url.
+   * The country menu opens the page with set_country=. That is remembered, and the visitor goes on to the normal url.
    * Until v927 each country had a subdomain (nl.roaddanger.org). Those addresses are redirected.
    */
   private function loadCountryFromUrl(): void {
@@ -83,11 +84,14 @@ class User {
       // The questionnaire pages use country= for a filter of their own
       $isResearch = str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/research');
       $countryId = $isResearch ? null : $this->validCountryId($_GET['country'] ?? null);
+      $chosenCountryId = $this->validCountryId($_GET['set_country'] ?? null);
 
-      $cookieCountryId = $countryId ?? $subdomainCountryId;
+      $cookieCountryId = $chosenCountryId ?? $countryId ?? $subdomainCountryId;
       if ($cookieCountryId && ($cookieCountryId !== ($_COOKIE['country_id'] ?? ''))) set_site_cookie('country_id', $cookieCountryId, 365);
 
       if ($subdomainCountryId) $this->redirectSubdomain($subdomainCountryId, addCountry: ! $isResearch && ! $countryId);
+
+      if ($chosenCountryId || ($countryId === 'UN')) $this->redirectToCountryUrl($chosenCountryId ?? $countryId, $isResearch);
     }
 
     $this->countryId = $countryId ?? $this->validCountryId($_COOKIE['country_id'] ?? null) ?? DEFAULT_COUNTRY_ID;
@@ -103,6 +107,24 @@ class User {
     $parts = explode('.', $_SERVER['SERVER_NAME'] ?? '');
 
     return count($parts) > 2 ? $this->validCountryId($parts[0]) : null;
+  }
+
+  /**
+   * Goes on to the url without set_country=, and with country= if a country is chosen. The cookie is already set.
+   */
+  private function redirectToCountryUrl(string $countryId, bool $isResearch): void {
+    if (! in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) return;
+
+    [$path, $query] = array_pad(explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2), 2, '');
+    $params = array_filter(explode('&', $query), function ($param) use ($isResearch) {
+      $name = urldecode(explode('=', $param)[0]);
+      return $param !== '' && $name !== 'set_country' && ($isResearch || $name !== 'country');
+    });
+    if (! $isResearch && $countryId !== 'UN') $params[] = 'country=' . strtolower($countryId);
+
+    // One slash at the start: //example.com would be another website
+    header('Location: /' . ltrim($path, '/\\') . ($params ? '?' . implode('&', $params) : ''), true, 302);
+    exit;
   }
 
   /**

@@ -13,7 +13,7 @@ Data is loaded with AJAX calls to `ajax*.php` files, which use a handler class (
 * Code style: two spaces for indentation. Match the code around your change.
 
 ## Country
-* The country is in the url (`/map?country=nl`) and is remembered in the cookie `country_id`. See `loadCountryFromUrl()` in
+* The country is in the url (`/map?country=nl`; the world has no `country=`) and is remembered in the cookie `country_id`. See `loadCountryFromUrl()` in
   `users.php`. Ajax requests send the country of the page in the header `X-Country`, so use `fetchFromServer()`.
 * The old subdomains (`nl.roaddanger.org`) are redirected. New countries do not get one.
 * The pages in `/research` use `country=` for a filter of their own.
