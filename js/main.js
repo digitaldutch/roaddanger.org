@@ -1042,13 +1042,13 @@ function closeMapPopup() {
   mapPopupState = null;
 }
 
-// newTab: open the crash in a new tab. The map page opens it in its own window over the map.
-function showMapPopup(map, lngLat, items, newTab=false) {
+// openAsPage: open the crash as a page. The map page opens it in its own window over the map.
+function showMapPopup(map, lngLat, items, openAsPage=false) {
   hideMapTooltip();
   closeMapPopup();
   if (items.length === 0) return;
 
-  mapPopupState = {map: map, items: items, index: 0, newTab: newTab};
+  mapPopupState = {map: map, items: items, index: 0, openAsPage: openAsPage};
 
   const element = document.createElement('div');
   element.id = 'mapPopup';
@@ -1087,7 +1087,7 @@ function stepMapPopup(step) {
 }
 
 function renderMapPopup(element) {
-  const {items, index, newTab} = mapPopupState;
+  const {items, index, openAsPage} = mapPopupState;
   const {crash, articles: crashArticles} = items[index];
   const article = crashArticles[0];
   const articleWithImage = crashArticles.find(a => a.urlimage);
@@ -1102,7 +1102,7 @@ function renderMapPopup(element) {
 
   const htmlPlace = crash.locationdescription? ` | ${escapeHtml(crash.locationdescription)}` : '';
   const htmlImage = articleWithImage? `<img class="mapPopupImage" src="${safeUrl(articleWithImage.urlimage)}" alt="" onerror="this.style.display='none';">` : '';
-  const link = `href="/${crash.id}" ` + (newTab? 'target="_blank"' : `onclick="openMapPopupCrash(event);"`);
+  const link = `href="/${crash.id}"` + (openAsPage? '' : ` onclick="openMapPopupCrash(event);"`);
 
   element.innerHTML = `
 <div class="popupCloseCross" onclick="closeMapPopup();"></div>

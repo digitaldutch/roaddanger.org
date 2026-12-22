@@ -2197,8 +2197,9 @@ h3, .pageSubTitleFont {
   z-index: 1;
 }
 
+/* Orange, so people killed stand out. The same color as on the map of the year overview */
 .crashDot--injured {
-  background-color: #f23825;
+  background-color: #e06c00;
   z-index: 2;
 }
 
@@ -2220,6 +2221,10 @@ h3, .pageSubTitleFont {
 
 .crashDot--normal.otherCountry {
   background-color: #9db6da;
+}
+
+.crashDot--injured.otherCountry {
+  background-color: #e3b88f;
 }
 
 .binMarker {

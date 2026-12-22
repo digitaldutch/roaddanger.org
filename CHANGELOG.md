@@ -1,5 +1,9 @@
 # Changelog
 
+22 december 2026 v935:
+- Map: crashes with people injured are orange, like on the year overview, so people killed stand out.
+- Year overview: a crash on the map opens in the same tab, so the back button works. Going back shows the map as it was.
+
 22 december 2026 v934:
 - Year overview, crash locations: click the legend to show or hide the crashes with people killed, people injured, or no one killed or injured. The legend also has the number of crashes.
 

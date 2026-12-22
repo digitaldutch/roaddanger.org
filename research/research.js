@@ -1504,6 +1504,13 @@ async function loadResearch_UVA_2026() {
 
     const filter = {period: document.getElementById('filterYear').value};
 
+    // Back from a crash that was opened on the map: show the map as it was
+    const view = window.history.state?.uvaView;
+    if (view) {
+      uvaMapHidden.clear();
+      view.hidden.forEach(id => uvaMapHidden.add(id));
+    }
+
     // Set browser URL. Older links also have a questionnaire and a minimum, which are settings now.
     const url = new URL(window.location);
     url.search = '';
@@ -1526,7 +1533,7 @@ async function loadResearch_UVA_2026() {
     uvaData = response;
     report.innerHTML = getUvaReportHtml(response);
     tippy('#uvaReport [data-tippy-content]');
-    showUvaMap(response);
+    showUvaMap(response, view);
 
   } catch (error) {
     showError(error.message);
@@ -1541,7 +1548,7 @@ let uvaMap = null;
 const uvaTearPath = 'M25,45.92c-3.05,0-6.1-1.15-8.48-3.45-.01-.01-.03-.03-.04-.04-3.52-3.42-4.65-8.58-2.89-13.16L22.66,5.68c.37-.97,1.3-1.6,2.33-1.6s1.97.64,2.34,1.6l9.08,23.59c1.76,4.58.63,9.74-2.89,13.16h0c-2.39,2.32-5.46,3.49-8.53,3.49ZM19.93,38.82s.02.02.04.03c2.83,2.75,7.25,2.74,10.08,0,0,0,0,0,0,0,2.08-2.02,2.75-5.07,1.71-7.78l-6.75-17.54-6.75,17.54c-1.04,2.69-.38,5.73,1.68,7.75Z';
 
 // The markers of the map page: a dot with a white cross (people killed) or a white tear (people injured).
-// The tear is orange here, not red: this map shows a whole country, and people killed must stand out.
+// The tear is orange, not red: people killed must stand out.
 // Drawn as an image, because thousands of HTML markers are too slow.
 function getUvaCrashIcon(dead) {
   const size = 40;
@@ -1628,7 +1635,19 @@ function loadUvaSpot(ids) {
   return uvaSpotCache.get(key);
 }
 
-function showUvaMap(response) {
+// Remembers the view of the map in the browser history, for the back button
+function saveUvaView() {
+  const uvaView = {
+    center: uvaMap.getCenter().toArray(),
+    zoom: uvaMap.getZoom(),
+    top: uvaMap.getContainer().getBoundingClientRect().top,
+    hidden: [...uvaMapHidden],
+  };
+  window.history.replaceState({uvaView: uvaView}, '', window.location.href);
+}
+
+// view: see saveUvaView
+function showUvaMap(response, view=null) {
   closeMapPopup();
   hideMapTooltip();
 
@@ -1656,8 +1675,16 @@ function showUvaMap(response) {
   });
   uvaMap.addControl(new mapboxgl.NavigationControl({showCompass: false}));
 
+  // The links to a crash in the popup
+  container.addEventListener('click', event => {
+    if (event.target.closest('#mapPopup a')) saveUvaView();
+  });
+
   // Zoom to the crashes. A few crashes far away (or with a wrong location) are left out of the view.
-  if (features.length > 0) {
+  if (view) {
+    uvaMap.jumpTo({center: view.center, zoom: view.zoom});
+    document.getElementById('pageMain').scrollBy(0, container.getBoundingClientRect().top - view.top);
+  } else if (features.length > 0) {
     const percentile = (values, fraction) => values[Math.min(values.length - 1, Math.floor(fraction * values.length))];
     const lngs = features.map(feature => feature.geometry.coordinates[0]).sort((a, b) => a - b);
     const lats = features.map(feature => feature.geometry.coordinates[1]).sort((a, b) => a - b);
