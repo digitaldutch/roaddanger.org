@@ -798,7 +798,7 @@ async function loadQuestionnaireResults() {
   const url = new URL(window.location);
   if (dead) url.searchParams.set('hd', 1); else url.searchParams.delete('hd');
   if (child) url.searchParams.set('child', 1); else url.searchParams.delete('child');
-  if (! noUnilateral) url.searchParams.set('noUnilateral', 1); else url.searchParams.delete('noUnilateral');
+  if (noUnilateral) url.searchParams.set('noUnilateral', 1); else url.searchParams.delete('noUnilateral');
 
   if (period) url.searchParams.set('period', period); else url.searchParams.delete('period');
   if (country) url.searchParams.set('country', country); else url.searchParams.delete('country');

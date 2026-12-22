@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v931:
+- Fixed: the filter for unilateral crashes on the questionnaires page was saved the wrong way round in the address, so it changed when the page was loaded again.
+
 22 december 2026 v930:
 - World is the address without a country: roaddanger.org/map instead of roaddanger.org/map?country=un.
 - Fixed: the country menu did not work on the research pages since v928.
