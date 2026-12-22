@@ -1,5 +1,8 @@
 # Changelog
 
+22 december 2026 v936:
+- Crash window: logged-in users see the full text of the articles right away. Visitors still get the summary with the button "Show full text".
+
 22 december 2026 v935:
 - Map: crashes with people injured are orange, like on the year overview, so people killed stand out.
 - Year overview: a crash on the map opens in the same tab, so the back button works. Going back shows the map as it was.

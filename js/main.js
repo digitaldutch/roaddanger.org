@@ -1579,7 +1579,11 @@ ${translate('Approval_required')}
     let detailsElementId = article.id;
     if (detailsPage) detailsElementId = 'details' + detailsElementId;
 
-    htmlButtonAllText = `<div style="display: flex; justify-content: center;"><button class="buttonTiny" onclick="showAllText(this, '${detailsElementId}', ${article.id});">${translate('Show_full_text')}</button></div>`;
+    // Logged-in users see the full text in the crash window without a click, see loadFullArticleTexts
+    const loadNow = detailsPage && user.loggedin;
+    const htmlLoadNow = loadNow? ` style="display: none;" data-load-text="${article.id}"` : '';
+
+    htmlButtonAllText = `<div style="display: flex; justify-content: center;"><button class="buttonTiny"${htmlLoadNow} onclick="showAllText(this, '${detailsElementId}', ${article.id});">${translate('Show_full_text')}</button></div>`;
   }
 
   let htmlMenuEdit      = '';
@@ -2228,6 +2232,24 @@ function showAllText(element, articleDivId, articleId){
   textElement.innerHTML = '⌛';
 
   getArticleText(articleId).then(text => textElement.innerHTML = formatText(text));
+}
+
+// Replaces the summaries in the crash window with the full texts. The summary stays visible until the text is there.
+function loadFullArticleTexts() {
+  document.querySelectorAll('#crashDetails [data-load-text]').forEach(async button => {
+    const articleId = button.dataset.loadText;
+    const textElement = document.getElementById('articleTextdetails' + articleId);
+    button.removeAttribute('data-load-text');
+
+    try {
+      const text = await getArticleText(articleId);
+      if (text) textElement.innerHTML = formatText(text);
+      else button.style.display = '';
+    } catch (error) {
+      console.error(error);
+      button.style.display = '';
+    }
+  });
 }
 
 function editArticle(crashID, articleID=null) {
@@ -3039,6 +3061,7 @@ async function saveArticleCrash(countryConfirmed = false){
     const divDetails = document.getElementById('crashdetails' + crashEdited.id);
     if (divDetails) {
       divDetails.outerHTML = getCrashDetailsHTML(crashEdited.id);
+      loadFullArticleTexts();
       showMapCrash(crashEdited);
     }
 
@@ -3523,6 +3546,7 @@ function showCrashDetails(crashId, addToHistory=true){
   divCrash.scrollTop = 0;
 
   document.getElementById('crashDetails').innerHTML = getCrashDetailsHTML(crashId);
+  loadFullArticleTexts();
 
   document.body.style.overflow = 'hidden';
   const wasDocked = document.body.classList.contains('crashDocked');
