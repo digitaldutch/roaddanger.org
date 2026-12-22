@@ -2211,6 +2211,16 @@ h3, .pageSubTitleFont {
   height: 20px;
 }
 
+/* Crashes outside the selected country */
+.crashDot.otherCountry {
+  background-color: #cf958d;
+  z-index: 0;
+}
+
+.crashDot--normal.otherCountry {
+  background-color: #d6b98a;
+}
+
 .binMarker {
   min-width: 20px;
   height: 20px;
@@ -2231,6 +2241,29 @@ h3, .pageSubTitleFont {
 
   cursor: pointer;
   user-select: none;
+}
+
+.binMarker.otherCountry {
+  background-color: #cf958d;
+}
+
+#mapCountryStats {
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  margin-left: 15px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+#mapCountryStats img {
+  width: 15px;
+  height: 15px;
+  margin-right: -7px;
+}
+
+#mapCountryStats:hover .mapCountryStatsLink {
+  text-decoration: underline;
 }
 
 .editableCell {

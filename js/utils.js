@@ -437,9 +437,12 @@ async function selectLocation(countryId){
   const hostname = window.location.hostname;
   const baseHostname = hostname.split('.').slice(-2).join('.');
   const newHostname = countryId.toUpperCase() === 'UN' ? baseHostname : countryId.toLowerCase() + '.' + baseHostname;
-  const newUrl = window.location.protocol + '//' + newHostname + window.location.pathname + window.location.search;
+  const url = new URL(window.location.protocol + '//' + newHostname + window.location.pathname + window.location.search);
 
-  window.location.href = newUrl;
+  // The map must open at the chosen country, not at the place that was in view
+  if (url.pathname.startsWith('/map')) ['lat', 'lng', 'zoom'].forEach(param => url.searchParams.delete(param));
+
+  window.location.href = url.toString();
 }
 
 async function checkLogin() {

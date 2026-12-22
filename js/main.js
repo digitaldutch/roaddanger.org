@@ -1002,7 +1002,7 @@ function drawCrashMapBins(bins) {
 
   for (const bin of bins) {
     const el = document.createElement('div');
-    el.className = 'binMarker';
+    el.className = 'binMarker' + (bin.otherCountry ? ' otherCountry' : '');
     el.textContent = bin.count;
 
     // Optional: zoom in when clicking a bin
@@ -1021,6 +1021,11 @@ function drawCrashMapBins(bins) {
   }
 }
 
+// Crashes outside the selected country have a softer color on the map
+function isOtherCountry(crash) {
+  return (user.countryid !== 'UN') && (crash.countryid !== user.countryid);
+}
+
 function showCrashesOnMap(response) {
 
   for (const crash of response.crashes) {
@@ -1030,6 +1035,7 @@ function showCrashesOnMap(response) {
 
     let el = document.createElement('div');
     el.className = 'crashDot ' + (personDied ? 'crashDot--dead' : personInjured ? 'crashDot--injured' : 'crashDot--normal');
+    if (isOtherCountry(crash)) el.className += ' otherCountry';
 
     if (personDied) {
       el.innerHTML = '<img src="/images/persondead_white.svg">';
@@ -1061,6 +1067,7 @@ async function loadMapDataFromServer(){
 
     // We want data from the whole world to show up
     serverData.filter.country = 'UN';
+    serverData.filter.homeCountry = user.countryid;
 
     serverData.filter.map_mode = loadMapDataFromServer.map_mode?? 'points';
 
@@ -1095,6 +1102,48 @@ async function loadMapDataFromServer(){
 
 }
 
+// The bar above the map: totals of the selected country with the current filters. A click opens the statistics.
+async function loadMapCountryStats() {
+  const element = document.getElementById('mapCountryStats');
+  if (! element) return;
+
+  const requestId = loadMapCountryStats.requestId = (loadMapCountryStats.requestId ?? 0) + 1;
+
+  try {
+    const response = await fetchFromServer('/general/ajaxGeneral.php?function=loadMapCountryStats', {filter: {...filter.getFromGUI()}});
+
+    // The filters changed while waiting
+    if (requestId !== loadMapCountryStats.requestId) return;
+    if (response.error) throw new Error(response.error);
+
+    const stats = response.stats;
+    const country = countries.find(c => c.id === user.countryid);
+    const isWorld = user.countryid === 'UN';
+
+    const url = new URL('/statistics/general', location.origin);
+    filter.addSearchParams(url);
+    element.href = url.toString();
+
+    element.innerHTML = `<img src="${flagIconPath(user.countryid)}" alt="">
+<b>${escapeHtml(country?.name ?? '')}</b>
+<span>${stats.crashes.toLocaleString()} ${escapeHtml(translate('crashes'))}</span>
+<span>${stats.dead.toLocaleString()} ${escapeHtml(translate('stats_dead'))}</span>
+<span class="hideOnMobile">${stats.injured.toLocaleString()} ${escapeHtml(translate('stats_injured'))}</span>
+<span class="hideOnMobile mapCountryStatsLink">${escapeHtml(translate('Statistics'))} ›</span>`;
+
+    let info = translate('Map_country_stats_info');
+    if (! isWorld) info += ' ' + translate('Map_other_countries_info');
+    if (element._tippy) element._tippy.setContent(info);
+    else tippy(element, {content: info});
+
+    element.style.display = 'flex';
+  } catch (error) {
+    // The map also works without the totals
+    element.style.display = 'none';
+    console.error(error);
+  }
+}
+
 async function getCountryMapOptions(){
 
   const serverData = {
@@ -1112,6 +1161,8 @@ async function getCountryMapOptions(){
 }
 
 async function loadMap() {
+  loadMapCountryStats();
+
   const options = await getCountryMapOptions();
 
   const url = new URL(location.href);
@@ -1123,7 +1174,7 @@ async function loadMap() {
     mapboxgl.accessToken = mapboxKey;
     mapMain = new mapboxgl.Map({
       container: 'mapMain',
-      style: 'mapbox://styles/mapbox/standard',
+      style: 'mapbox://styles/mapbox/light-v11',
       center: [longitude, latitude],
       zoom: zoom,
     })
@@ -2938,6 +2989,7 @@ function reloadCrashes(){
     clearMapMarkers();
 
     loadMapDataFromServer();
+    loadMapCountryStats();
   } else {
     document.getElementById('cards').innerHTML = '';
     window.scrollTo(0, 0);

@@ -1,5 +1,11 @@
 # Changelog
 
+22 december 2026 v925:
+- Map: a bar above the map with the crashes, dead and injured of the selected country, with the filters of the map. A click opens the statistics.
+- Map: crashes outside the selected country have a softer color. A circle with a number no longer mixes crashes in and outside that country.
+- Map: the same grey map as in the year overview. Choosing another country moves the map to that country.
+  - New texts: run install/add_translation_map_country_stats.sql once before uploading this version.
+
 22 december 2026 v924:
 - Saving a crash: the website checks with HERE if the pin is in the country of the crash. If not, it asks: change the pin or the country, or save anyway. Only for a new crash or when the place or country changed. If HERE does not answer, the crash is saved as before.
   - Import API: a crash with a place in another country is saved without the place, with a message in the answer. The AI task that fills places skips a place in another country.

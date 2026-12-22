@@ -25,6 +25,7 @@ class GeneralHandler extends AjaxHandler {
         'loadCountryMapOptions' => $this->loadCountryMapOptions(),
         'loadCrashes' => $this->loadCrashes(),
         'loadMapCrashes' => $this->loadMapCrashes(),
+        'loadMapCountryStats' => $this->loadMapCountryStats(),
         'getArticleText' => $this->getArticleText(),
         'saveArticleCrash' => $this->saveArticleCrash(),
         'deleteArticle' => $this->deleteArticle(),
@@ -1109,6 +1110,30 @@ SQL;
     }
   }
 
+  /**
+   * The totals in the bar above the map: the crashes of the selected country (UN: the whole world) with the filters of
+   * the map, also crashes without a place.
+   */
+  private function loadMapCountryStats(): array {
+    $filter = $this->input['filter'];
+    unset($filter['area']);
+
+    [$SQLWhere, $params] = getCrashesWhere($filter);
+    $sql = <<<SQL
+SELECT
+  COUNT(DISTINCT c.id) AS crashes,
+  SUM(cp.health=3)     AS dead,
+  SUM(cp.health=2)     AS injured
+FROM crashes c
+LEFT JOIN crashpersons cp ON cp.crashid = c.id
+$SQLWhere
+SQL;
+
+    $stats = $this->database->fetch($sql, $params);
+
+    return ['stats' => array_map('intval', $stats)];
+  }
+
   // ***** Private functions *****
   private function getBinCellSizeFromBbox(
     float $lonMin, float $lonMax,
@@ -1121,7 +1146,8 @@ SQL;
   }
 
 
-  private function makeBinsLatLonCount(array $crashes, float $cell, int $targetBins = 300, int $minBinCount = 3): array {
+  // Crashes in and outside the home country get separate bins, as they have another color on the map
+  private function makeBinsLatLonCount(array $crashes, float $cell, int $targetBins = 300, int $minBinCount = 3, string $homeCountry = 'UN'): array {
     while (true) {
       $bins = [];
 
@@ -1136,11 +1162,13 @@ SQL;
 
         $ix  = (int)floor($lon / $cell);
         $iy  = (int)floor($lat / $cell);
-        $key = $ix . ':' . $iy;
+        $otherCountry = ($homeCountry !== 'UN') && ($crash['countryid'] !== $homeCountry);
+        $key = $ix . ':' . $iy . ($otherCountry ? ':other' : '');
 
         if (!isset($bins[$key])) {
           $bins[$key] = [
             'count'  => 0,
+            'otherCountry' => $otherCountry,
             'sumLon' => 0.0,
             'sumLat' => 0.0,
             'points' => [], // store up to ($minBinCount - 1) points for small bins
@@ -1185,6 +1213,7 @@ SQL;
             'latitude'  => $bin['sumLat'] / $count,
             'longitude' => $bin['sumLon'] / $count,
             'count'     => $count,
+            'otherCountry' => $bin['otherCountry'],
           ];
         }
       }
@@ -1206,6 +1235,7 @@ SQL;
     $sql = <<<SQL
 SELECT 
   c.id,
+  c.countryid,
   ST_X(c.location) AS longitude, 
   ST_Y(c.location) AS latitude
 FROM crashes c
@@ -1221,7 +1251,7 @@ SQL;
 
     $cell = $this->getBinCellSizeFromBbox($lonMin, $lonMax, $latMin, $latMax);
 
-    $result = $this->makeBinsLatLonCount($rows, $cell, 200, 20);
+    $result = $this->makeBinsLatLonCount($rows, $cell, 200, 20, (string)($filter['homeCountry'] ?? 'UN'));
 
     return [
       'bins' => $result['bins'],

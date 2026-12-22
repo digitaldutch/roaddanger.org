@@ -151,12 +151,12 @@ $navigation
 HTML;
   }
 
-  public static function getHtmlFilterStatusBar(bool $transparent=true): string {
+  public static function getHtmlFilterStatusBar(bool $transparent=true, string $htmlEnd=''): string {
     $textFilters = translate('Filters');
 
     $classTransparent = $transparent? 'filterBarTransparent' : '';
 
-    return "<aside class='filterStatus $classTransparent'><button class='button buttonImportant buttonMobileSmall' onclick='filter.showFilters()'>{$textFilters}</button><div id='filterStatus' style='display: flex;'></div></aside>";
+    return "<aside class='filterStatus $classTransparent'><button class='button buttonImportant buttonMobileSmall' onclick='filter.showFilters()'>{$textFilters}</button><div id='filterStatus' style='display: flex;'></div>{$htmlEnd}</aside>";
   }
 
   public static function getHTMLEnd($htmlEnd = ''): string {
@@ -743,7 +743,9 @@ HTML;
   }
 
   public static function pageMap(): string {
-    $htmlFiltersStatus = HtmlBuilder::getHtmlFilterStatusBar(transparent: false);
+    // Filled by loadMapCountryStats() in main.js
+    $htmlCountryStats = "<a id='mapCountryStats' style='display: none;'></a>";
+    $htmlFiltersStatus = HtmlBuilder::getHtmlFilterStatusBar(transparent: false, htmlEnd: $htmlCountryStats);
     $htmlFilters = HtmlBuilder::getFilterSidebar();
 
     return $htmlFilters . $htmlFiltersStatus . "<div id='mapMain'></div>";
