@@ -162,6 +162,7 @@ class User {
   /**
    * @param bool $newSession True when the visitor logs in now (password or login token). The session id is then
    *                         replaced, so a session id that someone planted before the login cannot be used afterwards.
+   *                         False when the user comes from the session. The session ends when the password has changed.
    */
   private function loadUserFromDBIntern($id='', $email='', $password='', bool $newSession=false): void {
     $this->clearData();
@@ -206,10 +207,12 @@ SQL;
     }
 
     if ($user) {
+      $passwordKey = self::passwordKey($user['passwordhash']);
+
       // A user loaded by id is already authenticated (session or login token). Only internal code does that.
       // A login by email always needs a password. An empty password is never accepted.
-      $authenticated = ($id !== '') ||
-        (($password !== '') && is_string($user['passwordhash']) && password_verify($password, $user['passwordhash']));
+      if ($id !== '') $authenticated = $newSession || hash_equals($passwordKey, (string)($_SESSION['password_key'] ?? ''));
+      else $authenticated = ($password !== '') && is_string($user['passwordhash']) && password_verify($password, $user['passwordhash']);
 
       if ($authenticated) {
         $this->id = $user['id'];
@@ -228,8 +231,17 @@ SQL;
       $params = [':id' => $this->id];
       $this->database->execute($sql, $params);
 
-      writeSessionAndClose('user_id', $this->id, $newSession);
+      if ($newSession) writeSessionAndClose('password_key', $passwordKey, true);
+      writeSessionAndClose('user_id', $this->id);
     }
+  }
+
+  /**
+   * Is saved in the session at login. A session with the key of an old password is not valid anymore, so a new password
+   * logs out all other browsers.
+   */
+  private static function passwordKey(?string $passwordHash): string {
+    return hash('sha256', (string)$passwordHash);
   }
 
   private function loadUserFromDBByID($Id): void {
@@ -245,14 +257,11 @@ SQL;
 
     $tokenHash = $this->database->fetchSingleValue($sql, $params);
 
-    if ($tokenHash) {
-      if (password_verify($loginToken, $tokenHash)){
-        $this->loadUserFromDBIntern($userId, newSession: true);
+    // Do not delete the login when the token is wrong. Anyone can send a wrong token, and would end the login of someone else.
+    if ($tokenHash && password_verify($loginToken, $tokenHash)) {
+      $this->loadUserFromDBIntern($userId, newSession: true);
 
-        $this->updateStayLoggedInToken();
-      } else {
-        $this->deleteStayLoggedInToken($tokenHash);
-      }
+      $this->updateStayLoggedInToken();
     }
   }
 
@@ -347,6 +356,7 @@ SQL;
 
   public function logout(): void {
     deleteSessionIdAndClose('user_id');
+    deleteSessionIdAndClose('password_key');
     $this->deleteLoginTokenAndCookies();
     $this->clearData();
   }
@@ -371,11 +381,6 @@ SQL;
     $this->database->execute($sql, [':tokenhash' => hash('sha256', $token), ':email' => $email]);
 
     return $token;
-  }
-
-  private function deleteStayLoggedInToken($tokenHash): void {
-    $sql = "DELETE FROM logins WHERE tokenhash=:tokenhash";
-    $this->database->execute($sql, [':tokenhash' => $tokenHash]);
   }
 
   private function updateStayLoggedInToken(): void {
@@ -510,8 +515,15 @@ SQL;
     if (strlen($password) < 6)    throw new \Exception('Password must be at least 6 characters long');
     if ($password !== $passwordConfirm) throw new \Exception('Password confirmation is not the same as the password');
 
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+    // Lock the session first, so another request of this browser does not see the new password with the old key
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     $sql = 'UPDATE users SET passwordhash=:passwordhash, passwordrecoveryid=null WHERE id=:id';
-    $this->database->execute($sql, [':passwordhash' => password_hash($password, PASSWORD_DEFAULT), ':id' => $this->id]);
+    $this->database->execute($sql, [':passwordhash' => $passwordHash, ':id' => $this->id]);
+
+    // The new key keeps this browser logged in. All other sessions end.
+    writeSessionAndClose('password_key', self::passwordKey($passwordHash), true);
 
     $this->deleteOtherStayLoggedInTokens();
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v943:
+- Security: a new password logs out all other browsers. Everyone without "stay logged in" has to log in again once.
+- Security: a wrong login token does not delete the saved login of a user anymore.
+
 23 december 2026 v942:
 - README: what is needed to run Chromium, and the Mapbox token for the maps.
 
