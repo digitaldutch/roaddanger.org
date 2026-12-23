@@ -13,7 +13,7 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <meta name="theme-color" content="#ffffff">
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/scripts/tailwind.js?v=3.4.17"></script>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     
     <!-- html2canvas for image generation -->
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="/scripts/html2canvas.min.js?v=1.4.1"></script>
     
     <style>
         body {

@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v946:
+- Security: the reframe page loads Tailwind and html2canvas from this website, not from other servers. New files scripts/tailwind.js and scripts/html2canvas.min.js.
+- Removed files that were not used: scripts/lib_autolink.php and scripts/PHPMailer/SMTP.php.
+
 23 december 2026 v945:
 - Security: updated PHPMailer (6.8.0 to 7.5.0) and marked (1.2.7 to 18.4.4).
 - Security: the password reset email goes to the address in the database, not to the address that the visitor typed.
