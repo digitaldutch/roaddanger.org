@@ -398,14 +398,14 @@ async function loadLongText(){
 }
 
 function updatePreviews(){
-  document.getElementById('longtextPreview').innerHTML             = marked(document.getElementById('longtext').value);
-  document.getElementById('longtext_translationPreview').innerHTML = marked(document.getElementById('longtext_translation').value);
+  document.getElementById('longtextPreview').innerHTML             = marked.parse(document.getElementById('longtext').value);
+  document.getElementById('longtext_translationPreview').innerHTML = marked.parse(document.getElementById('longtext_translation').value);
 }
 
 function translationChange() {
   textModified = true;
 
-  document.getElementById('longtext_translationPreview').innerHTML = marked(document.getElementById('longtext_translation').value);
+  document.getElementById('longtext_translationPreview').innerHTML = marked.parse(document.getElementById('longtext_translation').value);
 }
 
 async function saveLongText() {

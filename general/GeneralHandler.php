@@ -104,15 +104,18 @@ class GeneralHandler extends AjaxHandler {
     }
     RateLimit::record($this->database, RateLimit::RESET);
 
-    $recoveryToken = $this->user->resetPasswordRequest($email);
+    $reset = $this->user->resetPasswordRequest($email);
 
-    if ($recoveryToken) {
+    if ($reset) {
+      // Not the address that the visitor typed. See resetPasswordRequest.
+      $email = $reset['email'];
+
       // The host comes from the website configuration, not from the request: the Host header can be faked
       $host = getTrustedHost();
       $subject = $host . ' password reset';
       $emailEncoded = urlencode($email);
       $emailHtml = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
-      $tokenEncoded = urlencode($recoveryToken);
+      $tokenEncoded = urlencode($reset['token']);
       $body = <<<HTML
 <p>Hi,</p>
 

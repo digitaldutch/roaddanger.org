@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v945:
+- Security: updated PHPMailer (6.8.0 to 7.5.0) and marked (1.2.7 to 18.4.4).
+- Security: the password reset email goes to the address in the database, not to the address that the visitor typed.
+
 23 december 2026 v944:
 - Security: visitors do not see database errors anymore. The details are in the error log.
 - Security: documents, log files and the folder workers cannot be opened by visitors. New file workers/.htaccess.

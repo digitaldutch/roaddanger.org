@@ -369,14 +369,18 @@ SQL;
   }
 
   /**
-   * Starts a password reset. Returns the token for the reset link, or false when there is no user with this
-   * email address, or when a reset was requested less than a minute ago for this user.
+   * Starts a password reset. Returns the token for the reset link and the email address of the user, or false when there
+   * is no user with this email address, or when a reset was requested less than a minute ago for this user.
+   * Send the link to the returned address only: for the database jän@example.com is the same as jan@example.com, so the
+   * address that the visitor typed can belong to someone else.
    * The token is random and only a hash of it is stored in the database.
+   *
+   * @return false|array{token: string, email: string}
    */
-  public function resetPasswordRequest($email): bool|string {
+  public function resetPasswordRequest(string $email): false|array {
     // One request per minute per user. This also limits the number of emails that someone can trigger.
     $sql = <<<SQL
-SELECT 1 FROM users
+SELECT id, email FROM users
 WHERE email=:email AND (passwordrecoverytime IS NULL OR passwordrecoverytime < (NOW() - INTERVAL 60 SECOND));
 SQL;
     $user = $this->database->fetch($sql, [':email' => $email]);
@@ -384,10 +388,10 @@ SQL;
 
     $token = bin2hex(random_bytes(32));
 
-    $sql = "UPDATE users SET passwordrecoveryid=:tokenhash, passwordrecoverytime=NOW() WHERE email=:email;";
-    $this->database->execute($sql, [':tokenhash' => hash('sha256', $token), ':email' => $email]);
+    $sql = "UPDATE users SET passwordrecoveryid=:tokenhash, passwordrecoverytime=NOW() WHERE id=:id;";
+    $this->database->execute($sql, [':tokenhash' => hash('sha256', $token), ':id' => $user['id']]);
 
-    return $token;
+    return ['token' => $token, 'email' => $user['email']];
   }
 
   private function updateStayLoggedInToken(): void {
