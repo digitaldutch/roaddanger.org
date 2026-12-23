@@ -37,6 +37,9 @@ if ($pageType === PageType::statisticsCrashPartners) {
 } elseif (in_array($pageType, [PageType::recent, PageType::statisticsHumanizationTest])) {
   $head .= "<script src='/scripts/d3.v7.js?v=$VERSION'></script>
 <script src='/scripts/plot.js?v=$VERSION'></script>";
+} elseif ($pageType === PageType::childVictims) {
+  $pageTitle = translate('Child_victims');
+  $head .= "<link href='/child_victims.css?v=$VERSION' rel='stylesheet' type='text/css'>";
 } elseif ($pageType === PageType::statisticsYearOverview) {
   // The code of this page is in the research folder, with the questionnaires it is based on
   $pageTitle = 'Year overview';

@@ -1,0 +1,38 @@
+/* Only for the page /child_victims */
+.childVictimsPage .statsCard { grid-column: span 6; }
+.childVictimsPage .statsCards { max-width: 500px; margin-bottom: 10px; }
+
+.childVictimsInfo { max-width: 500px; margin: 0 auto 15px auto; font-size: 14px; text-align: center; }
+.childVictimsInfo p { margin: 0; }
+.childVictimsInfo a { color: inherit; text-decoration: underline; }
+
+.childVictimsFilter { display: flex; justify-content: center; gap: 8px; }
+.childVictimsFilter button { display: flex; align-items: center; gap: 6px; padding: 5px 14px 5px 10px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit; cursor: pointer; }
+.childVictimsFilter button:hover { border-color: #fff; background: rgba(255, 255, 255, 0.2); }
+.childVictimsFilter button.menuButtonSelected { border-color: #fff; }
+.childVictimsFilter img { width: 18px; height: 18px; }
+
+.childVictimsYear { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 20px 5px 5px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.6); }
+.childVictimsYear h2 { margin: 0; font-weight: bold; }
+
+.childVictimsRow { display: grid; grid-template-columns: 95px 165px 1fr; gap: 10px; align-items: center; padding: 6px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff; text-decoration: none; }
+.childVictimsRow:hover, .childVictimsRow:focus-visible { background-color: var(--hover-bgcolor); color: var(--color-hover); }
+.childVictimsDate { white-space: nowrap; }
+.childVictimsTitle { overflow-wrap: anywhere; }
+
+.childVictimsIcons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.childVictimsPerson { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.childVictimsHealth { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background-position: center; background-repeat: no-repeat; background-size: 16px; }
+/* The colors of the cards at the top */
+.childVictimsHealth.bgDeadWhite { background-color: #f23825; border: 1px solid #fff; }
+.childVictimsPartner { opacity: 0.75; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.6); }
+
+.childVictimsEmpty { padding: 20px; text-align: center; }
+
+/* On a phone the headline is below the date and the icons */
+@media (max-width: 600px) {
+  .childVictimsRow { grid-template-columns: 95px 1fr; gap: 4px 10px; padding: 8px 5px; }
+  .childVictimsTitle { grid-column: 1 / -1; }
+}

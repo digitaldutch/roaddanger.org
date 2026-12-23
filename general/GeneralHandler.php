@@ -897,6 +897,7 @@ SQL;
 
     if ($type === 'general') $stats = $this->getStatisticsGeneral($filter);
     else if ($type === 'crashPartners') $stats = $this->getStatisticsCrashPartners( $filter);
+    else if ($type === 'childVictims') $stats = $this->getStatisticsChildVictims($filter);
     else if ($type === 'media_humanization') $stats = $this->getStatsMediaHumanization();
     else $stats = $this->getStatsTransportation($filter);
 
@@ -1496,6 +1497,40 @@ SQL;
     }
 
     return $response;
+  }
+
+  /**
+   * The number of children killed and injured per year. Counts the same crashes as the list on the page (see loadCrashes).
+   */
+  private function getStatisticsChildVictims(array $filter): array {
+    $SQLWhere = '';
+    $params = [];
+
+    addSQLWhere($SQLWhere, 'cp.child=1 AND cp.health IN (2, 3)');
+
+    $country = $filter['country'] ?? 'UN';
+    if ($country !== 'UN') {
+      addSQLWhere($SQLWhere, 'c.countryid=:country');
+      $params[':country'] = $country;
+    }
+
+    if (! $this->user->isModerator()) {
+      addSQLWhere($SQLWhere, '(c.awaitingmoderation=0 OR c.userid=:useridModeration)');
+      $params[':useridModeration'] = $this->user->id;
+    }
+
+    $sql = <<<SQL
+SELECT
+  YEAR(c.date)      AS year,
+  SUM(cp.health=3)  AS dead,
+  SUM(cp.health=2)  AS injured
+FROM crashpersons cp
+JOIN crashes c ON cp.crashid = c.id
+$SQLWhere
+GROUP BY YEAR(c.date);
+SQL;
+
+    return ['years' => $this->database->fetchAll($sql, $params)];
   }
 
   private function getStatisticsGeneral(array $filter): array {

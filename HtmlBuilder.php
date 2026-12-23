@@ -814,43 +814,29 @@ HTML;
 
   public static function pageChildVictims(): string {
     global $user;
-    $texts = translateArray(['Child_victims', 'Injury', 'Dead_(adjective)', 'Injured', 'Help_improve_data_accuracy']);
+    $texts = translateArray(['Child_victims', 'Dead_(adjective)', 'Injured']);
     $intro = $user->translateLongText('child_victims_info');
 
     return <<<HTML
 
-<div id="pageMain">
+<div id="pageMain" class="childVictimsPage">
 
-  <div class="pageSubTitle"><img src="/images/child_white.svg" style="height: 20px; position: relative; top: 2px;"> {$texts['Child_victims']}</div>
-  <div style="display: flex; flex-direction: column; align-items: center">
-    <div style="text-align: left;">
-      <div class="smallFont" style="text-decoration: underline; cursor: pointer" onclick="togglePageInfo();">{$texts['Help_improve_data_accuracy']}</div>
-    </div>
-  </div>
-  
-  <div id="pageInfo" style="display: none; max-width: 600px; margin: 10px 0;">
-    $intro
-  </div>
-
-  <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex; padding-bottom: 0;">
-
-    <div class="toolbarItem">
-      <span id="filterChildDead" class="menuButtonBlack bgDeadWhite" data-tippy-content="{$texts['Injury']}: {$texts['Dead_(adjective)']}" onclick="selectFilterChildVictims();"></span>      
-    </div>
-
-    <div class="toolbarItem">
-      <span id="filterChildInjured" class="menuButtonBlack bgInjuredWhite" data-tippy-content="{$texts['Injury']}: {$texts['Injured']}" onclick="selectFilterChildVictims();"></span>      
-    </div>
-    
-  </div>
+  <div class="pageSubTitle"><img src="/images/child_white.svg" alt="" style="height: 20px; position: relative; top: 2px;"> {$texts['Child_victims']}</div>
 
   <div class="pageInner">
-    <table class="dataTable">
-      <tbody id="dataTableBody"></tbody>
-    </table>  
+    <div id="statsCards" class="statsCards"></div>
+
+    <div class="childVictimsInfo">$intro</div>
+
+    <div class="childVictimsFilter">
+      <button type="button" id="filterChildDead" onclick="selectFilterChildVictims(this);"><img src="/images/persondead_white.svg" alt="">{$texts['Dead_(adjective)']}</button>
+      <button type="button" id="filterChildInjured" onclick="selectFilterChildVictims(this);"><img src="/images/person_injured_white.svg" alt="">{$texts['Injured']}</button>
+    </div>
+
+    <div id="childVictimsList"></div>
   </div>
 
-  <div id="spinnerLoad"><img src="/images/spinner.svg"></div>
+  <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
    
 </div>
 HTML;

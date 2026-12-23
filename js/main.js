@@ -87,12 +87,13 @@ function initChildVictims(url) {
 
   initObserver(loadChildVictims);
 
-  const searchHealthDead = parseInt(url.searchParams.get('hd') ?? 0);
-  const searchHealthInjured = parseInt(url.searchParams.get('hi') ?? 0);
+  const dead = url.searchParams.get('hd') === '1';
+  const injured = url.searchParams.get('hi') === '1';
 
-  if (searchHealthDead) document.getElementById('filterChildDead').classList.add('menuButtonSelected');
-  if (searchHealthInjured) document.getElementById('filterChildInjured').classList.add('menuButtonSelected');
+  // Without a choice in the url both are shown
+  setFilterChildVictims(dead || ! injured, injured || ! dead);
 
+  loadChildVictimsTotals();
   loadChildVictims();
 }
 
@@ -451,18 +452,35 @@ function selectFilterStats() {
   loadStatistics();
 }
 
-function selectFilterChildVictims() {
-  event.target.classList.toggle('menuButtonSelected');
-  clearTable();
+function setFilterChildVictims(dead, injured) {
+  for (const [id, selected] of [['filterChildDead', dead], ['filterChildInjured', injured]]) {
+    const button = document.getElementById(id);
+    button.classList.toggle('menuButtonSelected', selected);
+    button.setAttribute('aria-pressed', selected);
+  }
+}
 
-  const dead = document.getElementById('filterChildDead').classList.contains('menuButtonSelected');
-  const injured = document.getElementById('filterChildInjured').classList.contains('menuButtonSelected');
+function getFilterChildVictims() {
+  const selected = id => document.getElementById(id).classList.contains('menuButtonSelected');
+  return {dead: selected('filterChildDead'), injured: selected('filterChildInjured')};
+}
+
+function selectFilterChildVictims(button) {
+  button.classList.toggle('menuButtonSelected');
+
+  // Nothing selected would be an empty list: show both
+  let {dead, injured} = getFilterChildVictims();
+  if (! dead && ! injured) dead = injured = true;
+  setFilterChildVictims(dead, injured);
 
   const url = new URL(window.location);
-  if (dead) url.searchParams.set('hd', 1); else url.searchParams.set('hd', 0);
-  if (injured) url.searchParams.set('hi', 1); else url.searchParams.set('hi', 0);
+  url.searchParams.set('hd', dead? 1 : 0);
+  url.searchParams.set('hi', injured? 1 : 0);
+  window.history.replaceState(null, '', url.toString());
 
-  window.history.pushState(null, null, url.toString());
+  document.getElementById('childVictimsList').innerHTML = '';
+  crashes = [];
+  articles = [];
 
   loadChildVictims();
 }
@@ -788,14 +806,93 @@ async function loadStatistics() {
 }
 
 
-function clearTable(){
-  document.getElementById('dataTableBody').innerHTML = '';
-  crashes  = [];
-  articles = [];
+// Children killed and injured per year: {2026: {dead: 1, injured: 2}}
+let childVictimsYears = {};
+// Raised by every request for the list. An answer to an older request is ignored, for example after a click on a filter.
+let childVictimsRequest = 0;
+
+async function loadChildVictimsTotals() {
+  const url = '/general/ajaxGeneral.php?function=getStatistics';
+  const response = await fetchFromServer(url, {type: 'childVictims', filter: {country: user.countryid}});
+  if (response.error) {showError(response.error); return;}
+
+  let dead = 0;
+  let injured = 0;
+  for (const row of response.statistics.years) {
+    childVictimsYears[row.year] = {dead: Number(row.dead), injured: Number(row.injured)};
+    dead += Number(row.dead);
+    injured += Number(row.injured);
+  }
+
+  document.getElementById('statsCards').innerHTML = getStatsCardsHtml([
+    [dead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
+    [injured.toLocaleString(), translate('Children') + ' (' + translate('injured') + ')', 'child_white.svg', 'statsCardIconInjured'],
+  ]);
+
+  // The list can be on the page already
+  document.querySelectorAll('[data-child-victims-year]').forEach(element => {
+    element.textContent = getChildVictimsYearText(element.dataset.childVictimsYear);
+  });
+}
+
+function getChildVictimsYearText(year) {
+  const totals = childVictimsYears[year];
+  if (! totals) return '';
+
+  const filterHealth = getFilterChildVictims();
+  const texts = [];
+  if (filterHealth.dead) texts.push(totals.dead.toLocaleString() + ' ' + translate('dead_(adjective)'));
+  if (filterHealth.injured) texts.push(totals.injured.toLocaleString() + ' ' + translate('injured'));
+  return texts.join(' · ');
+}
+
+// The injured and killed children with their transportation mode, and then the counterparties
+function getChildVictimsIconsHtml(crash) {
+  const children = crash.persons.filter(p => (p.child === 1) && healthBad(p.health));
+
+  const groups = new Map();
+  for (const child of children) {
+    const key = child.transportationmode + '_' + child.health;
+    if (! groups.has(key)) groups.set(key, {...child, count: 0});
+    groups.get(key).count++;
+  }
+
+  let html = '';
+  for (const group of groups.values()) {
+    const text = transportationModeText(group.transportationmode) + ' | ' + healthText(group.health);
+    const healthClass = group.health === Health.dead? 'bgDeadWhite' : 'bgInjuredWhite';
+    html += `<span class="childVictimsPerson" role="img" aria-label="${text}" data-tippy-content="${text}">
+<span class="iconMedium ${transportationModeImageClassName(group.transportationmode, true)}"></span><span class="childVictimsHealth ${healthClass}"></span>${group.count > 1? '×' + group.count : ''}</span>`;
+  }
+
+  // Same rules as the graph of the counterparties (getStatisticsCrashPartners)
+  if (! crash.unilateral) {
+    const modes = [...new Set(crash.persons.map(p => p.transportationmode))];
+    const childModes = children.map(p => p.transportationmode);
+    let partners = modes.filter(mode => ! childModes.includes(mode));
+    if ((modes.length === 1) && (crash.persons.length > 1)) partners = modes;
+
+    if (partners.length > 0) {
+      const text = translate('Counterparty').trim() + ': ' + partners.map(mode => transportationModeText(mode)).join(', ');
+      const icons = partners.map(mode => `<span class="iconMedium ${transportationModeImageClassName(mode, true)}"></span>`).join('');
+      html += `<span class="childVictimsPerson childVictimsPartner" role="img" aria-label="${text}" data-tippy-content="${text}">${icons}</span>`;
+    }
+  }
+
+  return html;
+}
+
+function clickChildVictims(event, crashId) {
+  // Let the browser open a new tab or window
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+  event.preventDefault();
+  showCrashDetails(crashId);
 }
 
 async function loadChildVictims(){
-  let newCrashes = [];
+  const request = ++childVictimsRequest;
+  const filterHealth = getFilterChildVictims();
   const serverData = {
     count: 50,
     offset: crashes.length,
@@ -803,62 +900,55 @@ async function loadChildVictims(){
     filter: {
       country: user.countryid,
       child: 1,
-      healthDead: document.getElementById('filterChildDead').classList.contains('menuButtonSelected')? 1 : 0,
-      healthInjured: document.getElementById('filterChildInjured').classList.contains('menuButtonSelected')? 1 : 0,
+      healthDead: filterHealth.dead? 1 : 0,
+      healthInjured: filterHealth.injured? 1 : 0,
     },
   }
 
-  try {
-    observerSpinner.unobserve(spinnerLoad);
-    spinnerLoad.style.display = 'block';
+  observerSpinner.unobserve(spinnerLoad);
+  spinnerLoad.style.display = 'block';
 
-    let iYear = crashes.length > 0? crashes[crashes.length-1].date.getFullYear() : null;
+  const response = await fetchFromServer('/general/ajaxGeneral.php?function=loadCrashes', serverData);
+  if (request !== childVictimsRequest) return;
 
-    newCrashes = await loadCrashesFromServer(serverData);
-    if (newCrashes) {
-
-      let html = '';
-      for (const crash of newCrashes) {
-
-        const crashArticles = getCrashArticles(crash.id, articles);
-
-        const year = crash.date.getFullYear();
-        if (year !== iYear) {
-          iYear = year;
-          html += `<tr class="trHeader"><td colspan="3">${iYear}</td></tr>`;
-        }
-
-        let htmlIconsChildren = '';
-        let htmlIconsOther = '';
-        crash.persons.forEach(p => {
-          // Only child victims are shown
-          if (p.health === Health.dead) {
-            if (p.child === 1) htmlIconsChildren += '<img src="/images/persondead_white.svg" style="width: 10px;">';
-          }
-
-          if (p.health === Health.injured) {
-            if (p.child === 1) htmlIconsChildren += '<img src="/images/person_injured_white.svg" style="width: 10px;">';
-          }
-        });
-
-        const title = crashArticles.length > 0? crashArticles[0].title : '';
-        html += `
-        <tr onclick="showCrashDetails(${crash.id})">
-          <td style="white-space: nowrap;">${crash.date.toLocaleDateString()}</td>
-          <td style="white-space: nowrap;">${htmlIconsChildren}${htmlIconsOther}</td>
-          <td class="td400">${escapeHtml(title)}</td>
-        </tr>      
-      `;
-      }
-
-      document.getElementById('dataTableBody').innerHTML += html;
-    }
-
-  } finally {
-    if (newCrashes.length < serverData.count) spinnerLoad.style.display = 'none';
+  if (response.error) {
+    spinnerLoad.style.display = 'none';
+    showError(response.error);
+    return;
   }
 
-  if (newCrashes.length >= serverData.count) observerSpinner.observe(spinnerLoad);
+  let year = crashes.length > 0? crashes[crashes.length - 1].date.getFullYear() : null;
+
+  prepareCrashesServerData(response);
+  crashes = crashes.concat(response.crashes);
+  articles = articles.concat(response.articles);
+
+  let html = '';
+  for (const crash of response.crashes) {
+    const crashYear = crash.date.getFullYear();
+    if (crashYear !== year) {
+      year = crashYear;
+      html += `<div class="childVictimsYear"><h2>${year}</h2><span data-child-victims-year="${year}">${getChildVictimsYearText(year)}</span></div>`;
+    }
+
+    const title = getCrashArticles(crash.id, articles)[0]?.title ?? crash.title ?? '';
+    html += `
+<a class="childVictimsRow" href="${createCrashURL(crash.id, title)}" onclick="clickChildVictims(event, ${crash.id});">
+  <span class="childVictimsDate">${crash.date.toLocaleDateString()}</span>
+  <span class="childVictimsIcons">${getChildVictimsIconsHtml(crash)}</span>
+  <span class="childVictimsTitle">${escapeHtml(title)}</span>
+</a>`;
+  }
+
+  if (crashes.length === 0) html = `<div class="childVictimsEmpty">${translate('No_crashes_found')}</div>`;
+
+  const list = document.getElementById('childVictimsList');
+  const rowCount = list.children.length;
+  list.insertAdjacentHTML('beforeend', html);
+  tippy([...list.children].slice(rowCount).flatMap(row => [...row.querySelectorAll('[data-tippy-content]')]));
+
+  if (response.crashes.length < serverData.count) spinnerLoad.style.display = 'none';
+  else observerSpinner.observe(spinnerLoad);
 }
 
 async function loadCrashesFromServer(serverData){
