@@ -1,5 +1,5 @@
 <?php
-$VERSION = 950;
+$VERSION = 951;
 $VERSION_DATE = '23 December 2026';
 
 // Passwords and API keys live in config_secret.php, which is excluded from git.

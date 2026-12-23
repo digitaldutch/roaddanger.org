@@ -84,6 +84,7 @@ function initializeFilter(pageType) {
 
 function initChildVictims(url) {
   showCountryInUrl();
+  setFilterCountry(user.countryid);
 
   initObserver(loadChildVictims);
 
@@ -886,8 +887,8 @@ function getChildVictimsYearText(year) {
 
   const filterHealth = getFilterChildVictims();
   const texts = [];
-  if (filterHealth.dead) texts.push(totals.dead.toLocaleString() + ' ' + translate('dead_(adjective)'));
-  if (filterHealth.injured) texts.push(totals.injured.toLocaleString() + ' ' + translate('injured'));
+  if (filterHealth.dead) texts.push(totals.dead.toLocaleString() + ' ' + translate('stats_dead'));
+  if (filterHealth.injured) texts.push(totals.injured.toLocaleString() + ' ' + translate('stats_injured'));
   return texts.join(' · ');
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+23 december 2026 v951:
+- Child victims: the country is in the top bar, and you can choose another one there.
+- Child victims: introduction text in Spanish and French, and the correct plural in the year totals.
+  - Run install/update_child_victims_info.sql (again).
+
 23 december 2026 v950:
 - Child victims: how the children travelled and the counterparties, as bars with the dead and injured. They follow the filter.
 
