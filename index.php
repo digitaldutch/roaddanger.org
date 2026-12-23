@@ -97,8 +97,10 @@ HTML;
   default => throw new \Exception('Unknown page type'),
 };
 
+$htmlHeaderSelect = $pageType === PageType::statisticsYearOverview? HtmlResearch::getHeaderYearSelect() : '';
+
 $html =
-  HtmlBuilder::getHTMLBeginMain($pageTitle, $head, $initFunction, $showButtonAdd) .
+  HtmlBuilder::getHTMLBeginMain($pageTitle, $head, $initFunction, $showButtonAdd, $htmlHeaderSelect) .
   $mainHTML .
   HtmlBuilder::getHTMLEnd();
 

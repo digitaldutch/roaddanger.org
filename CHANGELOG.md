@@ -1,5 +1,10 @@
 # Changelog
 
+23 december 2026 v948:
+- Year overview: the year is in the top bar, next to the country, so it stays visible while scrolling.
+  - Another year shows the same section of the page.
+- Menu: the year overview is the first item of graphs and statistics.
+
 23 december 2026 v947:
 - Statistics and year overview: the victims come before the articles in the cards at the top.
   - The number of articles with a score and the articles per crash are in the articles card.

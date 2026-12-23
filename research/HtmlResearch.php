@@ -798,31 +798,37 @@ HTML;
 HTML;
   }
 
-  public static function pageResearch_UVA_2026(): string {
+  // The year of the year overview. It is in the top bar, next to the country, so it stays visible while scrolling.
+  public static function getHeaderYearSelect(): string {
     // Default: the last full year
     $lastYears = array_reverse(getLastYears(10));
     $defaultYear = (int)date('Y') - 1;
     $optionsYears = '';
     foreach ($lastYears as $year) {
-      $selected = $year === $defaultYear? ' selected' : '';
       $text = $year === (int)date('Y')? "$year (so far)" : $year;
-      $optionsYears .= "<option value='{$year}'$selected>{$text}</option>";
+      $optionsYears .= "<div data-year='{$year}' onclick=\"selectUvaYear('{$year}');\">{$text}</div>";
     }
 
+    return <<<HTML
+<div class="headerSelect">
+  <div id="filterYear" class="buttonHeader" data-value="$defaultYear" onclick="uvaYearClick(event);">
+    <div id="filterYearName">$defaultYear</div>
+    <div class="inputArrowDownWhite"></div>
+  </div>
+
+  <div id="menuYears" class="buttonPopupMenu">
+    <div class="navigationSectionHeader">Year</div>
+    $optionsYears
+  </div>
+</div>
+HTML;
+  }
+
+  public static function pageResearch_UVA_2026(): string {
     return <<<HTML
 <div id="pageMain">
 <div class="pageInner pageInnerWide">
   <div class="pageSubTitle">Media humanization: year overview</div>
-
-  <div id="filterBar" class="filterBar filterBarTransparent" style="display: flex;">
-
-    <div class="toolbarItem">
-      <select id="filterYear" class="filterBarInput active" data-tippy-content="Year of the crashes" oninput="loadResearch_UVA_2026();">
-        $optionsYears
-      </select>
-    </div>
-
-  </div>
 
   <div id="spinnerLoad"><img src="/images/spinner.svg" alt="spinner"></div>
 

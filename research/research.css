@@ -86,6 +86,13 @@ a.pbBtn, a.pbBtn:hover { text-decoration: none; color: #fff; }
 
 /* Year overview (/statistics/year_overview) */
 .uvaReport { width: 1000px; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 10px 40px; }
+/* The old report stays while another year is loading */
+.uvaReport.uvaLoading { opacity: 0.4; pointer-events: none; }
+#menuYears { min-width: 130px; }
+/* A long country name leaves room for the year on a phone */
+@media (max-width: 600px) {
+  #filterCountryName { max-width: 32vw; overflow: hidden; text-overflow: ellipsis; }
+}
 .uvaHeader h1 { margin: 15px 0 5px; font-size: 22px; font-weight: normal; }
 .uvaIntro { margin: 4px 0 8px; color: #e0d4cf; font-size: 14px; }
 .uvaQuestions td { padding: 1px 6px 1px 0; vertical-align: top; }

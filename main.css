@@ -104,7 +104,7 @@ figure {
   white-space: nowrap;
 }
 
-#filterCountry {
+#filterCountry, #filterYear {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -643,6 +643,10 @@ h3, .pageSubTitleFont {
   flex-grow: 1;
   color: #fff;
 }
+
+/* The country, and on the year overview also the year */
+.headerSelects { display: flex; justify-content: center; }
+.headerSelect { position: relative; }
 
 .headerMain a {
   color: #fff;

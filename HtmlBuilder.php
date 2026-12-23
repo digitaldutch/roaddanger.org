@@ -3,7 +3,7 @@
 class HtmlBuilder {
 
   public static function getHTMLBeginMain(string $pageTitle='', string $head='', string $initFunction='',
-      bool $showButtonAdd=false): string {
+      bool $showButtonAdd=false, string $htmlHeaderSelect=''): string {
     global $VERSION;
 
     $texts = translateArray(['Cookie_warning', 'More_info', 'Accept', 'Add', 'Search']);
@@ -101,7 +101,8 @@ $navigation
     <div class="headerMain">
       <a href='/' class="pageTitle">$websiteName</a>        
   
-      <div style="position: relative;">
+      <div class="headerSelects">
+      <div class="headerSelect">
         <div id="filterCountry" class="buttonHeader" style="display: none;" onclick="countryClick();">
           <img id="filterCountryFlag" src="/images/flags/un.svg" style="width: 15px; height: 15px; margin-right: 3px;">
           <div id="filterCountryName">nbsp;</div>
@@ -112,6 +113,8 @@ $navigation
           <div class="navigationSectionHeader">{$texts['Location']}</div>
           $countryOptions
         </div>      
+      </div>
+      $htmlHeaderSelect
       </div>
       
     </div>
@@ -235,8 +238,8 @@ HTML;
 
     <div class="navigationSection">
       <div class="navigationSectionHeader">{$texts['Graphs_and_statistics']}</div>
-      <a href="/statistics/media_humanization" class="navItem">{$texts['Media_humanization_test']}</a>
       <a href="/statistics/year_overview" class="navItem">{$texts['Year_overview']}</a>
+      <a href="/statistics/media_humanization" class="navItem">{$texts['Media_humanization_test']}</a>
       <a href="/statistics/counterparty" class="navItem">{$texts['Counterparty_in_crashes']}</a>
       <a href="/statistics/transportation_modes" class="navItem">{$texts['Transportation_modes']}</a>
       <a href="/statistics/general" class="navItem">{$texts['General']}</a>

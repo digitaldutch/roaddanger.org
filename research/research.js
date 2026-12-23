@@ -1485,10 +1485,54 @@ function initResearch_UVA_2026(url) {
   setFilterCountry(user.countryid);
 
   const period = url.searchParams.get('period');
-  const filterYear = document.getElementById('filterYear');
-  if (period && filterYear.querySelector(`option[value="${CSS.escape(period)}"]`)) filterYear.value = period;
+  const inMenu = period && document.querySelector(`#menuYears [data-year="${CSS.escape(period)}"]`);
+  setUvaYear(inMenu? period : document.getElementById('filterYear').dataset.value);
 
   loadResearch_UVA_2026();
+}
+
+function setUvaYear(year) {
+  document.getElementById('filterYear').dataset.value = year;
+  document.getElementById('filterYearName').innerText = year;
+  document.querySelectorAll('#menuYears [data-year]').forEach(item => item.classList.toggle('menuSelected', item.dataset.year === year));
+}
+
+function uvaYearClick(event) {
+  event.stopPropagation();
+
+  const menu = document.getElementById('menuYears');
+  const isOpen = menu.style.display === 'block';
+
+  closeAllPopups();
+
+  menu.style.display = isOpen? 'none' : 'block';
+}
+
+function selectUvaYear(year) {
+  if (year === document.getElementById('filterYear').dataset.value) return;
+
+  setUvaYear(year);
+  loadResearch_UVA_2026();
+}
+
+// The section at the top of the screen, to show the same section of another year. Null at the start of the page.
+function getUvaScrollAnchor() {
+  const pageTop = document.getElementById('pageMain').getBoundingClientRect().top;
+  const sections = [...document.querySelectorAll('#uvaReport .uvaSection')];
+  const section = sections.findLast(section => section.getBoundingClientRect().top <= pageTop + 100);
+
+  return section? {id: section.dataset.section, top: section.getBoundingClientRect().top} : null;
+}
+
+function restoreUvaScroll(anchor) {
+  const section = anchor && document.querySelector(`#uvaReport .uvaSection[data-section="${anchor.id}"]`);
+  if (! section) return;
+
+  // The section can be shorter in this year: keep its end below the top of the screen
+  const pageMain = document.getElementById('pageMain');
+  const rect = section.getBoundingClientRect();
+  const lowestTop = pageMain.getBoundingClientRect().top + 100 - rect.height;
+  pageMain.scrollTop += rect.top - Math.max(anchor.top, lowestTop);
 }
 
 let uvaLoadCounter = 0;
@@ -1497,12 +1541,15 @@ async function loadResearch_UVA_2026() {
   const report = document.getElementById('uvaReport');
   const loadNumber = ++uvaLoadCounter;
 
-  try {
-    spinnerLoad.style.display = 'block';
-    report.innerHTML = '';
-    uvaData = null;
+  // Another year: the old report stays until the new one is there, so the page does not jump to the top
+  const isReload = uvaData !== null;
+  const spinner = isReload? document.getElementById('spinnerHeader') : spinnerLoad;
 
-    const filter = {period: document.getElementById('filterYear').value};
+  try {
+    spinner.style.display = 'block';
+    report.classList.toggle('uvaLoading', isReload);
+
+    const filter = {period: document.getElementById('filterYear').dataset.value};
 
     // Back from a crash that was opened on the map: show the map as it was
     const view = window.history.state?.uvaView;
@@ -1525,20 +1572,27 @@ async function loadResearch_UVA_2026() {
 
     if (response.user) updateLoginGUI(response.user);
 
-    if (response.error) {
-      showError(response.error);
-      return;
-    }
+    if (response.error) throw new Error(response.error);
 
+    const anchor = isReload? getUvaScrollAnchor() : null;
     uvaData = response;
     report.innerHTML = getUvaReportHtml(response);
     tippy('#uvaReport [data-tippy-content]');
     showUvaMap(response, view);
+    restoreUvaScroll(anchor);
 
   } catch (error) {
+    if (loadNumber !== uvaLoadCounter) return;
+
+    // Do not leave the report of the old year below the new year
+    uvaData = null;
+    report.innerHTML = '';
     showError(error.message);
   } finally {
-    if (loadNumber === uvaLoadCounter) spinnerLoad.style.display = 'none';
+    if (loadNumber === uvaLoadCounter) {
+      spinner.style.display = 'none';
+      report.classList.remove('uvaLoading');
+    }
   }
 }
 
@@ -1802,7 +1856,7 @@ function uvaPercentage(amount, total) {
 function uvaSection(id, title, intro, bodyHtml) {
   const htmlIntro = intro? `<div class="uvaIntro">${intro}</div>` : '';
   return `
-<section class="uvaSection">
+<section class="uvaSection" data-section="${id}">
   <div class="uvaSectionHeader">
     <h2>${title}</h2>
     <span class="button buttonGray buttonLine" onclick="downloadUvaCsv('${id}');">CSV</span>
