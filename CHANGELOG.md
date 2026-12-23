@@ -1,5 +1,10 @@
 # Changelog
 
+23 december 2026 v952:
+- Child victims and general statistics: corrected texts, for example the plural of dead and injured in Spanish and French, and the German title.
+- French: the kick scooter is now "trottinette", so it is not the same as the motor scooter.
+  - Run install/update_child_victims_info.sql again, before uploading this version.
+
 23 december 2026 v951:
 - Child victims: the country is in the top bar, and you can choose another one there.
 - Child victims: introduction text in Spanish and French, and the correct plural in the year totals.

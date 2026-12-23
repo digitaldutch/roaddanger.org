@@ -12,3 +12,34 @@ ON DUPLICATE KEY UPDATE content = VALUES(content);
 
 UPDATE longtexts SET content = REPLACE(content, '](/aboutthissite)', '](/about/)')
 WHERE id = 'counter_party_info' AND content LIKE '%](/aboutthissite)%';
+
+-- Texts of the same page and of the general statistics page (v952). Run this before uploading v952: the first three are new.
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_children_injured', 'Kinder (verletzt)') WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_children_injured', 'Children (injured)') WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_children_injured', 'Niños (heridos)') WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_children_injured', 'Enfants (blessés)') WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_children_injured', 'Kinderen (gewond)') WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_dead', 'Menschen (tot)') WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_dead', 'Humans (dead)') WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_dead', 'Personas (muertas)') WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_dead', 'Humains (morts)') WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_dead', 'Mensen (overleden)') WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_injured', 'Menschen (verletzt)') WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_injured', 'Humans (injured)') WHERE id = 'en';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_injured', 'Personas (heridas)') WHERE id = 'es';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_injured', 'Humains (blessés)') WHERE id = 'fr';
+UPDATE languages SET translations = JSON_SET(translations, '$.stats_humans_injured', 'Mensen (gewond)') WHERE id = 'nl';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.child_victims', 'verunglückte Kinder') WHERE id = 'de';
+UPDATE languages SET translations = JSON_SET(translations, '$.child_victims', 'niños víctimas') WHERE id = 'es';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.scooter', 'trottinette (électrique)') WHERE id = 'fr';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.moped_car', 'microcoche') WHERE id = 'es';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.counterparty', 'Gegenpartei') WHERE id = 'de';
+
+UPDATE languages SET translations = JSON_SET(translations, '$.delivery_van', 'Lieferwagen') WHERE id = 'de';

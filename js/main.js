@@ -610,7 +610,7 @@ function showStatsTimeline() {
 
   container.innerHTML = statsLegend([
     [STATS_COLOR_OTHER, translate('Crashes')],
-    [STATS_COLOR_DEAD, translate('Humans') + ' (' + translate('dead_(adjective)') + ')'],
+    [STATS_COLOR_DEAD, translate('stats_humans_dead')],
   ]) + svg;
 
   // The hover area is the whole column, but the tooltip points at the top of the highest bar.
@@ -655,8 +655,8 @@ function showStatsTransportationBars(containerId, dbRows, show={dead: true, inju
   const maxTotal = Math.max(...rows.map(row => row.dead + row.injured));
 
   let html = statsLegend([
-    ...(show.dead? [[STATS_COLOR_DEAD, translate('dead_(adjective)')]] : []),
-    ...(show.injured? [[STATS_COLOR_OTHER, translate('injured')]] : []),
+    ...(show.dead? [[STATS_COLOR_DEAD, translate('stats_dead')]] : []),
+    ...(show.injured? [[STATS_COLOR_OTHER, translate('stats_injured')]] : []),
   ]);
 
   for (const row of rows) {
@@ -731,10 +731,10 @@ async function loadStatistics() {
     const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
     const cards = [
       [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
-      [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')', 'persondead_white.svg', 'statsCardIconDead'],
-      [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')', 'person_injured_white.svg', 'statsCardIconInjured'],
+      [dbStats.dead.toLocaleString(), translate('stats_humans_dead'), 'persondead_white.svg', 'statsCardIconDead'],
+      [dbStats.injured.toLocaleString(), translate('stats_humans_injured'), 'person_injured_white.svg', 'statsCardIconInjured'],
       [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
-      [dbStats.childInjured.toLocaleString(), translate('Children') + ' (' + translate('injured') + ')', 'child_white.svg', 'statsCardIconInjured'],
+      [dbStats.childInjured.toLocaleString(), translate('stats_children_injured'), 'child_white.svg', 'statsCardIconInjured'],
       [dbStats.articles.toLocaleString(), `${translate('Articles')}<br>${translate('stats_articles_per_crash')}: ${perCrash}`, 'article_white.svg'],
     ];
 
@@ -843,7 +843,7 @@ async function loadChildVictimsTotals() {
 
   document.getElementById('statsCards').innerHTML = getStatsCardsHtml([
     [dead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
-    [injured.toLocaleString(), translate('Children') + ' (' + translate('injured') + ')', 'child_white.svg', 'statsCardIconInjured'],
+    [injured.toLocaleString(), translate('stats_children_injured'), 'child_white.svg', 'statsCardIconInjured'],
   ]);
 
   // The list can be on the page already
