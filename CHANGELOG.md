@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v954:
+- New script install/refresh_article_images.php: finds articles with an image that does not work anymore and gets the new image url from the article page.
+  - The dry run makes a list and a page with the new images. --apply saves them and --revert puts the old urls back.
+
 23 december 2026 v953:
 - Fetching an article: a warning if the link leads to the home page or an error page. The fields of an existing article are not changed then.
   - Run install/add_translation_article_page_not_found.sql, before uploading this version.
