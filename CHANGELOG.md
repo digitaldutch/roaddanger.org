@@ -1,5 +1,10 @@
 # Changelog
 
+23 december 2026 v944:
+- Security: visitors do not see database errors anymore. The details are in the error log.
+- Security: documents, log files and the folder workers cannot be opened by visitors. New file workers/.htaccess.
+- Security: the language in the cookie is checked and escaped.
+
 23 december 2026 v943:
 - Security: a new password logs out all other browsers. Everyone without "stay logged in" has to log in again once.
 - Security: a wrong login token does not delete the saved login of a user anymore.

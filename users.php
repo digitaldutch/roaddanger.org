@@ -144,12 +144,19 @@ class User {
     exit;
   }
 
+  private function languageExists(string $languageId): bool {
+    if (! preg_match('/^[a-z]{2,3}$/D', $languageId)) return false;
+
+    return $this->database->fetchSingleValue('SELECT COUNT(*) FROM languages WHERE id=:id', [':id' => $languageId]) > 0;
+  }
+
   private function loadDefaultLanguageIfNoneSet(): void {
     if (! isset($this->languageId)) {
 
-      // Load language from cookie if set
-      if (isset($_COOKIE['language_id'])) {
-        $this->languageId = $_COOKIE['language_id'];
+      // Load language from cookie if set. A visitor can put anything in a cookie.
+      $cookieLanguageId = $_COOKIE['language_id'] ?? null;
+      if (is_string($cookieLanguageId) && $this->languageExists($cookieLanguageId)) {
+        $this->languageId = $cookieLanguageId;
       } else {
         $this->languageId = $this->database->getCountryLanguage($this->countryId);
 
@@ -487,8 +494,7 @@ SQL;
     }
 
     if ($language !== '') {
-      $sql = 'SELECT COUNT(*) FROM languages WHERE id=:id';
-      if ($this->database->fetchSingleValue($sql, [':id' => $language]) == 0) throw new \Exception('Invalid language');
+      if (! $this->languageExists($language)) throw new \Exception('Invalid language');
     }
 
     $sql = 'UPDATE users SET firstname=:firstName, lastname=:lastName, email=:email, language=:language WHERE id=:id';
@@ -549,6 +555,8 @@ SQL;
    * @throws Exception
    */
   public function saveLanguage($languageId): bool {
+    if (! is_string($languageId) || ! $this->languageExists($languageId)) throw new \Exception('Invalid language');
+
     if ($this->loggedIn) {
       $sql = "UPDATE users SET users.language = :language WHERE id = :id;";
 

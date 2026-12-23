@@ -486,6 +486,17 @@ function globalShutdownHandler (): void {
   }
 }
 
+/**
+ * The text of an error that a visitor may see. Database errors contain names of tables and columns, which help someone
+ * who attacks the website: those go to the error log only. On a development computer they are shown.
+ */
+function publicErrorMessage(Throwable $e): string {
+  if (! $e instanceof PDOException) return $e->getMessage();
+
+  error_log('Database error: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+  return IS_DEVELOPMENT_ENVIRONMENT ? $e->getMessage() : 'Internal error: the database could not process this request';
+}
+
 function writeSessionAndClose(string $id, $value, bool $newSessionId=false): void {
   if (session_status() !== PHP_SESSION_ACTIVE) session_start();
   if ($newSessionId) session_regenerate_id(true);

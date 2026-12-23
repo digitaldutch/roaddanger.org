@@ -30,7 +30,7 @@ class AdminHandler extends AjaxHandler {
       $this->respondWithSucces($response);
 
     } catch (Exception $e) {
-      $this->respondWithError($e->getMessage());
+      $this->respondWithError(publicErrorMessage($e));
     }
   }
 

@@ -35,7 +35,7 @@ class ReframeTextHandler {
 
       $result = ['ok' => true, 'data' => $AIResults['response']];
     } catch (\Throwable $e){
-      $result = ['ok' => false, 'error' => $e->getMessage()];
+      $result = ['ok' => false, 'error' => publicErrorMessage($e)];
     }
 
     return json_encode($result);

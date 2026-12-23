@@ -9,6 +9,11 @@ FallbackResource /index.php
   FallbackResource disabled
 </FilesMatch>
 
+# Documents and status files are not for visitors. The folder workers has its own .htaccess.
+<FilesMatch "\.(md|lock|log|sql)$">
+  Require all denied
+</FilesMatch>
+
 # Redirect old hetongeluk.nl url's
 <IfModule mod_rewrite.c>
   RewriteEngine On

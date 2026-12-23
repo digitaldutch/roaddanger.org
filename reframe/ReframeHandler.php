@@ -100,7 +100,7 @@ class ReframeHandler {
           'originalHeadline' => $title,
           'score' => 0,
           'criteriaResults' => [
-            ['criterionId' => 1, 'passed' => false, 'explanation' => $e->getMessage()],
+            ['criterionId' => 1, 'passed' => false, 'explanation' => publicErrorMessage($e)],
             ['criterionId' => 2, 'passed' => false, 'explanation' => 'Evaluation stopped due to error.'],
             ['criterionId' => 3, 'passed' => false, 'explanation' => 'Evaluation stopped due to error.'],
           ],
@@ -127,7 +127,7 @@ class ReframeHandler {
       ];
     } catch (Exception $e) {
       return [
-        'error' => $e->getMessage()
+        'error' => publicErrorMessage($e)
       ];
     }
   }

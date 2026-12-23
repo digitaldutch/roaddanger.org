@@ -68,9 +68,12 @@ HTML;
 
     $texts = translateArray(['Log_out', 'Log_in', 'Account', 'Moderations', 'Location', 'Language']);
 
+    $languageId = htmlspecialchars((string)$user->languageId);
+    $countryId = htmlspecialchars((string)$user->countryId);
+
     return <<<HTML
 <!DOCTYPE html>
-<html lang="$user->languageId" data-country="$user->countryId">
+<html lang="$languageId" data-country="$countryId">
 <head>
 <link href="/main.css?v=$VERSION" rel="stylesheet" type="text/css">
 <link rel="shortcut icon" type="image/png" href="/images/favicon.svg">
