@@ -13,6 +13,18 @@
 .childVictimsFilter button.menuButtonSelected { border-color: #fff; }
 .childVictimsFilter img { width: 18px; height: 18px; }
 
+/* The transportation modes and the counterparties next to each other, on a phone below each other */
+.childVictimsBars { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 15px; }
+.childVictimsBars .statsSection { flex: 1 1 300px; min-width: 0; margin: 0; }
+.childVictimsBars .statsBarLabel { width: 130px; font-size: 14px; }
+.childVictimsBars .statsBarValue { width: 75px; white-space: nowrap; }
+.childVictimsAll { display: block; margin: 8px auto 0 auto; padding: 3px 14px; border: none; border-radius: 3px; background: rgba(255, 255, 255, 0.15); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.childVictimsAll:hover { background: rgba(255, 255, 255, 0.3); }
+/* Only the icon, the text is hidden (hideOnMobile) */
+@media (max-width: 750px) {
+  .childVictimsBars .statsBarLabel { width: 30px; }
+}
+
 .childVictimsYear { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 20px 5px 5px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.6); }
 .childVictimsYear h2 { margin: 0; font-weight: bold; }
 

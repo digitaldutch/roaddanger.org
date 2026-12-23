@@ -482,6 +482,7 @@ function selectFilterChildVictims(button) {
   crashes = [];
   articles = [];
 
+  showChildVictimsBars();
   loadChildVictims();
 }
 
@@ -639,8 +640,13 @@ function tippyStatsBars(container) {
 
 // Dead and injured per transportation mode, as horizontal bars in SVG, largest first.
 function showStatsTransportation() {
-  const container = document.getElementById('statsTransportation');
-  const rows = (statsGeneralData?.transportation ?? [])
+  showStatsTransportationBars('statsTransportation', statsGeneralData?.transportation ?? []);
+}
+
+// Bars with the dead and injured per transportation mode. Also used by the page with child victims, which can show one of the two.
+function showStatsTransportationBars(containerId, dbRows, show={dead: true, injured: true}) {
+  const container = document.getElementById(containerId);
+  const rows = dbRows
     .map(row => ({mode: Number(row.transportationmode), dead: Number(row.dead), injured: Number(row.injured)}))
     .sort((a, b) => (b.dead + b.injured) - (a.dead + a.injured));
   if (rows.length === 0) {container.innerHTML = ''; return;}
@@ -648,21 +654,25 @@ function showStatsTransportation() {
   const maxTotal = Math.max(...rows.map(row => row.dead + row.injured));
 
   let html = statsLegend([
-    [STATS_COLOR_DEAD, translate('dead_(adjective)')],
-    [STATS_COLOR_OTHER, translate('injured')],
+    ...(show.dead? [[STATS_COLOR_DEAD, translate('dead_(adjective)')]] : []),
+    ...(show.injured? [[STATS_COLOR_OTHER, translate('injured')]] : []),
   ]);
 
   for (const row of rows) {
     const deadWidth = row.dead / maxTotal * 100;
     const injuredWidth = row.injured / maxTotal * 100;
-    const tip = `${transportationModeText(row.mode)}: ${row.dead.toLocaleString()} ${translate('stats_dead')}, ${row.injured.toLocaleString()} ${translate('stats_injured')}`;
+    const values = [];
+    const tips = [];
+    if (show.dead) {values.push(row.dead.toLocaleString()); tips.push(`${row.dead.toLocaleString()} ${translate('stats_dead')}`);}
+    if (show.injured) {values.push(row.injured.toLocaleString()); tips.push(`${row.injured.toLocaleString()} ${translate('stats_injured')}`);}
+    const tip = `${transportationModeText(row.mode)}: ${tips.join(', ')}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel"><div class="iconMedium ${transportationModeImageClassName(row.mode, true)}"></div><span class="hideOnMobile">${transportationModeText(row.mode)}</span></div>
   <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}">
     <rect x="0" y="0" width="${deadWidth}%" height="18" fill="${STATS_COLOR_DEAD}"/>
     <rect x="${deadWidth}%" y="0" width="${injuredWidth}%" height="18" fill="${STATS_COLOR_OTHER}"/>
   </svg>
-  <div class="statsBarValue">${row.dead.toLocaleString()} / ${row.injured.toLocaleString()}</div>
+  <div class="statsBarValue">${values.join(' / ')}</div>
 </div>`;
   }
 
@@ -808,6 +818,10 @@ async function loadStatistics() {
 
 // Children killed and injured per year: {2026: {dead: 1, injured: 2}}
 let childVictimsYears = {};
+let childVictimsStats = null;
+// The bar lists show the largest ones. The lists in this set show all.
+const CHILD_VICTIMS_BARS = 6;
+const childVictimsAllBars = new Set();
 // Raised by every request for the list. An answer to an older request is ignored, for example after a click on a filter.
 let childVictimsRequest = 0;
 
@@ -815,6 +829,8 @@ async function loadChildVictimsTotals() {
   const url = '/general/ajaxGeneral.php?function=getStatistics';
   const response = await fetchFromServer(url, {type: 'childVictims', filter: {country: user.countryid}});
   if (response.error) {showError(response.error); return;}
+
+  childVictimsStats = response.statistics;
 
   let dead = 0;
   let injured = 0;
@@ -833,6 +849,35 @@ async function loadChildVictimsTotals() {
   document.querySelectorAll('[data-child-victims-year]').forEach(element => {
     element.textContent = getChildVictimsYearText(element.dataset.childVictimsYear);
   });
+
+  showChildVictimsBars();
+}
+
+// How the children travelled and the counterparties, for the selected injuries
+function showChildVictimsBars() {
+  if (! childVictimsStats) return;
+
+  const filterHealth = getFilterChildVictims();
+  const selectRows = rows => rows
+    .map(row => ({...row, dead: filterHealth.dead? row.dead : 0, injured: filterHealth.injured? row.injured : 0}))
+    .filter(row => row.dead + row.injured > 0)
+    .sort((a, b) => (b.dead + b.injured) - (a.dead + a.injured));
+
+  for (const [id, dbRows] of [['childVictimsModes', childVictimsStats.transportation], ['childVictimsPartners', childVictimsStats.partners]]) {
+    const rows = selectRows(dbRows);
+    document.getElementById(id).parentElement.style.display = rows.length > 0? 'block' : 'none';
+    showStatsTransportationBars(id, childVictimsAllBars.has(id)? rows : rows.slice(0, CHILD_VICTIMS_BARS), filterHealth);
+
+    if ((rows.length > CHILD_VICTIMS_BARS) && ! childVictimsAllBars.has(id)) {
+      document.getElementById(id).insertAdjacentHTML('beforeend',
+        `<button type="button" class="childVictimsAll" onclick="showAllChildVictimsBars('${id}');">${translate('All')} (${rows.length})</button>`);
+    }
+  }
+}
+
+function showAllChildVictimsBars(id) {
+  childVictimsAllBars.add(id);
+  showChildVictimsBars();
 }
 
 function getChildVictimsYearText(year) {

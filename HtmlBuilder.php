@@ -814,7 +814,7 @@ HTML;
 
   public static function pageChildVictims(): string {
     global $user;
-    $texts = translateArray(['Child_victims', 'Dead_(adjective)', 'Injured']);
+    $texts = translateArray(['Child_victims', 'Dead_(adjective)', 'Injured', 'Transportation_modes', 'Counterparty']);
     $intro = $user->translateLongText('child_victims_info');
 
     return <<<HTML
@@ -831,6 +831,17 @@ HTML;
     <div class="childVictimsFilter">
       <button type="button" id="filterChildDead" onclick="selectFilterChildVictims(this);"><img src="/images/persondead_white.svg" alt="">{$texts['Dead_(adjective)']}</button>
       <button type="button" id="filterChildInjured" onclick="selectFilterChildVictims(this);"><img src="/images/person_injured_white.svg" alt="">{$texts['Injured']}</button>
+    </div>
+
+    <div class="childVictimsBars">
+      <div class="statsSection" style="display: none;">
+        <div class="statsSectionHeader"><h2>{$texts['Transportation_modes']}</h2></div>
+        <div id="childVictimsModes"></div>
+      </div>
+      <div class="statsSection" style="display: none;">
+        <div class="statsSectionHeader"><h2>{$texts['Counterparty']}</h2></div>
+        <div id="childVictimsPartners"></div>
+      </div>
     </div>
 
     <div id="childVictimsList"></div>

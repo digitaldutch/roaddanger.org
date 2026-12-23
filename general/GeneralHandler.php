@@ -1500,7 +1500,8 @@ SQL;
   }
 
   /**
-   * The number of children killed and injured per year. Counts the same crashes as the list on the page (see loadCrashes).
+   * The number of children killed and injured per year, per transportation mode and per counterparty.
+   * Counts the same crashes as the list on the page (see loadCrashes).
    */
   private function getStatisticsChildVictims(array $filter): array {
     $SQLWhere = '';
@@ -1530,7 +1531,48 @@ $SQLWhere
 GROUP BY YEAR(c.date);
 SQL;
 
-    return ['years' => $this->database->fetchAll($sql, $params)];
+    $years = $this->database->fetchAll($sql, $params);
+
+    // Every child, with the transportation modes of all people in the crash
+    $sql = <<<SQL
+SELECT
+  cp.transportationmode,
+  cp.health,
+  c.unilateral,
+  (SELECT COUNT(*) FROM crashpersons cp2 WHERE cp2.crashid = c.id) AS personcount,
+  (SELECT GROUP_CONCAT(DISTINCT cp3.transportationmode) FROM crashpersons cp3 WHERE cp3.crashid = c.id) AS crashmodes
+FROM crashpersons cp
+JOIN crashes c ON cp.crashid = c.id
+$SQLWhere;
+SQL;
+
+    $modes = [];
+    $partners = [];
+    foreach ($this->database->fetchAll($sql, $params) as $child) {
+      $childMode = (int)$child['transportationmode'];
+      $health = (int)$child['health'] === 3? 'dead' : 'injured';
+
+      $modes[$childMode] ??= ['transportationmode' => $childMode, 'dead' => 0, 'injured' => 0];
+      $modes[$childMode][$health]++;
+
+      // Same rules as getStatisticsCrashPartners. A child with two counterparties counts for both.
+      if ((int)$child['unilateral'] === 1) continue;
+
+      $crashModes = array_map('intval', explode(',', $child['crashmodes']));
+      if (count($crashModes) > 1) $partnerModes = array_diff($crashModes, [$childMode]);
+      else $partnerModes = (int)$child['personcount'] > 1? $crashModes : [];
+
+      foreach ($partnerModes as $partnerMode) {
+        $partners[$partnerMode] ??= ['transportationmode' => $partnerMode, 'dead' => 0, 'injured' => 0];
+        $partners[$partnerMode][$health]++;
+      }
+    }
+
+    return [
+      'years' => $years,
+      'transportation' => array_values($modes),
+      'partners' => array_values($partners),
+    ];
   }
 
   private function getStatisticsGeneral(array $filter): array {

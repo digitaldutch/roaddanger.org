@@ -1,5 +1,8 @@
 # Changelog
 
+23 december 2026 v950:
+- Child victims: how the children travelled and the counterparties, as bars with the dead and injured. They follow the filter.
+
 23 december 2026 v949:
 - Child victims: new layout. New file child_victims.css.
   - The list only shows crashes in which a child was killed or injured. Crashes with only uninjured children are gone.
