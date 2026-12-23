@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v953:
+- Fetching an article: a warning if the link leads to the home page or an error page. The fields of an existing article are not changed then.
+  - Run install/add_translation_article_page_not_found.sql, before uploading this version.
+
 23 december 2026 v952:
 - Child victims and general statistics: corrected texts, for example the plural of dead and injured in Spanish and French, and the German title.
 - French: the kick scooter is now "trottinette", so it is not the same as the motor scooter.

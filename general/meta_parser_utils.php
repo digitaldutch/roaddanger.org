@@ -135,6 +135,8 @@ function removeFolder(string $dir): void {
 class TMetaParser {
 
   private string $url;
+  public ?string $finalUrl = null; // The url of the downloaded page, after redirects
+  public ?int $httpStatus = null;
 
   function __construct(string $url) {
     $this->url = $url;
@@ -175,10 +177,38 @@ class TMetaParser {
         continue;
       }
 
+      $this->finalUrl = $urlDownload;
+      $this->httpStatus = $status;
+
       return $data;
     }
 
     return false; // Too many redirects
+  }
+
+  /**
+   * Is the downloaded page something else than the article? A removed article often gives an error page or redirects to
+   * the home page of the website, and those pages have a title and an image of their own.
+   * A redirect to another page is fine: articles get new urls.
+   *
+   * @param string|null $ogUrl the url in the tags of the page. Only pass it for a page from the headless browser, which
+   * does not tell the status and the final url. Some websites have their home page in this tag on every page.
+   */
+  function isWrongPage(?string $ogUrl = null): bool {
+    if (in_array($this->httpStatus, [404, 410], true)) return true;
+
+    if ($this->isHomePage($this->url)) return false;
+
+    return ($this->finalUrl !== null && $this->isHomePage($this->finalUrl))
+      || (! empty($ogUrl) && $this->isHomePage($ogUrl));
+  }
+
+  private function isHomePage(string $url): bool {
+    // An url without a host is not a home page we can recognize. /?p=123 is an article on many websites.
+    $parts = parse_url(trim($url));
+    if (empty($parts['host']) || ! empty($parts['query'])) return false;
+
+    return preg_match('~^/*(index\.\w+)?$~i', $parts['path'] ?? '') === 1;
   }
 
   function downloadUsingHeadlessBrowser($urlDownload): null|string {
@@ -550,10 +580,12 @@ function parseMetaDataFromUrl(string $url, bool $allowBrowser): array {
   $parser = new TMetaParser($url);
 
   $urlDownload = $url;
+  $browserUsed = false;
   $pageHtml = $parser->downloadWebpage($urlDownload);
   if ($pageHtml === false && ! $allowBrowser) $pageHtml = '';
   if ($pageHtml === false) {
     // Use a headless browser if CURL fails. This happens if CURL is blocked
+    $browserUsed = true;
     $pageHtml = $parser->downloadUsingHeadlessBrowser($urlDownload);
     $metaData = $parser->getPageMediaMetaData($pageHtml, $url);
     $tagCount = $parser->getTagStats($metaData);
@@ -563,6 +595,7 @@ function parseMetaDataFromUrl(string $url, bool $allowBrowser): array {
 
     // if no tags found, try the headless browser
     if ($tagCount['total'] <= 0 && $allowBrowser) {
+      $browserUsed = true;
       $pageHtml = $parser->downloadUsingHeadlessBrowser($urlDownload);
       $metaData = $parser->getPageMediaMetaData($pageHtml, $url);
       $tagCount = $parser->getTagStats($metaData);
@@ -575,5 +608,6 @@ function parseMetaDataFromUrl(string $url, bool $allowBrowser): array {
     'media' => $media,
     'tagCount' => $tagCount,
     'html' => $pageHtml,
+    'wrongPage' => $parser->isWrongPage($browserUsed? ($metaData['og']['og:url'] ?? null) : null),
   ];
 }

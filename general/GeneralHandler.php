@@ -717,6 +717,7 @@ SQL;
       'media' => $media,
       'tagcount' => $resultParser['tagCount'],
       'urlExists' => $urlExists,
+      'wrongPage' => $resultParser['wrongPage'],
     ];
 
     // No article text in the tags of the page: the add window looks for it in the page itself (Readability, see main.js)

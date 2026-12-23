@@ -3009,6 +3009,9 @@ async function getArticleMetaData() {
     else {
       if (response.urlExists) {
         showMessage(translate('article_has_already_been_added') + `<br><a href='/${response.urlExists.crashId}' style='text-decoration: underline;'>${translate('Article')}</a>`, 30);
+      } else if (response.wrongPage && (! isNewArticle || response.tagcount.total === 0)) {
+        // An error page or the home page of the website: keep what is saved of the article
+        showMessage(translate('Article_page_not_found') + (isNewArticle? '' : ' ' + translate('Article_fields_not_changed')), 30);
       } else if (response.tagcount.total === 0) {
         // The bookmark reads the page in the browser of the visitor, which the website may let in when it blocks the server
         const linkBookmark = `<br><a href='/quickadd/' target='quickadd' style='text-decoration: underline;'>${translate('Bookmarklet_title')}</a>`;
@@ -3017,6 +3020,7 @@ async function getArticleMetaData() {
       } else {
         showMetaData(response.media);
         cleaning = fillArticleTextAndClean(response.html, response.media);
+        if (response.wrongPage) showMessage(translate('Article_page_not_found'), 30);
       }
 
       // Step 2 is shown under the tags while the text is found in the page and cleaned up
