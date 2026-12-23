@@ -7,6 +7,9 @@ require_once __DIR__ . '/SimilarCrashes.php';
 
 class GeneralHandler extends AjaxHandler {
 
+  // Above this number of crashes the map shows bins instead of crashes. Also the most crashes that one request can load.
+  private const MAP_MAX_CRASHES = 3000;
+
   public function handleRequest(): void {
     try {
 
@@ -699,7 +702,7 @@ SQL;
     $newArticle = $this->input['newArticle'] ?? false;
 
     require_once 'meta_parser_utils.php';
-    $resultParser = parseMetaDataFromUrl($url);
+    $resultParser = parseMetaDataFromUrl($url, $this->user->loggedIn);
 
     // Check if new article url already in the database.
     if ($newArticle) $urlExists = $this->urlExists($url);
@@ -1017,6 +1020,9 @@ SQL;
         $params[':offset'] = $offset;
         $params[':count'] = $count;
         $SQLWhere .= " LIMIT :offset, :count ";
+      } else {
+        // The map asks for all crashes in an area. Without a limit one request could load the whole database.
+        $SQLWhere .= ' LIMIT ' . self::MAP_MAX_CRASHES;
       }
     }
 
@@ -1070,7 +1076,7 @@ SQL;
 
   public function loadMapCrashes(): array {
     // Using hysteresis to avoid jumping quickly between points and bins.
-    $toBinsThreshold = 3000;
+    $toBinsThreshold = self::MAP_MAX_CRASHES;
     $toPointsThreshold = 2500;
 
     $filter = $this->input['filter'];

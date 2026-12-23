@@ -1,5 +1,12 @@
 # Changelog
 
+23 december 2026 v941:
+- Security: the headless browser is only used for logged-in users, runs in its sandbox, and cannot reach internal addresses.
+  - New file general/browser_proxy.php: all traffic of the browser goes through it.
+  - The sandbox needs `loginctl enable-linger <user>` on the server. See config.php.
+- Security: one request loads at most 3000 crashes.
+- Security: no HTML in translations.
+
 23 december 2026 v940:
 - Statistics and year overview: cards with the number of children killed and injured.
 

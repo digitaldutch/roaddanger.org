@@ -302,8 +302,21 @@ SQL;
       }
     }
 
+    // Translations are texts, not html, and are put in pages as they are. Moderators write them, so make sure that they
+    // cannot add html to a page. Typographic quotes look the same and cannot end an attribute.
+    $this->translations = array_map(fn($text) => strtr((string)$text, ['<' => '', '>' => '', '"' => '”', "'" => '’', '`' => '’']), $this->translations);
+
     // Sort on key alphabetically
     ksort($this->translations);
+  }
+
+  /**
+   * Checks a translation before it is saved.
+   * @throws Exception
+   */
+  public static function checkTranslation(mixed $id, mixed $text): void {
+    if (! is_string($id) || ! preg_match('/^[a-z0-9_().\-]+$/D', $id)) throw new \Exception('Invalid translation id: use a-z, 0-9 and _ ( ) . -');
+    if (! is_string($text) || preg_match('/[<>]/', $text)) throw new \Exception("HTML is not allowed in translations (no < or >): $id");
   }
 
   public function translateLongText($textId): string {

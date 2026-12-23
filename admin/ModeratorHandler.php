@@ -40,10 +40,15 @@ class ModeratorHandler extends AjaxHandler {
 
   private function saveTranslations(): array {
     $sql = "SELECT translations FROM languages WHERE id=:id";
+    $englishTranslations = json_decode($this->database->fetchSingleValue($sql, [':id' => 'en']), true);
     $params = [':id' => $this->input['language']];
-    $translations = json_decode($this->database->fetchSingleValue($sql, $params), true);
+    $translations = json_decode($this->database->fetchSingleValue($sql, $params) ?: '{}', true);
 
     foreach ($this->input['newTranslations'] as $new) {
+      User::checkTranslation($new['id'] ?? null, $new['translation'] ?? null);
+      // New ids are added by administrators (saveNewTranslation)
+      if (! isset($englishTranslations[$new['id']])) throw new \Exception('Unknown translation id: ' . $new['id']);
+
       // Only lowercase keys are allowed. The first character becomes uppercase if the key is the first character uppercase.
       $translations[$new['id']] = $new['translation'];
     }

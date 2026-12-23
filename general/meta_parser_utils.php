@@ -3,9 +3,11 @@
 /**
  * Checks that the server may download this url: http or https, and only from public internet addresses.
  * Visitors can send any url, so this keeps the server from reaching internal services
- * (localhost, private networks, cloud metadata addresses).
+ * (localhost, private networks, cloud metadata addresses). Only the normal web ports are allowed: a service on another
+ * port of this server can be open for the server itself and closed for the rest of the internet.
  *
- * @return array{resolve: ?string} A curl CURLOPT_RESOLVE entry that pins the checked address, or null.
+ * @return array{resolve: ?string, ips: string[], port: int} resolve: a curl CURLOPT_RESOLVE entry that pins the checked
+ *   addresses, or null. ips: the checked addresses, IPv4 first.
  * @throws InvalidArgumentException when the url is not allowed
  */
 function checkPublicWebUrl(string $url): array {
@@ -25,6 +27,8 @@ function checkPublicWebUrl(string $url): array {
   $host = trim($parts['host'], '[]');
   $port = $parts['port'] ?? (($scheme === 'https') ? 443 : 80);
 
+  if (! in_array($port, [80, 443], true)) throw new InvalidArgumentException('This port is not allowed');
+
   if (filter_var($host, FILTER_VALIDATE_IP)) {
     $ips = [$host];
   } else {
@@ -34,16 +38,35 @@ function checkPublicWebUrl(string $url): array {
   }
 
   foreach ($ips as $ip) {
-    if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-      throw new InvalidArgumentException('This address is not allowed');
-    }
+    if (! isPublicIp($ip)) throw new InvalidArgumentException('This address is not allowed');
   }
 
-  // Pin the checked IPv4 addresses, so a DNS answer cannot change between the check and the request
+  // Pin the checked addresses, so a DNS answer cannot change between the check and the request
   $ipv4 = array_values(array_filter($ips, fn($ip) => filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)));
-  $pin = (! filter_var($host, FILTER_VALIDATE_IP)) && $ipv4;
+  $ipv6 = array_values(array_diff($ips, $ipv4));
+  $pinned = $ipv4 ?: array_map(fn($ip) => "[$ip]", $ipv6);
+  $isHostName = ! filter_var($host, FILTER_VALIDATE_IP);
 
-  return ['resolve' => $pin ? "$host:$port:" . implode(',', $ipv4) : null];
+  return [
+    'resolve' => $isHostName ? "$host:$port:" . implode(',', $pinned) : null,
+    'ips' => array_merge($ipv4, $ipv6),
+    'port' => $port,
+  ];
+}
+
+/**
+ * True for an address on the public internet. Not for private and reserved addresses, multicast, and IPv6 addresses that
+ * contain an IPv4 address (NAT64, 6to4 and Teredo): those can lead to a private IPv4 address.
+ */
+function isPublicIp(string $ip): bool {
+  if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return false;
+
+  $packed = inet_pton($ip);
+  if (strlen($packed) === 4) return ord($packed[0]) < 224;
+
+  // Public IPv6 addresses are in 2000::/3
+  if ((ord($packed[0]) & 0xe0) !== 0x20) return false;
+  return ! str_starts_with($packed, "\x20\x02") && ! str_starts_with($packed, "\x20\x01\x00\x00");
 }
 
 /**
@@ -51,16 +74,47 @@ function checkPublicWebUrl(string $url): array {
  * On Linux the browser is stopped after 60 seconds.
  * The browser gets its own profile folder ($profileDir), which the caller removes afterwards. Without it, the
  * browser leaves a profile with cache of several MB in the home folder on every run.
+ * All traffic goes through browser_proxy.php on $proxyPort, also to the computer itself (<-loopback>).
  *
  * @throws InvalidArgumentException when the url is not allowed
  */
-function buildHeadlessBrowserCommand(string $url, string $profileDir): string {
+function buildHeadlessBrowserCommand(string $url, string $profileDir, int $proxyPort): string {
   checkPublicWebUrl($url);
 
   $headlessCommand = PHP_OS_FAMILY === 'Windows'? HEADLESS_BROWSER_COMMAND_WINDOWS : HEADLESS_BROWSER_COMMAND;
   $timeout = (PHP_OS_FAMILY === 'Windows')? '' : 'timeout 60 ';
 
-  return $timeout . $headlessCommand . ' --user-data-dir=' . escapeshellarg($profileDir) . ' ' . escapeshellarg($url);
+  // systemd-run replaces ${NAME} in arguments with environment variables
+  $url = str_replace('$', '%24', $url);
+
+  return $timeout . $headlessCommand . ' --user-data-dir=' . escapeshellarg($profileDir) .
+    " --proxy-server=http://127.0.0.1:$proxyPort --proxy-bypass-list=" . escapeshellarg('<-loopback>') .
+    ' --force-webrtc-ip-handling-policy=disable_non_proxied_udp ' . escapeshellarg($url);
+}
+
+/**
+ * Starts browser_proxy.php. The browser may not run without it, so an error stops the download.
+ *
+ * @return array{0: resource, 1: int} the process and the port of the proxy
+ * @throws RuntimeException
+ */
+function startBrowserProxy(): array {
+  $php = PHP_OS_FAMILY === 'Windows'? PHP_COMMAND_LINE_WINDOWS : PHP_COMMAND_LINE;
+  $nullDevice = PHP_OS_FAMILY === 'Windows'? 'NUL' : '/dev/null';
+
+  $process = proc_open([$php, '-d', 'xdebug.mode=off', __DIR__ . '/browser_proxy.php'],
+    [['file', $nullDevice, 'r'], ['pipe', 'w'], ['file', $nullDevice, 'w']], $pipes);
+  if ($process === false) throw new RuntimeException('Unable to start the proxy of the headless browser');
+
+  $port = (int)fgets($pipes[1]);
+  fclose($pipes[1]);
+  if ($port <= 0) {
+    proc_terminate($process);
+    proc_close($process);
+    throw new RuntimeException('Unable to start the proxy of the headless browser');
+  }
+
+  return [$process, $port];
 }
 
 /**
@@ -130,10 +184,14 @@ class TMetaParser {
   function downloadUsingHeadlessBrowser($urlDownload): null|string {
     $profileDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'headless_' . bin2hex(random_bytes(8));
 
+    [$proxy, $proxyPort] = startBrowserProxy();
+
     try {
-      $command = buildHeadlessBrowserCommand($urlDownload, $profileDir);
+      $command = buildHeadlessBrowserCommand($urlDownload, $profileDir, $proxyPort);
       exec($command, $output, $statusCode);
     } finally {
+      proc_terminate($proxy);
+      proc_close($proxy);
       removeFolder($profileDir);
     }
 
@@ -480,9 +538,12 @@ function parseMetaDataFromHtml(string $url, string $pageHtml): array {
 }
 
 /**
+ * $allowBrowser: use the headless browser when a normal download gives nothing. The browser runs the scripts of the page
+ * on the server, so it is only for users who are logged in.
+ *
  * @throws InvalidArgumentException when the url is not allowed
  */
-function parseMetaDataFromUrl(string $url): array {
+function parseMetaDataFromUrl(string $url, bool $allowBrowser): array {
   $url = trim($url);
   checkPublicWebUrl($url);
 
@@ -490,6 +551,7 @@ function parseMetaDataFromUrl(string $url): array {
 
   $urlDownload = $url;
   $pageHtml = $parser->downloadWebpage($urlDownload);
+  if ($pageHtml === false && ! $allowBrowser) $pageHtml = '';
   if ($pageHtml === false) {
     // Use a headless browser if CURL fails. This happens if CURL is blocked
     $pageHtml = $parser->downloadUsingHeadlessBrowser($urlDownload);
@@ -500,7 +562,7 @@ function parseMetaDataFromUrl(string $url): array {
     $tagCount = $parser->getTagStats($metaData);
 
     // if no tags found, try the headless browser
-    if ($tagCount['total'] <= 0) {
+    if ($tagCount['total'] <= 0 && $allowBrowser) {
       $pageHtml = $parser->downloadUsingHeadlessBrowser($urlDownload);
       $metaData = $parser->getPageMediaMetaData($pageHtml, $url);
       $tagCount = $parser->getTagStats($metaData);

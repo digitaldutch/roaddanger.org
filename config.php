@@ -1,5 +1,5 @@
 <?php
-$VERSION = 940;
+$VERSION = 941;
 $VERSION_DATE = '23 December 2026';
 
 // Passwords and API keys live in config_secret.php, which is excluded from git.
@@ -30,10 +30,15 @@ const MAPBOX_GEOCODER_CSS = 'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-
 // Install Chromium or another browser on your server if you want to enable loading websites using a headless browser
 // --disable-gpu is used as servers often run without a desktop environment.
 // --log-level=3 to suppress error messages which are triggered by the lack of a desktop environment, but don't matter
-// --no-sandbox Use only if sandbox does not work, which can happen when PHP is hardened
+// systemd-run starts the browser outside the PHP service. The sandbox of the browser does not work inside it, because the
+// PHP service may not create namespaces (RestrictNamespaces). Run this once as root, with the user of the website:
+//   loginctl enable-linger <user>
+// On a server without systemd, start with: chromium --headless=new ... Do not use --no-sandbox.
 
 // Debian Linux with Chromium
-const HEADLESS_BROWSER_COMMAND = 'chromium --headless=new --dump-dom --disable-gpu --log-level=3 --no-sandbox';
+const HEADLESS_BROWSER_COMMAND = 'env XDG_RUNTIME_DIR=/run/user/$(id -u) ' .
+  'systemd-run --user --pipe --quiet --wait --collect -p RuntimeMaxSec=60 ' .
+  'chromium --headless=new --dump-dom --disable-gpu --log-level=3';
 
 // Windows 11 with Google Chrome
 const HEADLESS_BROWSER_COMMAND_WINDOWS = '"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --dump-dom';

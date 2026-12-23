@@ -172,7 +172,10 @@ SQL;
     $sql = "SELECT translations FROM languages WHERE id='en'";
     $translations = json_decode($this->database->fetchSingleValue($sql), true);
 
-    $translations[strtolower($this->input['id'])] = strtolower(trim($this->input['english']));
+    $id = strtolower($this->input['id']);
+    $english = strtolower(trim($this->input['english']));
+    User::checkTranslation($id, $english);
+    $translations[$id] = $english;
 
     $sql = "UPDATE languages SET translations =:translations WHERE id='en'";
     $params = [':translations' => json_encode($translations)];
