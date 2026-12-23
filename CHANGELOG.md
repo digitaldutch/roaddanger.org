@@ -1,5 +1,8 @@
 # Changelog
 
+23 december 2026 v942:
+- README: what is needed to run Chromium, and the Mapbox token for the maps.
+
 23 december 2026 v941:
 - Security: the headless browser is only used for logged-in users, runs in its sandbox, and cannot reach internal addresses.
   - New file general/browser_proxy.php: all traffic of the browser goes through it.

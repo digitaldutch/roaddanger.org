@@ -9,9 +9,15 @@ Website: [roaddanger.org](https://www.roaddanger.org)
 * Https. Login cookies are secure cookies. Redirect http to https in your server configuration.
 * PHP 8.3 or newer. Required PHP modules: curl, intl, mbstring, pdo_mysql
 * MariaDB (recommended, the live website runs 10.11) or MySQL 8, both with full-text search support.
-  On MySQL the site sets the session `sql_mode` to the MariaDB default, because some queries do not work with the
-  stricter MySQL 8 defaults.
-* Optional: the Chromium headless browser to download article url's. See `HEADLESS_BROWSER_COMMAND` in [config.php](config.php).
+  On MySQL the site sets the session `sql_mode` to the MariaDB default, because some queries do not work with the stricter MySQL 8 defaults.
+* Optional: the Chromium headless browser, for media websites that only show their articles with JavaScript.
+  * Debian: `apt install chromium`. The PHP command line version must be installed too: see `PHP_COMMAND_LINE` in [config.php](config.php).
+  * PHP must be allowed to use `exec` and `proc_open`.
+  * The website starts Chromium with `systemd-run`, outside the PHP service, so the sandbox of Chromium works. Run this once as root,
+    with the user PHP runs as: `loginctl enable-linger <user>`
+  * No systemd or another browser? Change `HEADLESS_BROWSER_COMMAND` in [config.php](config.php). Do not use `--no-sandbox`.
+* A [Mapbox](https://www.mapbox.com) access token for the maps and the search field on the map. Put your own public token (`pk.`) in
+  `mapboxKey` in [js/utils.js](js/utils.js), and limit it to your website in your Mapbox account.
 * Optional: an [OpenRouter](https://openrouter.ai) API key for the AI features and a [HERE](https://developer.here.com) API key
   for finding crash coordinates. HERE is used because it finds intersections, gives an accuracy for each result
   and can be limited to a country. Its free plan has a monthly limit of transactions: check the current number on the HERE pricing page.
