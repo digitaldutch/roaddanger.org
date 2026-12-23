@@ -702,12 +702,11 @@ async function loadStatistics() {
     const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
     const cards = [
       [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
-      [dbStats.articles.toLocaleString(), translate('Articles'), 'article_white.svg'],
-      [perCrash, translate('stats_articles_per_crash'), 'articles_white.svg'],
       [dbStats.dead.toLocaleString(), translate('Humans') + ' (' + translate('dead_(adjective)') + ')', 'persondead_white.svg', 'statsCardIconDead'],
       [dbStats.injured.toLocaleString(), translate('Humans') + ' (' + translate('injured') + ')', 'person_injured_white.svg', 'statsCardIconInjured'],
       [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
       [dbStats.childInjured.toLocaleString(), translate('Children') + ' (' + translate('injured') + ')', 'child_white.svg', 'statsCardIconInjured'],
+      [dbStats.articles.toLocaleString(), `${translate('Articles')}<br>${translate('stats_articles_per_crash')}: ${perCrash}`, 'article_white.svg'],
     ];
 
     document.getElementById('statsCards').innerHTML = getStatsCardsHtml(cards);

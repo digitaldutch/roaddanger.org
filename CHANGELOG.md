@@ -1,5 +1,9 @@
 # Changelog
 
+23 december 2026 v947:
+- Statistics and year overview: the victims come before the articles in the cards at the top.
+  - The number of articles with a score and the articles per crash are in the articles card.
+
 23 december 2026 v946:
 - Security: the reframe page loads Tailwind and html2canvas from this website, not from other servers. New files scripts/tailwind.js and scripts/html2canvas.min.js.
 - Removed files that were not used: scripts/lib_autolink.php and scripts/PHPMailer/SMTP.php.

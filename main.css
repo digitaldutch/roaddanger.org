@@ -2844,13 +2844,12 @@ table.tableDragging td div {
 #formCrash .popupBackHeader:hover .buttonBack { opacity: 1; }
 
 /* Statistics - General */
-/* 7 cards: a row of 3 and a row of 4. On a phone 2 in a row, the third one is as wide as the page */
+/* 6 cards: 2 rows of 3. On a phone 2 in a row, the first and the last one are as wide as the page */
 .statsCards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; max-width: 800px; margin: 10px auto 20px auto; }
-.statsCard { grid-column: span 3; background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px 10px; text-align: center; }
-.statsCard:nth-child(-n+3) { grid-column: span 4; }
+.statsCard { grid-column: span 4; background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 12px 10px; text-align: center; }
 @media (max-width: 600px) {
-  .statsCard, .statsCard:nth-child(-n+2) { grid-column: span 6; }
-  .statsCard:nth-child(3) { grid-column: span 12; }
+  .statsCard { grid-column: span 6; }
+  .statsCard:first-child, .statsCard:last-child { grid-column: span 12; }
 }
 .statsCardIcon { display: block; box-sizing: border-box; width: 34px; height: 34px; margin: 0 auto 4px auto; padding: 2px; }
 .statsCardIconDead, .statsCardIconInjured { padding: 4px; border: 2px solid #fff; border-radius: 50%; background: #f23825; }
