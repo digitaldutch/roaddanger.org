@@ -1977,8 +1977,8 @@ function getUvaReportHtml(response) {
     [stats.crashes.toLocaleString(), 'Crashes', 'crash_white.svg'],
     [Number(stats.dead).toLocaleString(), 'People killed', 'persondead_white.svg', 'statsCardIconDead'],
     [Number(stats.injured).toLocaleString(), 'People injured', 'person_injured_white.svg', 'statsCardIconInjured'],
-    [Number(stats.childDead).toLocaleString(), 'Children killed', 'child_white.svg', 'statsCardIconDead'],
-    [Number(stats.childInjured).toLocaleString(), 'Children injured', 'child_white.svg', 'statsCardIconInjured'],
+    [Number(stats.childDead).toLocaleString(), 'Children killed', 'childdead_white.svg', 'statsCardIconDead'],
+    [Number(stats.childInjured).toLocaleString(), 'Children injured', 'childinjured_white.svg', 'statsCardIconInjured'],
     [stats.articles.toLocaleString(), `Articles<br>${stats.articlesAnswered.toLocaleString()} with a score (${answeredPercentage})`, 'article_white.svg'],
   ];
   html += uvaSection('keyFigures', '1. Key figures', '', `<div class="statsCards">${getStatsCardsHtml(cards)}</div>`);

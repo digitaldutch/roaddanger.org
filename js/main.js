@@ -733,8 +733,8 @@ async function loadStatistics() {
       [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
       [dbStats.dead.toLocaleString(), translate('stats_humans_dead'), 'persondead_white.svg', 'statsCardIconDead'],
       [dbStats.injured.toLocaleString(), translate('stats_humans_injured'), 'person_injured_white.svg', 'statsCardIconInjured'],
-      [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
-      [dbStats.childInjured.toLocaleString(), translate('stats_children_injured'), 'child_white.svg', 'statsCardIconInjured'],
+      [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
+      [dbStats.childInjured.toLocaleString(), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
       [dbStats.articles.toLocaleString(), `${translate('Articles')}<br>${translate('stats_articles_per_crash')}: ${perCrash}`, 'article_white.svg'],
     ];
 
@@ -842,8 +842,8 @@ async function loadChildVictimsTotals() {
   }
 
   document.getElementById('statsCards').innerHTML = getStatsCardsHtml([
-    [dead.toLocaleString(), translate('stats_children_dead'), 'child_white.svg', 'statsCardIconDead'],
-    [injured.toLocaleString(), translate('stats_children_injured'), 'child_white.svg', 'statsCardIconInjured'],
+    [dead.toLocaleString(), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
+    [injured.toLocaleString(), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
   ]);
 
   // The list can be on the page already

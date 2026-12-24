@@ -1,5 +1,9 @@
 # Changelog
 
+24 december 2026 v955:
+- New icons for children who died (child with a cross) and injured children (child with a drop), on child victims, general statistics and the year overview.
+  - New files images/childdead_white.svg and images/childinjured_white.svg.
+
 23 december 2026 v954:
 - New script install/refresh_article_images.php: finds articles with an image that does not work anymore and gets the new image url from the article page.
   - The dry run makes a list and a page with the new images. --apply saves them and --revert puts the old urls back.
