@@ -844,6 +844,7 @@ HTML;
       </div>
     </div>
 
+    <div id="childVictimsYears" class="childVictimsYears"></div>
     <div id="childVictimsList"></div>
   </div>
 

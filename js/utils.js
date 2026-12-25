@@ -90,6 +90,16 @@ function addLeadingZero(n){
   return n<10? '0'+n:''+n;
 }
 
+// The language of the page, with the region of the browser if that has the same language (en-GB, nl-BE)
+function pageLocale() {
+  const language = document.documentElement.lang;
+  return (! language) || navigator.language.startsWith(language)? navigator.language : language;
+}
+
+function formatNumber(number, options={}) {
+  return number.toLocaleString(pageLocale(), options);
+}
+
 function dateToISO(date) {   // ISO 8601 date format
   return date.getFullYear() + '-' + addLeadingZero((date.getMonth() + 1)) + '-' + addLeadingZero(date.getDate());
 }

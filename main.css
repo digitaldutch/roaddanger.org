@@ -2873,6 +2873,7 @@ table.tableDragging td div {
 .statsAxisText { fill: #fff; font-size: 11px; }
 .statsBarRow { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
 .statsBarLabel { display: flex; align-items: center; gap: 5px; width: 190px; flex-shrink: 0; }
+.statsBarLabel .iconMedium { flex-shrink: 0; }
 .statsBarSvg { flex-grow: 1; min-width: 0; }
 .statsBarValue { width: 110px; flex-shrink: 0; text-align: right; font-size: 14px; }
 @media (max-width: 600px) {

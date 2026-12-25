@@ -94,6 +94,9 @@ function initChildVictims(url) {
   // Without a choice in the url both are shown
   setFilterChildVictims(dead || ! injured, injured || ! dead);
 
+  const year = parseInt(url.searchParams.get('year'));
+  if ((year > 1900) && (year < 2100)) childVictimsFromYear = year;
+
   loadChildVictimsTotals();
   loadChildVictims();
 }
@@ -479,12 +482,10 @@ function selectFilterChildVictims(button) {
   url.searchParams.set('hi', injured? 1 : 0);
   window.history.replaceState(null, '', url.toString());
 
-  document.getElementById('childVictimsList').innerHTML = '';
-  crashes = [];
-  articles = [];
-
+  // The totals next to the years are for the selected injuries
   showChildVictimsBars();
-  loadChildVictims();
+  showChildVictimsYears();
+  reloadChildVictims();
 }
 
 function searchStatistics() {
@@ -540,6 +541,7 @@ function statsLegend(items) {
 }
 
 const STATS_COLOR_DEAD = '#f23825'; // the red of people killed on the map
+const STATS_COLOR_INJURED = '#e06c00'; // the orange of injured people on the map
 const STATS_COLOR_OTHER = 'rgba(255, 255, 255, 0.6)';
 
 // Crashes and dead people per year or per month, as grouped bars in SVG.
@@ -589,13 +591,13 @@ function showStatsTimeline() {
     const value = maxValue * i / 4;
     const y = yOf(value);
     svg += `<line x1="${left}" x2="${width - right}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,0.2)"/>`;
-    svg += `<text x="${left - 6}" y="${y + 4}" text-anchor="end" class="statsAxisText">${value.toLocaleString()}</text>`;
+    svg += `<text x="${left - 6}" y="${y + 4}" text-anchor="end" class="statsAxisText">${formatNumber(value)}</text>`;
   }
 
   const labelEvery = Math.ceil(items.length / (statsTimelineUnit === 'year'? 12 : 8));
   items.forEach((item, i) => {
     const center = left + slot * (i + 0.5);
-    const tip = `${item.label}: ${item.crashes.toLocaleString()} ${translate('Crashes')}, ${item.dead.toLocaleString()} ${translate('stats_dead')}`;
+    const tip = `${item.label}: ${formatNumber(item.crashes)} ${translate('Crashes')}, ${formatNumber(item.dead)} ${translate('stats_dead')}`;
     svg += `<g data-tippy-content="${escapeHtml(tip)}">`;
     svg += `<rect x="${left + slot * i}" y="${top}" width="${slot}" height="${plotHeight}" fill="transparent"/>`;
     svg += `<rect x="${center - barWidth}" y="${yOf(item.crashes)}" width="${barWidth}" height="${top + plotHeight - yOf(item.crashes)}" fill="${STATS_COLOR_OTHER}"/>`;
@@ -656,7 +658,7 @@ function showStatsTransportationBars(containerId, dbRows, show={dead: true, inju
 
   let html = statsLegend([
     ...(show.dead? [[STATS_COLOR_DEAD, translate('stats_dead')]] : []),
-    ...(show.injured? [[STATS_COLOR_OTHER, translate('stats_injured')]] : []),
+    ...(show.injured? [[STATS_COLOR_INJURED, translate('stats_injured')]] : []),
   ]);
 
   for (const row of rows) {
@@ -664,14 +666,15 @@ function showStatsTransportationBars(containerId, dbRows, show={dead: true, inju
     const injuredWidth = row.injured / maxTotal * 100;
     const values = [];
     const tips = [];
-    if (show.dead) {values.push(row.dead.toLocaleString()); tips.push(`${row.dead.toLocaleString()} ${translate('stats_dead')}`);}
-    if (show.injured) {values.push(row.injured.toLocaleString()); tips.push(`${row.injured.toLocaleString()} ${translate('stats_injured')}`);}
+    if (show.dead) {values.push(formatNumber(row.dead)); tips.push(`${formatNumber(row.dead)} ${translate('stats_dead')}`);}
+    if (show.injured) {values.push(formatNumber(row.injured)); tips.push(`${formatNumber(row.injured)} ${translate('stats_injured')}`);}
     const tip = `${transportationModeText(row.mode)}: ${tips.join(', ')}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel"><div class="iconMedium ${transportationModeImageClassName(row.mode, true)}"></div><span class="hideOnMobile">${transportationModeText(row.mode)}</span></div>
   <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}">
     <rect x="0" y="0" width="${deadWidth}%" height="18" fill="${STATS_COLOR_DEAD}"/>
-    <rect x="${deadWidth}%" y="0" width="${injuredWidth}%" height="18" fill="${STATS_COLOR_OTHER}"/>
+    <rect x="${deadWidth}%" y="0" width="${injuredWidth}%" height="18" fill="${STATS_COLOR_INJURED}"/>
+    ${row.dead && row.injured? `<rect x="${deadWidth}%" y="0" width="1" height="18" fill="#000"/>` : ''}
   </svg>
   <div class="statsBarValue">${values.join(' / ')}</div>
 </div>`;
@@ -691,11 +694,11 @@ function showStatsTopList(containerId, rows, unitText) {
   let html = '';
   for (const row of rows) {
     const width = row.count / maxCount * 100;
-    const tip = `${row.label}: ${row.count.toLocaleString()} ${unitText}`;
+    const tip = `${row.label}: ${formatNumber(row.count)} ${unitText}`;
     html += `<div class="statsBarRow">
   <div class="statsBarLabel statsBarLabelText" title="${escapeHtml(row.label)}">${escapeHtml(row.label)}</div>
   <svg class="statsBarSvg" height="18" data-tippy-content="${escapeHtml(tip)}"><rect x="0" y="0" width="${width}%" height="18" fill="${STATS_COLOR_OTHER}"/></svg>
-  <div class="statsBarValue">${row.count.toLocaleString()}</div>
+  <div class="statsBarValue">${formatNumber(row.count)}</div>
 </div>`;
   }
   container.innerHTML = html;
@@ -728,14 +731,14 @@ async function loadStatistics() {
   function showStatisticsGeneral(dbStats) {
     statsGeneralData = dbStats;
 
-    const perCrash = dbStats.crashes > 0? (dbStats.articles / dbStats.crashes).toLocaleString(undefined, {maximumFractionDigits: 1}) : '-';
+    const perCrash = dbStats.crashes > 0? formatNumber(dbStats.articles / dbStats.crashes, {maximumFractionDigits: 1}) : '-';
     const cards = [
-      [dbStats.crashes.toLocaleString(), translate('Crashes'), 'crash_white.svg'],
-      [dbStats.dead.toLocaleString(), translate('stats_humans_dead'), 'persondead_white.svg', 'statsCardIconDead'],
-      [dbStats.injured.toLocaleString(), translate('stats_humans_injured'), 'person_injured_white.svg', 'statsCardIconInjured'],
-      [dbStats.childDead.toLocaleString(), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
-      [dbStats.childInjured.toLocaleString(), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
-      [dbStats.articles.toLocaleString(), `${translate('Articles')}<br>${translate('stats_articles_per_crash')}: ${perCrash}`, 'article_white.svg'],
+      [formatNumber(dbStats.crashes), translate('Crashes'), 'crash_white.svg'],
+      [formatNumber(dbStats.dead), translate('stats_humans_dead'), 'persondead_white.svg', 'statsCardIconDead'],
+      [formatNumber(dbStats.injured), translate('stats_humans_injured'), 'person_injured_white.svg', 'statsCardIconInjured'],
+      [formatNumber(dbStats.childDead), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
+      [formatNumber(dbStats.childInjured), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
+      [formatNumber(dbStats.articles), `${translate('Articles')}<br>${translate('stats_articles_per_crash')}: ${perCrash}`, 'article_white.svg'],
     ];
 
     document.getElementById('statsCards').innerHTML = getStatsCardsHtml(cards);
@@ -820,6 +823,8 @@ async function loadStatistics() {
 // Children killed and injured per year: {2026: {dead: 1, injured: 2}}
 let childVictimsYears = {};
 let childVictimsStats = null;
+// The list starts at this year and goes on with the years before it. Null: from the newest crash.
+let childVictimsFromYear = null;
 // The bar lists show the largest ones. The lists in this set show all.
 const CHILD_VICTIMS_BARS = 6;
 const childVictimsAllBars = new Set();
@@ -842,8 +847,8 @@ async function loadChildVictimsTotals() {
   }
 
   document.getElementById('statsCards').innerHTML = getStatsCardsHtml([
-    [dead.toLocaleString(), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
-    [injured.toLocaleString(), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
+    [formatNumber(dead), translate('stats_children_dead'), 'childdead_white.svg', 'statsCardIconDead'],
+    [formatNumber(injured), translate('stats_children_injured'), 'childinjured_white.svg', 'statsCardIconInjured'],
   ]);
 
   // The list can be on the page already
@@ -852,6 +857,7 @@ async function loadChildVictimsTotals() {
   });
 
   showChildVictimsBars();
+  showChildVictimsYears();
 }
 
 // How the children travelled and the counterparties, for the selected injuries
@@ -881,14 +887,48 @@ function showAllChildVictimsBars(id) {
   showChildVictimsBars();
 }
 
+// Buttons to start the list at a year. The newest year is the whole list.
+function showChildVictimsYears() {
+  const filterHealth = getFilterChildVictims();
+  const years = Object.keys(childVictimsYears).map(Number)
+    .filter(year => (filterHealth.dead && childVictimsYears[year].dead) || (filterHealth.injured && childVictimsYears[year].injured))
+    .sort((a, b) => b - a);
+
+  const selected = childVictimsFromYear ?? years[0];
+  document.getElementById('childVictimsYears').innerHTML = years.length < 2? '' : years.map(year =>
+    `<button type="button" class="statsToggleButton ${year === selected? 'statsToggleSelected' : ''}" aria-pressed="${year === selected}" onclick="selectChildVictimsYear(${year}, ${year === years[0]});">${year}</button>`).join('');
+}
+
+function selectChildVictimsYear(year, isNewest) {
+  childVictimsFromYear = isNewest? null : year;
+
+  const url = new URL(window.location);
+  if (isNewest) url.searchParams.delete('year');
+  else url.searchParams.set('year', year);
+  window.history.replaceState(null, '', url.toString());
+
+  showChildVictimsYears();
+  reloadChildVictims();
+}
+
+// Load the list again from the start. It keeps its height until then, so the page does not jump.
+function reloadChildVictims() {
+  const list = document.getElementById('childVictimsList');
+  list.style.minHeight = list.offsetHeight + 'px';
+  list.innerHTML = '';
+  crashes = [];
+  articles = [];
+  loadChildVictims();
+}
+
 function getChildVictimsYearText(year) {
   const totals = childVictimsYears[year];
   if (! totals) return '';
 
   const filterHealth = getFilterChildVictims();
   const texts = [];
-  if (filterHealth.dead) texts.push(totals.dead.toLocaleString() + ' ' + translate('stats_dead'));
-  if (filterHealth.injured) texts.push(totals.injured.toLocaleString() + ' ' + translate('stats_injured'));
+  if (filterHealth.dead) texts.push(formatNumber(totals.dead) + ' ' + translate('stats_dead'));
+  if (filterHealth.injured) texts.push(formatNumber(totals.injured) + ' ' + translate('stats_injured'));
   return texts.join(' · ');
 }
 
@@ -950,6 +990,7 @@ async function loadChildVictims(){
       healthInjured: filterHealth.injured? 1 : 0,
     },
   }
+  if (childVictimsFromYear) Object.assign(serverData.filter, {period: 'custom', dateFrom: '', dateTo: childVictimsFromYear + '-12-31'});
 
   observerSpinner.unobserve(spinnerLoad);
   spinnerLoad.style.display = 'block';
@@ -980,7 +1021,7 @@ async function loadChildVictims(){
     const title = getCrashArticles(crash.id, articles)[0]?.title ?? crash.title ?? '';
     html += `
 <a class="childVictimsRow" href="${createCrashURL(crash.id, title)}" onclick="clickChildVictims(event, ${crash.id});">
-  <span class="childVictimsDate">${crash.date.toLocaleDateString()}</span>
+  <span class="childVictimsDate">${crash.date.toLocaleDateString(pageLocale(), {day: 'numeric', month: 'short'})}</span>
   <span class="childVictimsIcons">${getChildVictimsIconsHtml(crash)}</span>
   <span class="childVictimsTitle">${escapeHtml(title)}</span>
 </a>`;
@@ -991,6 +1032,7 @@ async function loadChildVictims(){
   const list = document.getElementById('childVictimsList');
   const rowCount = list.children.length;
   list.insertAdjacentHTML('beforeend', html);
+  list.style.minHeight = '';
   tippy([...list.children].slice(rowCount).flatMap(row => [...row.querySelectorAll('[data-tippy-content]')]));
 
   if (response.crashes.length < serverData.count) spinnerLoad.style.display = 'none';

@@ -1,5 +1,10 @@
 # Changelog
 
+25 december 2026 v956:
+- Child victims: a row of years to start the list at a year, for example /child_victims?country=nl&year=2022.
+- Child victims: injured is orange everywhere, clearer filter buttons, and more room for the headlines in the list.
+- Child victims and general statistics: orange bars for injured, and numbers and dates in the language of the page.
+
 24 december 2026 v955:
 - New icons for children who died (child with a cross) and injured children (child with a drop), on child victims, general statistics and the year overview.
   - New files images/childdead_white.svg and images/childinjured_white.svg.
