@@ -1,5 +1,8 @@
 # Changelog
 
+25 december 2026 v957:
+- Child victims: no button for the year 0 if a crash has no valid date.
+
 25 december 2026 v956:
 - Child victims: a row of years to start the list at a year, for example /child_victims?country=nl&year=2022.
 - Child victims: injured is orange everywhere, clearer filter buttons, and more room for the headlines in the list.

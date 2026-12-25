@@ -891,7 +891,7 @@ function showAllChildVictimsBars(id) {
 function showChildVictimsYears() {
   const filterHealth = getFilterChildVictims();
   const years = Object.keys(childVictimsYears).map(Number)
-    .filter(year => (filterHealth.dead && childVictimsYears[year].dead) || (filterHealth.injured && childVictimsYears[year].injured))
+    .filter(year => (year > 0) && ((filterHealth.dead && childVictimsYears[year].dead) || (filterHealth.injured && childVictimsYears[year].injured)))
     .sort((a, b) => b - a);
 
   const selected = childVictimsFromYear ?? years[0];
